@@ -24,10 +24,13 @@ jobs:
             25
       - uses: gradle/actions/setup-gradle@v4
       - name: Install compile SDKs
-        run: sdkmanager "platforms;android-36" "platforms;android-36.1"
-      - name: Check posting policy and Android lint
+        run: |
+          sdk_tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          "$sdk_tools/sdkmanager" "platforms;android-36" "platforms;android-36.1"
+          echo "$sdk_tools" >> "$GITHUB_PATH"
+      - name: Run unit tests and Android lint
         if: matrix.api == 34
-        run: bash gradlew :toki:testDebugUnitTest :toki:lintDebug :sample:lintDebug
+        run: bash gradlew :toki:testDebugUnitTest :toki-listener:testDebugUnitTest :toki:lintDebug :toki-listener:lintDebug :sample:lintDebug
       - name: Enable emulator acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
