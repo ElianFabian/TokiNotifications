@@ -1,0 +1,5 @@
+public class android.app.NotificationManager {
+    public void cancel(int);
+    public void cancelAll();
+    public void notify(int, android.app.Notification);
+}

@@ -1,0 +1,73 @@
+# TokiNotifications
+
+A Kotlin notification library for Android 5.0 (API 21) and later. The first phase covers posting, updating and cancelling by string key, channel creation, activity and service targets, action buttons, dismissal and inline reply.
+
+```kotlin
+import com.elianfabian.toki.Toki
+import com.elianfabian.toki.TokiChannel
+import com.elianfabian.toki.TokiNotification
+
+fun showReminder() {
+    val toki = Toki.getInstance()
+    val reminders = TokiChannel(id = "reminders", name = "Reminders")
+    toki.registerChannel(reminders)
+    val reminder = TokiNotification(
+        channelId = reminders.id,
+        smallIcon = R.drawable.ic_reminder,
+        title = "Time for your meeting",
+    )
+    toki.post("meeting/42", reminder)
+}
+```
+
+Depend on the `Toki` interface to inject a publisher into a ViewModel or substitute a test implementation. Use `Toki.getInstance()` to obtain the default publisher.
+
+AndroidX App Startup supplies the application context in the app's default process. Apps that publish from a secondary process also need an App Startup provider for that process with the `com.elianfabian.toki.TokiInitializer` metadata. [AndroidX App Startup](https://developer.android.com/topic/libraries/app-startup).
+
+See the [public API prototype](docs/notifications/public-api.md) for runnable API shapes, blocked reasons, channel importance, active notification snapshots and Android 5.0–17 QPR1 coverage.
+
+Add the optional `:toki-listener` dependency to [observe live notification changes](docs/notifications/public-api.md#live-notification-listener) after the user grants notification access in system Settings.
+
+The [notification API tracker](docs/notifications/coverage/README.md) records platform and AndroidX coverage, implementation effort and priorities.
+
+## First-phase contract
+
+- **Identity.** Reusing a nonblank key replaces the entry with tag equal to that key and integer ID `1` by default. `cancel(key)` removes the entry with ID 1. If you post with a different ID, use `cancelNative(tag = key, id = id)`. Android sends the dismissal target when the user clears the notification.
+- **Posting.** `spec.toAndroidNotification()` returns an Android notification. Register the channel before posting on API 26+. Use `priority` to control per-notification priority on API 21–25. `Toki.getInstance().postNative(tag = key, id = 1, notification = nativeNotification)` uses the channel already prepared by its caller. `getBlockReason(channelId)` reports known ordinary posting blocks, including a missing channel. `Submitted` means the call to Android returned. System settings and platform policies determine visibility.
+- **Actions.** Each button needs a unique, nonblank ID within its notification. Toki-managed direct replies require an explicit broadcast receiver. An app-supplied reply token must allow Android to fill in the response. Phone notification shades support inline text entry from API 24.
+- **Intent identity.** Pass an intent directly, for example `TokiTarget.broadcast(replyIntent)`. The sample uses a stable chat URI and a separate intent action for each command. Android ignores extras when matching tokens. If independent targets differ only in their extras, supply distinct stable request codes. The default is zero. Equivalent targets can intentionally share a token.
+- **Scope.** Rich styles, locale refresh, foreground-service ID allocation and passive refresh modes belong to the [wider API proposal](docs/notifications/api-proposal.md). The [typed action and inline reply proposal](docs/notifications/feature-requests.md#typed-notification-actions) describes parcelable commands and a dedicated reply callback. Compiler-generated handlers and locale refresh are tracked in [feature requests](docs/notifications/feature-requests.md).
+
+## Migrating existing targets
+
+Earlier versions posted under the tag `toki/<key>`. Use `cancelNative("toki/$key", id)` to remove an older entry before reposting under the current tag. Use ID 1 for entries posted with the default ID.
+
+Import `com.elianfabian.toki.toAndroidNotification` and call `spec.toAndroidNotification()` to obtain an Android notification. Keep the key on `post`, `active` and `cancel`. To explain notification settings, call `getBlockReason(channelId)` once the channel is registered.
+
+When upgrading from the prototype that assigned codes automatically, give each independent target a distinct intent identity or a stable request code. The prototype used negative codes, so choosing nonnegative codes for new targets avoids collisions with its outstanding tokens. Reposting under the original string key replaces the visible entry with the new targets. Toki no longer reads or writes the old routing database.
+
+## Try the sample
+
+Open the repository in Android Studio with JDK 25 and SDK Platform 36. Run **sample** on a phone or emulator. On API 33+, tap **Enable notifications** and grant permission. If Android has stopped showing the prompt, enable notifications in the app's system settings.
+
+Open **Build a notification** to try custom text, channels, expanded text, progress, shade grouping and alert behavior. Posting again with the same ID updates the entry. Select ID 2 to post another entry, and use **Channels and active notifications** to inspect both.
+
+On API 26+, choose **Registered by Android** to post through Toki using a channel created with the framework. Choose **Unregistered** to see the missing-channel diagnostic.
+
+From the playground, **Post bubble for Ada** creates a conversation notification with a shortcut. Look for the bubble button in the notification shade when Android allows bubbles. **Post a group with summary** sends two chat notifications and routes group alerts to their summary.
+
+1. Select **Ada** and post a chat. Repeat for **Sam**. Select Ada again and post an update. Only Ada's message number changes.
+2. Open the shade. Tap a chat to open its detail screen. Use **Reply** on API 24+ or **Mark read** to send a service command.
+3. Swipe Sam away and check **Event history**. Select Ada and tap **Cancel Ada from app** to compare a programmatic cancellation with a user dismissal.
+
+The Material 3 screens render state and send user actions to the playground ViewModel. Its `SavedStateHandle` restores the selected chat when Android recreates the task. The receiver and service can run with the screen closed, so the sample keeps the last twelve event lines and the message counters in app preferences. Notification routing remains available even if the user finishes the activity. [Android saved UI state](https://developer.android.com/topic/libraries/architecture/saving-states), [PendingIntent lifecycle and identity](https://developer.android.com/reference/android/app/PendingIntent).
+
+## Run the tests
+
+Run `gradlew.bat :sample:connectedDebugAndroidTest` on Windows, or `bash gradlew :sample:connectedDebugAndroidTest` on Linux or macOS, with an emulator running. CI runs instrumentation on APIs 21, 23, 24, 26, 28, 31, 33, 34, 36 and 37.1. Tests exercise the Compose controls, activity recreation, updates, cancellation, native channel handling and delivery to receiver and service targets. Active-entry inspection requires API 23 and channel tests require API 26. Try real shade gestures in the sample.
+
+Run `gradlew.bat :toki:testDebugUnitTest` with a JDK 21 test toolchain for the isolated permission, app, channel and group policy tests. Gradle itself uses JDK 25.
+
+Run `gradlew.bat :toki-listener:testDebugUnitTest` for the listener's access and notification state tests.
+
+Run `gradlew.bat :toki:lintDebug :toki-listener:lintDebug :sample:lintDebug` for Android Lint.

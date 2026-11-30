@@ -1,0 +1,63 @@
+public class android.app.NotificationManager {
+    public static final java.lang.String ACTION_INTERRUPTION_FILTER_CHANGED = "android.app.action.INTERRUPTION_FILTER_CHANGED";
+    public static final java.lang.String ACTION_NOTIFICATION_POLICY_ACCESS_GRANTED_CHANGED = "android.app.action.NOTIFICATION_POLICY_ACCESS_GRANTED_CHANGED";
+    public static final java.lang.String ACTION_NOTIFICATION_POLICY_CHANGED = "android.app.action.NOTIFICATION_POLICY_CHANGED";
+    public static final int IMPORTANCE_DEFAULT = 3;
+    public static final int IMPORTANCE_HIGH = 4;
+    public static final int IMPORTANCE_LOW = 2;
+    public static final int IMPORTANCE_MAX = 5;
+    public static final int IMPORTANCE_MIN = 1;
+    public static final int IMPORTANCE_NONE = 0;
+    public static final int IMPORTANCE_UNSPECIFIED = -1000;
+    public static final int INTERRUPTION_FILTER_ALARMS = 4;
+    public static final int INTERRUPTION_FILTER_ALL = 1;
+    public static final int INTERRUPTION_FILTER_NONE = 3;
+    public static final int INTERRUPTION_FILTER_PRIORITY = 2;
+    public static final int INTERRUPTION_FILTER_UNKNOWN = 0;
+    public java.lang.String addAutomaticZenRule(android.app.AutomaticZenRule);
+    public boolean areNotificationsEnabled();
+    public void cancel(int);
+    public void cancel(java.lang.String, int);
+    public void cancelAll();
+    public android.service.notification.StatusBarNotification[] getActiveNotifications();
+    public android.app.AutomaticZenRule getAutomaticZenRule(java.lang.String);
+    public java.util.Map<java.lang.String, android.app.AutomaticZenRule> getAutomaticZenRules();
+    public final int getCurrentInterruptionFilter();
+    public int getImportance();
+    public android.app.NotificationManager.Policy getNotificationPolicy();
+    public boolean isNotificationPolicyAccessGranted();
+    public void notify(int, android.app.Notification);
+    public void notify(java.lang.String, int, android.app.Notification);
+    public boolean removeAutomaticZenRule(java.lang.String);
+    public final void setInterruptionFilter(int);
+    public void setNotificationPolicy(android.app.NotificationManager.Policy);
+    public boolean updateAutomaticZenRule(java.lang.String, android.app.AutomaticZenRule);
+}
+
+public static class NotificationManager.Policy implements android.os.Parcelable {
+    public static final android.os.Parcelable.Creator<android.app.NotificationManager.Policy> CREATOR;
+    public static final int PRIORITY_CATEGORY_CALLS = 8;
+    public static final int PRIORITY_CATEGORY_EVENTS = 2;
+    public static final int PRIORITY_CATEGORY_MESSAGES = 4;
+    public static final int PRIORITY_CATEGORY_REMINDERS = 1;
+    public static final int PRIORITY_CATEGORY_REPEAT_CALLERS = 16;
+    public static final int PRIORITY_SENDERS_ANY = 0;
+    public static final int PRIORITY_SENDERS_CONTACTS = 1;
+    public static final int PRIORITY_SENDERS_STARRED = 2;
+    public static final int SUPPRESSED_EFFECT_SCREEN_OFF = 1;
+    public static final int SUPPRESSED_EFFECT_SCREEN_ON = 2;
+    public final int priorityCallSenders;
+    public final int priorityCategories;
+    public final int priorityMessageSenders;
+    public final int suppressedVisualEffects;
+    public android.app.NotificationManager.Policy(int, int, int);
+    public android.app.NotificationManager.Policy(int, int, int, int);
+    public int describeContents();
+    public boolean equals(java.lang.Object);
+    public int hashCode();
+    public static java.lang.String priorityCategoriesToString(int);
+    public static java.lang.String prioritySendersToString(int);
+    public static java.lang.String suppressedEffectsToString(int);
+    public java.lang.String toString();
+    public void writeToParcel(android.os.Parcel, int);
+}

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<level-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@android:drawable/ic_dialog_info" android:maxLevel="0" />
+    <item android:drawable="@android:drawable/ic_dialog_email" android:minLevel="1" android:maxLevel="10000" />
+</level-list>
