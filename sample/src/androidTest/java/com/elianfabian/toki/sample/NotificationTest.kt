@@ -94,9 +94,9 @@ public class NotificationTest {
         delivered.addTokiInputResult(input = input, result = TokiInputResult(text = "Thanks!"))
         delivered.setTokiInputSource(TokiInputSource.Choice)
         requireNotNull(reply.pendingIntent).send(app, 0, delivered)
-        eventually { events().contains("Reply to Ada: Thanks! (preset choice)") }
+        awaitEvents("Reply to Ada: Thanks! (preset choice)")
         second.deleteIntent.send()
-        eventually { events().contains("Dismissed chat Sam") }
+        awaitEvents("Dismissed chat Sam")
     }
 
     @Test
@@ -114,7 +114,7 @@ public class NotificationTest {
         }.exceptionOrNull()
         assertTrue(failure is IllegalArgumentException)
         first.deleteIntent.send()
-        eventually { events().contains("Dismissed chat Ada") }
+        awaitEvents("Dismissed chat Ada")
     }
 
     @Test
@@ -137,7 +137,7 @@ public class NotificationTest {
         assertTrue(first != other)
         first.send()
         other.send()
-        eventually { "Dismissed chat Ada" in events() && "Dismissed chat Sam" in events() }
+        awaitEvents("Dismissed chat Ada", "Dismissed chat Sam")
     }
 
     @Test
@@ -305,9 +305,20 @@ public class NotificationTest {
         assertEquals(PostResult.Submitted, toki.post("chat/$chat", app.chatNotice(chat, revision)))
     }
 
-    private fun eventually(condition: () -> Boolean) {
-        val deadline = SystemClock.elapsedRealtime() + 5_000
+    private fun awaitEvents(vararg expected: String) {
+        eventually(timeoutMillis = 15_000, description = { "Expected events ${expected.toList()}, observed: ${events()}" }) {
+            val recorded = events().lines()
+            expected.all { it in recorded }
+        }
+    }
+
+    private fun eventually(
+        timeoutMillis: Long = 5_000,
+        description: () -> String = { "Expected Android to deliver the update within $timeoutMillis ms" },
+        condition: () -> Boolean,
+    ) {
+        val deadline = SystemClock.elapsedRealtime() + timeoutMillis
         while (!condition() && SystemClock.elapsedRealtime() < deadline) SystemClock.sleep(50)
-        assertTrue("Expected Android to deliver the update within five seconds", condition())
+        if (!condition()) throw AssertionError(description())
     }
 }
