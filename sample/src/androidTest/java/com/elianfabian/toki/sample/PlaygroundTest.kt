@@ -74,8 +74,14 @@ public class PlaygroundTest {
         compose.onNodeWithText("Post a group with summary").performScrollTo().performClick()
         compose.waitUntil(5_000) {
             val group = manager.activeNotifications.filter { it.tag?.startsWith("group/") == true }
-            group.size == sampleChats.size + 1 && group.singleOrNull { it.tag == "group/summary" }
-                ?.notification?.flags?.and(Notification.FLAG_GROUP_SUMMARY) == Notification.FLAG_GROUP_SUMMARY
+            val summary = group.singleOrNull { it.tag == "group/summary" } ?: return@waitUntil false
+            val isSummary = summary.notification.flags and Notification.FLAG_GROUP_SUMMARY != 0
+            // Android 6 can remove the children when it posts their summary.
+            isSummary && (Build.VERSION.SDK_INT < 24 || sampleChats.all { chat ->
+                group.any {
+                    it.tag == "group/$chat" && it.notification.group == summary.notification.group
+                }
+            })
         }
         compose.onNodeWithText("Build a notification").performScrollTo().performClick()
         compose.onNodeWithContentDescription("Include open action").performScrollTo().performClick()
