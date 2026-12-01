@@ -25,7 +25,7 @@ WORK = {
     "app": Work("App notification settings", "S", "P2",
                 "Expose enablement, importance and suspended state. Define app-wide cancellation separately because it affects posts from other code in the app."),
     "settings": Work("Notification settings destinations", "S", "P2",
-                     "Use API-gated intents for app and channel settings, with an app settings fallback."),
+                     "The sample opens app and channel settings with a system app details fallback. Revisit library helpers when a consumer needs them."),
     "expanded-progress": Work("Segmented progress and promotion", "M", "P2",
                                "Provide a basic progress fallback and keep a promotion request separate from eligibility."),
     "fullscreen": Work("Full-screen requests", "M", "P3",
@@ -80,8 +80,9 @@ mark("NotificationManager", "createNotificationChannels createNotificationChanne
      "createNotificationChannelsCompat createNotificationChannelGroupsCompat",
      "Implemented", "Toki registers validated channel and group batches")
 mark("NotificationManager", "deleteUnlistedNotificationChannels", "Pending", "Explicit channel cleanup", "channel-pruning")
-mark("NotificationManager", "areBubblesEnabled getBubblePreference canUseFullScreenIntent "
-     "canPostPromotedNotifications", "Implemented", "Toki.presentationCapabilities")
+mark("NotificationManager", "areBubblesEnabled getBubblePreference", "Implemented", "Toki.bubbleSettings")
+mark("NotificationManager", "canUseFullScreenIntent", "Implemented", "Toki.canUseFullScreenIntent")
+mark("NotificationManager", "canPostPromotedNotifications", "Implemented", "Toki.canPostPromotedNotifications")
 mark("NotificationManager", "cancelAll areNotificationsPaused getImportance", "Pending",
      "App-level operation", "app")
 mark("NotificationManager", "getNotificationDelegate setNotificationDelegate canNotifyAsPackage "
@@ -199,7 +200,7 @@ mark("Manifest.permission", "BIND_NOTIFICATION_LISTENER_SERVICE", "External", "S
 mark("Manifest.permission", "USE_FULL_SCREEN_INTENT", "External", "App manifest and user authorization", "fullscreen")
 mark("Manifest.permission", "POST_PROMOTED_NOTIFICATIONS", "External", "App manifest declaration", "expanded-progress")
 mark("Settings", "ACTION_APP_NOTIFICATION_SETTINGS ACTION_CHANNEL_NOTIFICATION_SETTINGS EXTRA_APP_PACKAGE EXTRA_CHANNEL_ID",
-     "Implemented", "Toki app and channel notification settings intents")
+     "Pending", "App and channel settings navigation lives in the sample", "settings")
 mark("Settings", "ACTION_APP_NOTIFICATION_BUBBLE_SETTINGS ACTION_ALL_APPS_NOTIFICATION_SETTINGS",
      "Pending", "Settings intent", "settings")
 mark("Settings", "ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS ACTION_ZEN_MODE_PRIORITY_SETTINGS", "External", "Policy settings intent", "zen")

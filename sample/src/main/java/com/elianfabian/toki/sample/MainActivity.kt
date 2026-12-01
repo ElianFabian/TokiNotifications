@@ -3,6 +3,8 @@ package com.elianfabian.toki.sample
 import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -76,8 +78,8 @@ public class MainActivity : ComponentActivity() {
                         onPost = model::postTestMessage,
                         onCancel = model::cancelEntry,
                         onLookup = model::lookupChannelOrGroup,
-                        onSettings = { id -> openSettings(Toki.getInstance().channelNotificationSettingsIntent(id)) },
-                        onAppSettings = { openSettings(Toki.getInstance().appNotificationSettingsIntent()) },
+                        onSettings = ::openChannelNotificationSettings,
+                        onAppSettings = ::openAppNotificationSettings,
                         onBack = { page = Page.Playground },
                     )
                 } else PlaygroundScreen(
@@ -108,6 +110,27 @@ public class MainActivity : ComponentActivity() {
         super.onResume()
         needsPermission = Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+    }
+
+    private fun openAppNotificationSettings() {
+        val intent = if (Build.VERSION.SDK_INT >= 26) {
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+        } else {
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
+        }
+        openSettings(intent)
+    }
+
+    private fun openChannelNotificationSettings(channelId: String) {
+        if (Build.VERSION.SDK_INT < 26) {
+            openAppNotificationSettings()
+            return
+        }
+        openSettings(
+            Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                .putExtra(Settings.EXTRA_CHANNEL_ID, channelId),
+        )
     }
 
     private fun openSettings(intent: Intent) {

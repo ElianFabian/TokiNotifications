@@ -10,15 +10,15 @@ Use **tracked direct or partial** to follow Toki's API coverage. The tracked den
 
 | Surface | Direct (all entries) | Direct or partial (all entries) | Tracked entries | Tracked direct | Tracked direct or partial |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Platform | 13.6% | 14.8% | 564 | 33.7% | 36.7% |
+| Platform | 13.3% | 14.5% | 564 | 33.0% | 36.0% |
 | AndroidX | 26.7% | 28.8% | 473 | 40.4% | 43.6% |
-| Total | 18.0% | 19.5% | 1,037 | 36.7% | 39.8% |
+| Total | 17.8% | 19.3% | 1,037 | 36.4% | 39.4% |
 
 ### Inventory counts
 
 | Surface | Types | Entries | Implemented | Partial | Interop | Pending | External | Reference |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Platform | 66 | 1401 | 190 | 17 | 346 | 11 | 275 | 562 |
+| Platform | 66 | 1401 | 186 | 17 | 346 | 15 | 275 | 562 |
 | AndroidX | 40 | 716 | 191 | 15 | 264 | 3 | 13 | 230 |
 
 Counts include types, declared members and historical SDK entries. Framework and AndroidX rows can describe the same capability.
@@ -79,9 +79,9 @@ Expose enablement, importance and suspended state. Define app-wide cancellation 
 <a id="settings"></a>
 ### Notification settings destinations
 
-**P2 · S** · 2 platform entries · 0 AndroidX entries
+**P2 · S** · 6 platform entries · 0 AndroidX entries
 
-Use API-gated intents for app and channel settings, with an app settings fallback.
+The sample opens app and channel settings with a system app details fallback. Revisit library helpers when a consumer needs them.
 
 <a id="expanded-progress"></a>
 ### Segmented progress and promotion

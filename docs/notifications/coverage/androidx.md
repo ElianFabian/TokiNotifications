@@ -843,8 +843,8 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 | `static final int INTERRUPTION_FILTER_PRIORITY` | — | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `static final int INTERRUPTION_FILTER_UNKNOWN` | — | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `boolean areNotificationsEnabled()` | — | Partial | [P2 · S](README.md#app) | Used by getBlockReason for ordinary posting |
-| `boolean canPostPromotedNotifications()` | — | Implemented | — | Toki.presentationCapabilities |
-| `boolean canUseFullScreenIntent()` | — | Implemented | — | Toki.presentationCapabilities |
+| `boolean canPostPromotedNotifications()` | — | Implemented | — | Toki.canPostPromotedNotifications |
+| `boolean canUseFullScreenIntent()` | — | Implemented | — | Toki.canUseFullScreenIntent |
 | `void cancel(String, int)` | — | Implemented | — | Toki.cancel / cancelNative. Use a null native tag for an untagged entry |
 | `void cancel(int)` | — | Implemented | — | Toki.cancel / cancelNative. Use a null native tag for an untagged entry |
 | `void cancelAll()` | — | Pending | [P2 · S](README.md#app) | App-level operation |

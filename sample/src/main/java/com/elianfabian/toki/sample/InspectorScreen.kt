@@ -46,7 +46,13 @@ internal data class InspectorState(
     val channels: List<ChannelRow>?,
     val active: List<ActiveRow>?,
     val feedback: String?,
-    val capabilities: Toki.PresentationCapabilities? = null,
+    val capabilities: PresentationSettings? = null,
+)
+
+internal data class PresentationSettings(
+    val bubbles: Toki.BubbleSettings?,
+    val canUseFullScreenIntent: Boolean,
+    val canPostPromotedNotifications: Boolean,
 )
 
 internal data class ChannelLookup(val label: String, val channelId: String? = null, val details: String? = null)
@@ -124,9 +130,8 @@ internal fun InspectorScreen(
         state.feedback?.let { Text(it) }
         state.capabilities?.let { capabilities ->
             Text("Presentation settings", style = MaterialTheme.typography.titleLarge)
-            capabilities.bubblesEnabled?.let { enabled ->
-                val preference = capabilities.bubblePreference
-                val description = if (!enabled) "Off" else when (preference) {
+            capabilities.bubbles?.let { bubbles ->
+                val description = if (!bubbles.enabled) "Off" else when (bubbles.preference) {
                     Toki.BubblePreference.None -> "None for this app"
                     Toki.BubblePreference.All -> "All conversations"
                     Toki.BubblePreference.Selected -> "Selected conversations"

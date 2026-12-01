@@ -17,7 +17,6 @@ import android.media.AudioAttributes
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.provider.Settings
 import android.service.notification.StatusBarNotification
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationChannelGroupCompat
@@ -104,26 +103,6 @@ public class PostingPolicyTest {
                 collector.cancel()
             }
         }
-    }
-
-    @Test
-    @Config(sdk = [21, 26, 35])
-    public fun notificationSettingsIntentsAddressTheAppAndChannel() {
-        val appIntent = toki.appNotificationSettingsIntent()
-        val channelIntent = toki.channelNotificationSettingsIntent("chat")
-
-        if (Build.VERSION.SDK_INT >= 26) {
-            assertEquals(Settings.ACTION_APP_NOTIFICATION_SETTINGS, appIntent.action)
-            assertEquals(app.packageName, appIntent.getStringExtra(Settings.EXTRA_APP_PACKAGE))
-            assertEquals(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS, channelIntent.action)
-            assertEquals(app.packageName, channelIntent.getStringExtra(Settings.EXTRA_APP_PACKAGE))
-            assertEquals("chat", channelIntent.getStringExtra(Settings.EXTRA_CHANNEL_ID))
-        } else {
-            assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, appIntent.action)
-            assertEquals(Uri.parse("package:${app.packageName}"), appIntent.data)
-            assertEquals(true, appIntent.filterEquals(channelIntent))
-        }
-        assertThrows(IllegalArgumentException::class.java) { toki.channelNotificationSettingsIntent(" ") }
     }
 
     @Test
@@ -799,10 +778,8 @@ public class PostingPolicyTest {
         assertEquals(ActiveNotifications.Unsupported, toki.getActiveNotifications())
         assertEquals(ActiveNotifications.Unsupported, toki.getActiveNotifications(includeDelegated = true))
         assertNull(toki.findConversationChannel("chat", "ada"))
-        val capabilities = toki.presentationCapabilities()
-        assertNull(capabilities.bubblesEnabled)
-        assertNull(capabilities.bubblePreference)
-        assertEquals(false, capabilities.canPostPromotedNotifications)
+        assertNull(toki.getBubbleSettings())
+        assertEquals(false, toki.canPostPromotedNotifications())
     }
 
     @Test

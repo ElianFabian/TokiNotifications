@@ -3,14 +3,10 @@ package com.elianfabian.toki
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Notification
-import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
-import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
-import android.provider.Settings
 import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationChannelGroupCompat
@@ -21,7 +17,7 @@ import com.elianfabian.toki.Toki.BlockReason
 import com.elianfabian.toki.Toki.BubblePreference
 import com.elianfabian.toki.Toki.ChannelCatalog
 import com.elianfabian.toki.Toki.PostResult
-import com.elianfabian.toki.Toki.PresentationCapabilities
+import com.elianfabian.toki.Toki.BubbleSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -31,6 +27,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
+import kotlin.time.Duration.Companion.milliseconds
 
 internal object AndroidToki : Toki {
 	private val app: Context
@@ -45,11 +42,12 @@ internal object AndroidToki : Toki {
 	override val activeNotifications: Flow<ActiveNotifications>
 		get() = if (Build.VERSION.SDK_INT < 23) {
 			flowOf(ActiveNotifications.Unsupported)
-		} else {
+		}
+		else {
 			activeNotificationsRevision.transformLatest {
 				emit(getActiveNotifications())
 				// Android can still be processing a post or cancellation.
-				delay(250)
+				delay(250.milliseconds)
 				emit(getActiveNotifications())
 			}.flowOn(Dispatchers.IO)
 		}
@@ -83,7 +81,8 @@ internal object AndroidToki : Toki {
 		if (Build.VERSION.SDK_INT >= 26) {
 			val channel = if (Build.VERSION.SDK_INT >= 30 && conversationId != null) {
 				manager.getNotificationChannel(channelId, conversationId)
-			} else {
+			}
+			else {
 				manager.getNotificationChannel(channelId)
 			} ?: return BlockReason.ChannelMissing
 			if (channel.importance == NotificationManager.IMPORTANCE_NONE) {
@@ -106,20 +105,6 @@ internal object AndroidToki : Toki {
 				if (includeDelegated || entry.packageName == app.packageName) entry.toTokiStatusBarNotification() else null
 			},
 		)
-	}
-
-	override fun appNotificationSettingsIntent(): Intent = if (Build.VERSION.SDK_INT >= 26) {
-		Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, app.packageName)
-	} else {
-		Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", app.packageName, null))
-	}
-
-	override fun channelNotificationSettingsIntent(channelId: String): Intent {
-		require(channelId.isNotBlank()) { "Channel ID must not be blank" }
-		if (Build.VERSION.SDK_INT < 26) return appNotificationSettingsIntent()
-		return Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
-			.putExtra(Settings.EXTRA_APP_PACKAGE, app.packageName)
-			.putExtra(Settings.EXTRA_CHANNEL_ID, channelId)
 	}
 
 	override fun cancel(key: String) {
@@ -207,10 +192,10 @@ internal object AndroidToki : Toki {
 		require(groupId.isNotBlank()) { "Channel group ID must not be blank" }
 		if (Build.VERSION.SDK_INT < 26) return null
 		val group = if (Build.VERSION.SDK_INT >= 28) manager.getNotificationChannelGroup(groupId)
-			else manager.notificationChannelGroups.firstOrNull { it.id == groupId }
+		else manager.notificationChannelGroups.firstOrNull { it.id == groupId }
 		if (group == null) return null
 		val channels = if (Build.VERSION.SDK_INT >= 28) group.channels
-			else manager.notificationChannels.filter { it.group == groupId }
+		else manager.notificationChannels.filter { it.group == groupId }
 		return TokiRegisteredChannelGroup(native = group, channels = channels.map { TokiRegisteredChannel(native = it) })
 	}
 
@@ -230,20 +215,20 @@ internal object AndroidToki : Toki {
 		}
 	}
 
-	override fun presentationCapabilities(): PresentationCapabilities {
-		val compat = NotificationManagerCompat.from(app)
-		return PresentationCapabilities(
-			bubblesEnabled = if (Build.VERSION.SDK_INT >= 31) manager.areBubblesEnabled() else null,
-			bubblePreference = if (Build.VERSION.SDK_INT >= 31) {
-				when (manager.bubblePreference) {
-					NotificationManager.BUBBLE_PREFERENCE_NONE -> BubblePreference.None
-					NotificationManager.BUBBLE_PREFERENCE_ALL -> BubblePreference.All
-					NotificationManager.BUBBLE_PREFERENCE_SELECTED -> BubblePreference.Selected
-					else -> null
-				}
-			} else null,
-			canUseFullScreenIntent = compat.canUseFullScreenIntent(),
-			canPostPromotedNotifications = compat.canPostPromotedNotifications(),
+	override fun getBubbleSettings(): BubbleSettings? {
+		if (Build.VERSION.SDK_INT < 31) return null
+		return BubbleSettings(
+			enabled = manager.areBubblesEnabled(),
+			preference = when (manager.bubblePreference) {
+				NotificationManager.BUBBLE_PREFERENCE_NONE -> BubblePreference.None
+				NotificationManager.BUBBLE_PREFERENCE_ALL -> BubblePreference.All
+				NotificationManager.BUBBLE_PREFERENCE_SELECTED -> BubblePreference.Selected
+				else -> null
+			},
 		)
 	}
+
+	override fun canUseFullScreenIntent(): Boolean = NotificationManagerCompat.from(app).canUseFullScreenIntent()
+
+	override fun canPostPromotedNotifications(): Boolean = NotificationManagerCompat.from(app).canPostPromotedNotifications()
 }

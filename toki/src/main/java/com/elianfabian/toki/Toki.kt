@@ -1,7 +1,6 @@
 package com.elianfabian.toki
 
 import android.app.Notification
-import android.content.Intent
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationChannelGroupCompat
 import kotlinx.coroutines.flow.Flow
@@ -74,8 +73,12 @@ public interface Toki {
     /** Removes the group and its channels on API 26+. */
     public fun deleteChannelGroup(groupId: String)
 
-    /** Reads app-level presentation capabilities. Android also applies per-notification rules. */
-    public fun presentationCapabilities(): PresentationCapabilities
+    /** Reads the device and app bubble settings. Returns null below API 31. */
+    public fun getBubbleSettings(): BubbleSettings?
+
+    public fun canUseFullScreenIntent(): Boolean
+
+    public fun canPostPromotedNotifications(): Boolean
 
     /** Register the channel on API 26+. May also be called before the first post. */
     public fun registerChannel(channel: TokiChannel)
@@ -123,12 +126,6 @@ public interface Toki {
      */
     public val activeNotifications: Flow<ActiveNotifications>
 
-    /** Returns an intent for the app's notification settings on API 26+ or its system app details on API 21–25. */
-    public fun appNotificationSettingsIntent(): Intent
-
-    /** Returns an intent for settings for [channelId] on API 26+ or the app's system details on API 21–25. */
-    public fun channelNotificationSettingsIntent(channelId: String): Intent
-
     /**
      * Reads settings for ordinary notifications on [channelId] without registering a channel.
      * On API 30+, [conversationId] selects the conversation channel with fallback to its parent.
@@ -157,13 +154,11 @@ public interface Toki {
 
     public enum class BubblePreference { None, All, Selected }
 
-    public data class PresentationCapabilities(
-        /** Global bubble availability. Null below API 31. */
-        public val bubblesEnabled: Boolean?,
-        /** The user's app-specific bubble preference. Null below API 31. */
-        public val bubblePreference: BubblePreference?,
-        public val canUseFullScreenIntent: Boolean,
-        public val canPostPromotedNotifications: Boolean,
+    public data class BubbleSettings(
+        /** Whether bubbles are enabled on the device. */
+        public val enabled: Boolean,
+        /** The user's app-specific preference. Null for an unrecognized platform value. */
+        public val preference: BubblePreference?,
     )
 
     public enum class BlockReason {

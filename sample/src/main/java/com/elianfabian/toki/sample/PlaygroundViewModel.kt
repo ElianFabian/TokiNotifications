@@ -231,7 +231,11 @@ internal class PlaygroundViewModel(
             channels = channels,
             active = null,
             feedback = feedback,
-            capabilities = toki.presentationCapabilities(),
+            capabilities = PresentationSettings(
+                bubbles = toki.getBubbleSettings(),
+                canUseFullScreenIntent = toki.canUseFullScreenIntent(),
+                canPostPromotedNotifications = toki.canPostPromotedNotifications(),
+            ),
         )
     }
 

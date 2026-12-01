@@ -1182,12 +1182,12 @@ Public and protected declarations in the Android SDK notification families, incl
 | `String addAutomaticZenRule(AutomaticZenRule)` | 24 | External | [P3 · L](README.md#zen) | Policy access and automatic rules |
 | `boolean areAutomaticZenRulesUserManaged()` | 35 | External | [P3 · L](README.md#zen) | Policy access and automatic rules |
 | `boolean areBubblesAllowed()` | 29; deprecated 31 | Reference | — | SDK constant, deprecated member or object infrastructure |
-| `boolean areBubblesEnabled()` | 31 | Implemented | — | Toki.presentationCapabilities |
+| `boolean areBubblesEnabled()` | 31 | Implemented | — | Toki.bubbleSettings |
 | `boolean areNotificationsEnabled()` | 24 | Partial | [P2 · S](README.md#app) | Used by getBlockReason for ordinary posting |
 | `boolean areNotificationsPaused()` | 29 | Pending | [P2 · S](README.md#app) | App-level operation |
 | `boolean canNotifyAsPackage(String)` | 29 | External | [P3 · L](README.md#delegation) | Optional delegation integration |
-| `boolean canPostPromotedNotifications()` | 36 | Implemented | — | Toki.presentationCapabilities |
-| `boolean canUseFullScreenIntent()` | 34 | Implemented | — | Toki.presentationCapabilities |
+| `boolean canPostPromotedNotifications()` | 36 | Implemented | — | Toki.canPostPromotedNotifications |
+| `boolean canUseFullScreenIntent()` | 34 | Implemented | — | Toki.canUseFullScreenIntent |
 | `void cancel(String, int)` | 5 | Implemented | — | Toki.cancel / cancelNative. Use a null native tag for an untagged entry |
 | `void cancel(int)` | 1 | Implemented | — | Toki.cancel / cancelNative. Use a null native tag for an untagged entry |
 | `void cancelAll()` | 1 | Pending | [P2 · S](README.md#app) | App-level operation |
@@ -1202,7 +1202,7 @@ Public and protected declarations in the Android SDK notification families, incl
 | `AutomaticZenRule getAutomaticZenRule(String)` | 24 | External | [P3 · L](README.md#zen) | Policy access and automatic rules |
 | `int getAutomaticZenRuleState(String)` | 35 | External | [P3 · L](README.md#zen) | Policy access and automatic rules |
 | `Map<String, AutomaticZenRule> getAutomaticZenRules()` | 24 | External | [P3 · L](README.md#zen) | Policy access and automatic rules |
-| `int getBubblePreference()` | 31 | Implemented | — | Toki.presentationCapabilities |
+| `int getBubblePreference()` | 31 | Implemented | — | Toki.bubbleSettings |
 | `NotificationManager.Policy getConsolidatedNotificationPolicy()` | 30 | External | [P3 · L](README.md#zen) | Policy access and automatic rules |
 | `final int getCurrentInterruptionFilter()` | 23 | External | [P3 · L](README.md#zen) | Policy access and automatic rules |
 | `int getImportance()` | 24 | Pending | [P2 · S](README.md#app) | App-level operation |
@@ -1503,17 +1503,17 @@ Public and protected declarations in the Android SDK notification families, incl
 | `static final String ACTION_ALL_APPS_NOTIFICATION_SETTINGS` | 33 | Pending | [P2 · S](README.md#settings) | Settings intent |
 | `static final String ACTION_APP_NOTIFICATION_BUBBLE_SETTINGS` | 29 | Pending | [P2 · S](README.md#settings) | Settings intent |
 | `static final String ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS` | 36 | External | [P2 · M](README.md#expanded-progress) | Promotion settings intent |
-| `static final String ACTION_APP_NOTIFICATION_SETTINGS` | 26 | Implemented | — | Toki app and channel notification settings intents |
-| `static final String ACTION_CHANNEL_NOTIFICATION_SETTINGS` | 26 | Implemented | — | Toki app and channel notification settings intents |
+| `static final String ACTION_APP_NOTIFICATION_SETTINGS` | 26 | Pending | [P2 · S](README.md#settings) | App and channel settings navigation lives in the sample |
+| `static final String ACTION_CHANNEL_NOTIFICATION_SETTINGS` | 26 | Pending | [P2 · S](README.md#settings) | App and channel settings navigation lives in the sample |
 | `static final String ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT` | 34 | External | [P3 · M](README.md#fullscreen) | Full-screen authorization settings |
 | `static final String ACTION_NOTIFICATION_ASSISTANT_SETTINGS` | 29 | External | [P3 · L](README.md#listener) | Listener settings intent |
 | `static final String ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS` | 30 | External | [P3 · L](README.md#listener) | Listener settings intent |
 | `static final String ACTION_NOTIFICATION_LISTENER_SETTINGS` | 22 | External | [P3 · L](README.md#listener) | Listener settings intent |
 | `static final String ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS` | 23 | External | [P3 · L](README.md#zen) | Policy settings intent |
 | `static final String ACTION_ZEN_MODE_PRIORITY_SETTINGS` | 26 | External | [P3 · L](README.md#zen) | Policy settings intent |
-| `static final String EXTRA_APP_PACKAGE` | 26 | Implemented | — | Toki app and channel notification settings intents |
+| `static final String EXTRA_APP_PACKAGE` | 26 | Pending | [P2 · S](README.md#settings) | App and channel settings navigation lives in the sample |
 | `static final String EXTRA_CHANNEL_FILTER_LIST` | 31 | Reference | — | SDK constant, deprecated member or object infrastructure |
-| `static final String EXTRA_CHANNEL_ID` | 26 | Implemented | — | Toki app and channel notification settings intents |
+| `static final String EXTRA_CHANNEL_ID` | 26 | Pending | [P2 · S](README.md#settings) | App and channel settings navigation lives in the sample |
 | `static final String EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME` | 30 | External | [P3 · L](README.md#listener) | Listener settings intent |
 
 ## android.service.notification.Condition

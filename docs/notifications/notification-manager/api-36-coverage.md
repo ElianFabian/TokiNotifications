@@ -18,8 +18,8 @@ The public SDK declares **47 methods and 39 fields** on `NotificationManager`. I
 | `deleteNotificationChannel(id)`, `deleteNotificationChannelGroup(id)` | Toki offers explicit deletion methods. Deleting a group also deletes its member channels. |
 | `areNotificationsEnabled()` | Used through AndroidX in posting diagnostics. A caller gets a block reason rather than a standalone app-level preference. |
 | `getImportance()`, `areNotificationsPaused()` | No app importance or temporary suspension query. A successful submission can coexist with temporary hiding. |
-| `areBubblesAllowed()`, `areBubblesEnabled()`, `getBubblePreference()` | `presentationCapabilities()` returns global enablement and the app's bubble preference from API 31. The older combined query is deprecated. |
-| `canUseFullScreenIntent()`, `canPostPromotedNotifications()` | `presentationCapabilities()` uses the AndroidX queries. Each describes eligibility for a specific presentation. |
+| `areBubblesAllowed()`, `areBubblesEnabled()`, `getBubblePreference()` | `bubbleSettings()` returns global enablement and the app's bubble preference from API 31. The older combined query is deprecated. |
+| `canUseFullScreenIntent()`, `canPostPromotedNotifications()` | Toki exposes both queries independently through AndroidX. |
 | `getNotificationDelegate()`, `setNotificationDelegate(package)`, `canNotifyAsPackage(package)`, `notifyAsPackage(...)`, `cancelAsPackage(...)` | No delegation API. A native tag and integer identify an entry within a package. They do not select the package. |
 | `isNotificationListenerAccessGranted(component)`, `shouldHideSilentStatusBarIcons()` | No listener access or silent-icon preference query. The latter is available to authorized notification listeners. |
 | `isNotificationPolicyAccessGranted()`, `getCurrentInterruptionFilter()`, `setInterruptionFilter(filter)` | No Do Not Disturb access or interruption filter API. Ordinary posting permission and policy access are separate grants. |

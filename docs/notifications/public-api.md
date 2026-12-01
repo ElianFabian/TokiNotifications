@@ -34,12 +34,13 @@ toki.getBlockReason(downloads.id)?.let(::showPostingProblem)
 | `getActiveNotifications()` | On API 23+, return `Available(entries)` with the app's current `TokiStatusBarNotification` entries, including posts created outside Toki. API 21–22 return `Unsupported`. |
 | `getActiveNotifications(includeDelegated = true)` | Return the full framework snapshot. Since API 29 this can also include notifications posted on behalf of another package. Use `systemKey` to distinguish entries across packages and users. |
 | `activeNotifications` | Collect this app's active notifications on API 23+. Toki rereads the list after its posting, cancellation and channel deletion calls and when the app returns to the foreground. API 21–22 emit `Unsupported`. |
-| `appNotificationSettingsIntent()`, `channelNotificationSettingsIntent(channelId)` | Return an intent for the app or channel notification settings on API 26+. API 21–25 use the system app details screen. Launch the intent from your activity. |
 | `channelCatalog()` | On API 26+, return `TokiRegisteredChannel` and `TokiRegisteredChannelGroup` snapshots indexed by ID, including those registered outside Toki. Earlier devices return `Unsupported`. |
 | `findChannel(channelId)`, `findChannelGroup(groupId)` | Read one entry by ID. Absent IDs and devices below API 26 return null. On API 26–27, group lookup resolves members from the channel list. From API 28 it uses the direct group query. |
 | `findConversationChannel(parentChannelId, conversationId)` | On API 30+, return the conversation channel or its parent if it exists. Earlier devices return null. |
 | `deleteChannel(id)`, `deleteChannelGroup(id)` | Remove a channel or a group on API 26+. Group deletion includes its member channels. |
-| `presentationCapabilities()` | Report global bubble availability and app preference from API 31, full-screen access through AndroidX and promotion eligibility from API 36. A registered channel exposes `canBubble` from API 29. |
+| `bubbleSettings()` | Report device bubble enablement and the app preference from API 31. Earlier devices return null. A registered channel exposes `canBubble` from API 29. |
+| `canUseFullScreenIntent()` | Report app-level full-screen intent access through AndroidX. |
+| `canPostPromotedNotifications()` | Report app-level promotion eligibility from API 36. Earlier devices return false. |
 | `postNative(tag, id, native)`, `cancelNative(tag, id)` | Address the exact Android tag and ID. A null tag addresses an entry originally posted with `notify(id, notification)`. |
 | `getBlockReason(channelId, conversationId = null)` | Read settings without registering or posting. Precedence is missing runtime permission, disabled app notifications, missing channel, disabled channel, then blocked group. Returns null when no block is detected. Recheck after settings changes. |
 
