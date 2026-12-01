@@ -9,8 +9,12 @@ run_tests() {
 }
 
 report_crash() {
-    adb logcat -b crash -d -t 80 || true
-    adb logcat -b events -d -s am_crash am_kill am_proc_died | tail -n 40 || true
+    {
+        printf '\n### Android crash diagnostics\n\n```text\n'
+        adb logcat -b crash -d -t 80 || true
+        adb logcat -b events -d -s am_crash am_kill am_proc_died | tail -n 40 || true
+        printf '```\n'
+    } | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
 }
 
 if run_tests; then
