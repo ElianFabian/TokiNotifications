@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+log=$(mktemp)
+trap 'rm -f -- "$log"' EXIT
+
+run_tests() {
+    bash gradlew :sample:connectedDebugAndroidTest --console=plain 2>&1 | tee "$log"
+}
+
+report_crash() {
+    adb logcat -b crash -d -t 80 || true
+    adb logcat -b events -d -s am_crash am_kill am_proc_died | tail -n 40 || true
+}
+
+if run_tests; then
+    exit 0
+fi
+
+report_crash
+if grep -q 'Starting 0 tests on ' "$log" &&
+   grep -q 'Instrumentation run failed due to Process crashed' "$log" &&
+   ! grep -Eq 'Starting [1-9][0-9]* tests on ' "$log"; then
+    echo "Instrumentation exited before running any tests. Retrying once."
+    if run_tests; then
+        exit 0
+    fi
+    report_crash
+fi
+exit 1

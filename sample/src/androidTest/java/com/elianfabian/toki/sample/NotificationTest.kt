@@ -10,6 +10,7 @@ import android.content.Intent
 import android.os.Build
 import android.os.SystemClock
 import androidx.core.app.NotificationCompat
+import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.elianfabian.toki.Toki
@@ -93,10 +94,12 @@ public class NotificationTest {
         val delivered = Intent()
         delivered.addTokiInputResult(input = input, result = TokiInputResult(text = "Thanks!"))
         delivered.setTokiInputSource(TokiInputSource.Choice)
-        requireNotNull(reply.pendingIntent).send(app, 0, delivered)
-        awaitEvents("Reply to Ada: Thanks! (preset choice)")
-        second.deleteIntent.send()
-        awaitEvents("Dismissed chat Sam")
+        ActivityScenario.launch(MainActivity::class.java).use {
+            requireNotNull(reply.pendingIntent).send(app, 0, delivered)
+            awaitEvents("Reply to Ada: Thanks! (preset choice)")
+            second.deleteIntent.send()
+            awaitEvents("Dismissed chat Sam")
+        }
     }
 
     @Test
@@ -113,8 +116,10 @@ public class NotificationTest {
             ).toAndroidNotification()
         }.exceptionOrNull()
         assertTrue(failure is IllegalArgumentException)
-        first.deleteIntent.send()
-        awaitEvents("Dismissed chat Ada")
+        ActivityScenario.launch(MainActivity::class.java).use {
+            first.deleteIntent.send()
+            awaitEvents("Dismissed chat Ada")
+        }
     }
 
     @Test
@@ -135,9 +140,12 @@ public class NotificationTest {
         assertEquals(PendingIntent.getBroadcast(app, 410, intent, flags), first)
         assertEquals(first, updated)
         assertTrue(first != other)
-        first.send()
-        other.send()
-        awaitEvents("Dismissed chat Ada", "Dismissed chat Sam")
+        ActivityScenario.launch(MainActivity::class.java).use {
+            first.send()
+            awaitEvents("Dismissed chat Ada")
+            other.send()
+            awaitEvents("Dismissed chat Ada", "Dismissed chat Sam")
+        }
     }
 
     @Test

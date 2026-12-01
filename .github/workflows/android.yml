@@ -41,6 +41,4 @@ jobs:
           api-level: ${{ matrix.api }}
           arch: ${{ matrix.arch }}
           target: ${{ matrix.target || 'google_apis' }}
-          script: >-
-            bash gradlew :sample:connectedDebugAndroidTest ||
-            { adb logcat -b crash -d -t 80 || true; exit 1; }
+          script: bash .github/scripts/run-android-tests.sh
