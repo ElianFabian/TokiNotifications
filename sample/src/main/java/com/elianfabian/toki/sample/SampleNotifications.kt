@@ -42,10 +42,10 @@ internal const val CHAT = "chat"
 internal const val REPLY = "reply_text"
 
 internal val chatReplyInput = TokiTextInput(
-    resultKey = REPLY,
-    prompt = "Write a reply",
-    choices = listOf("Thanks!", "I’ll reply later"),
-    editChoicesBeforeSending = TokiEditChoices.Enabled,
+	resultKey = REPLY,
+	prompt = "Write a reply",
+	choices = listOf("Thanks!", "I’ll reply later"),
+	editChoicesBeforeSending = TokiEditChoices.Enabled,
 )
 
 internal val remindersChannel = TokiChannel(id = "reminders", name = "Sample reminders")
@@ -62,153 +62,170 @@ internal val notificationWorker: Executor = Executors.newSingleThreadExecutor()
 
 /** Sets up an independently registered channel for the composer's interop example. */
 internal fun Context.registerExternalSampleChannel() {
-    if (Build.VERSION.SDK_INT < 26) return
-    val channel = NotificationChannel(EXTERNAL_CHANNEL_ID, "Registered by Android", NotificationManager.IMPORTANCE_DEFAULT)
-    getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+	if (Build.VERSION.SDK_INT < 26) {
+		return
+	}
+	val channel = NotificationChannel(EXTERNAL_CHANNEL_ID, "Registered by Android", NotificationManager.IMPORTANCE_DEFAULT)
+	getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
 }
 
-internal fun reminderNotice() = TokiNotification(
-    channelId = remindersChannel.id,
-    smallIcon = android.R.drawable.ic_dialog_info,
-    title = "Sample reminder",
-    text = "A plain notification on its own channel",
-)
+internal fun reminderNotice(): TokiNotification {
+	return TokiNotification(
+		channelId = remindersChannel.id,
+		smallIcon = android.R.drawable.ic_dialog_info,
+		title = "Sample reminder",
+		text = "A plain notification on its own channel",
+	)
+}
 
 public class SampleAttachmentProvider : FileProvider()
 
 internal fun Context.testConversation(): TokiMessagingStyle {
-    val sender = TokiPerson(name = "Ada", key = "ada")
-    val now = System.currentTimeMillis()
-    val directory = File(cacheDir, "attachments").apply { mkdirs() }
-    val file = File(directory, "chat.png")
-    val image = checkNotNull(getDrawable(R.drawable.ic_chat)).toBitmap(width = 96, height = 96)
-    file.outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
-    val uri = FileProvider.getUriForFile(this, "$packageName.attachments", file)
-    return TokiMessagingStyle(
-        user = TokiPerson(name = "You"),
-        conversationTitle = "Test message",
-        isGroupConversation = true,
-        historicMessages = listOf(TokiMessage(text = "I have an image to share", timestamp = now - 60_000, sender = null)),
-        messages = listOf(
-            TokiMessage(
-                text = "Ada shared an image",
-                timestamp = now,
-                sender = sender,
-                attachment = TokiMessageAttachment(mimeType = "image/png", uri = uri),
-            ),
-        ),
-    )
+	val sender = TokiPerson(name = "Ada", key = "ada")
+	val now = System.currentTimeMillis()
+	val directory = File(cacheDir, "attachments").apply { mkdirs() }
+	val file = File(directory, "chat.png")
+	val image = checkNotNull(getDrawable(R.drawable.ic_chat)).toBitmap(width = 96, height = 96)
+	file.outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
+	val uri = FileProvider.getUriForFile(this, "$packageName.attachments", file)
+	return TokiMessagingStyle(
+		user = TokiPerson(name = "You"),
+		conversationTitle = "Test message",
+		isGroupConversation = true,
+		historicMessages = listOf(TokiMessage(text = "I have an image to share", timestamp = now - 60_000, sender = null)),
+		messages = listOf(
+			TokiMessage(
+				text = "Ada shared an image",
+				timestamp = now,
+				sender = sender,
+				attachment = TokiMessageAttachment(mimeType = "image/png", uri = uri),
+			),
+		),
+	)
 }
 
 internal fun Context.bubbleNotice(chat: String): TokiNotification {
-    val notice = chatNotice(chat, BUBBLE_MESSAGE).copy(actions = emptyList())
-    if (Build.VERSION.SDK_INT < 29) return notice
+	val notice = chatNotice(chat, BUBBLE_MESSAGE).copy(actions = emptyList())
+	if (Build.VERSION.SDK_INT < 29) {
+		return notice
+	}
 
-    val uri = Uri.Builder().scheme("toki").authority("bubble").appendPath(chat).build()
-    val intent = Intent(Intent.ACTION_VIEW, uri, this, BubbleChatActivity::class.java).putExtra(CHAT, chat)
-    val shortcutId = "bubble/$chat"
-    val icon = TokiIcon.Resource(id = R.drawable.ic_chat)
-    val sender = TokiPerson(name = chat, key = chat, icon = icon)
-    val shortcut = ShortcutInfoCompat.Builder(this, shortcutId)
-        .setShortLabel(chat)
-        .setLongLived(true)
-        .setPerson(sender.toAndroidPersonCompat(this))
-        .setIcon(icon.toAndroidIconCompat(this))
-        .setIntent(intent)
-        .build()
-    if (!ShortcutManagerCompat.pushDynamicShortcut(this, shortcut)) return notice
+	val uri = Uri.Builder().scheme("toki").authority("bubble").appendPath(chat).build()
+	val intent = Intent(Intent.ACTION_VIEW, uri, this, BubbleChatActivity::class.java).putExtra(CHAT, chat)
+	val shortcutId = "bubble/$chat"
+	val icon = TokiIcon.Resource(id = R.drawable.ic_chat)
+	val sender = TokiPerson(name = chat, key = chat, icon = icon)
+	val shortcut = ShortcutInfoCompat.Builder(this, shortcutId)
+		.setShortLabel(chat)
+		.setLongLived(true)
+		.setPerson(sender.toAndroidPersonCompat(this))
+		.setIcon(icon.toAndroidIconCompat(this))
+		.setIntent(intent)
+		.build()
+	if (!ShortcutManagerCompat.pushDynamicShortcut(this, shortcut)) {
+		return notice
+	}
 
-    return notice.copy(
-        channelId = bubblesChannel.id,
-        style = TokiMessagingStyle(
-            user = TokiPerson(name = "You"),
-            messages = listOf(TokiMessage(text = BUBBLE_MESSAGE, timestamp = System.currentTimeMillis(), sender = sender)),
-        ),
-        bubble = TokiBubble(
-            shortcutId = shortcutId,
-            activityIntent = intent,
-            icon = icon,
-            desiredHeightDp = 420,
-        ),
-    )
+	return notice.copy(
+		channelId = bubblesChannel.id,
+		style = TokiMessagingStyle(
+			user = TokiPerson(name = "You"),
+			messages = listOf(TokiMessage(text = BUBBLE_MESSAGE, timestamp = System.currentTimeMillis(), sender = sender)),
+		),
+		bubble = TokiBubble(
+			shortcutId = shortcutId,
+			activityIntent = intent,
+			icon = icon,
+			desiredHeightDp = 420,
+		),
+	)
 }
 
 internal fun Context.chatNotice(chat: String, revision: Int): TokiNotification =
-    chatNotice(chat, "Message $revision · Tap to open or swipe to dismiss")
+	chatNotice(chat, "Message $revision · Tap to open or swipe to dismiss")
 
 private fun Context.chatNotice(chat: String, text: String): TokiNotification {
-    val chatUri = Uri.Builder().scheme("toki").authority("chat").appendPath(chat).build()
-    fun event(action: String) = Intent(this, ChatReceiver::class.java)
-        .setAction(action)
-        .setData(chatUri)
-        .putExtra(CHAT, chat)
+	val chatUri = Uri.Builder().scheme("toki").authority("chat").appendPath(chat).build()
+	fun event(action: String): Intent {
+		return Intent(this, ChatReceiver::class.java)
+			.setAction(action)
+			.setData(chatUri)
+			.putExtra(CHAT, chat)
+	}
 
-    val open = Intent(this, DetailActivity::class.java).setData(chatUri).putExtra(CHAT, chat)
-    val read = Intent(this, MarkReadService::class.java).setData(chatUri).putExtra(CHAT, chat)
-    val markRead = TokiAction(
-        id = "read", label = "Mark read", target = TokiTarget.service(read),
-        icon = TokiIcon.Resource(id = R.drawable.ic_chat),
-        semanticAction = TokiSemanticAction.MarkAsRead,
-        showsUserInterface = false,
-    )
-    return TokiNotification(
-        channelId = chatsChannel.id,
-        smallIcon = android.R.drawable.ic_dialog_email,
-        title = "Chat $chat",
-        text = text,
-        open = TokiTarget.activity(open),
-        onDismiss = TokiTarget.broadcast(event("dismiss")),
-        actions = listOf(
-            TokiAction(
-                id = "reply",
-                label = "Reply",
-                target = TokiTarget.broadcast(event("reply")),
-                input = chatReplyInput,
-            ),
-            markRead,
-        ),
-        invisibleActions = listOf(markRead),
-    )
+	val open = Intent(this, DetailActivity::class.java).setData(chatUri).putExtra(CHAT, chat)
+	val read = Intent(this, MarkReadService::class.java).setData(chatUri).putExtra(CHAT, chat)
+	val markRead = TokiAction(
+		id = "read", label = "Mark read", target = TokiTarget.service(read),
+		icon = TokiIcon.Resource(id = R.drawable.ic_chat),
+		semanticAction = TokiSemanticAction.MarkAsRead,
+		showsUserInterface = false,
+	)
+	return TokiNotification(
+		channelId = chatsChannel.id,
+		smallIcon = android.R.drawable.ic_dialog_email,
+		title = "Chat $chat",
+		text = text,
+		open = TokiTarget.activity(open),
+		onDismiss = TokiTarget.broadcast(event("dismiss")),
+		actions = listOf(
+			TokiAction(
+				id = "reply",
+				label = "Reply",
+				target = TokiTarget.broadcast(event("reply")),
+				input = chatReplyInput,
+			),
+			markRead,
+		),
+		invisibleActions = listOf(markRead),
+	)
 }
 
 public class ChatReceiver : BroadcastReceiver() {
-    public override fun onReceive(context: Context, intent: Intent) {
-        val chat = intent.getStringExtra(CHAT) ?: return
-        when (intent.action) {
-            "dismiss" -> context.record("Dismissed chat $chat")
-            "reply" -> {
-                val reply = intent.getTokiInputResult(REPLY)?.text ?: return
-                val source = intent.getTokiInputSource()
-                val result = goAsync()
-                notificationWorker.execute {
-                    try {
-                        val choice = if (source == TokiInputSource.Choice) " (preset choice)" else ""
-                        context.record("Reply to $chat: $reply$choice")
-                        Toki.getInstance().post("chat/$chat", context.chatNotice(chat, "You replied: $reply"))
-                    } finally {
-                        result.finish()
-                    }
-                }
-            }
-        }
-    }
+	public override fun onReceive(context: Context, intent: Intent) {
+		val chat = intent.getStringExtra(CHAT) ?: return
+		when (intent.action) {
+			"dismiss" -> context.record("Dismissed chat $chat")
+			"reply" -> {
+				val reply = intent.getTokiInputResult(REPLY)?.text ?: return
+				val source = intent.getTokiInputSource()
+				val result = goAsync()
+				notificationWorker.execute {
+					try {
+						val choice = if (source == TokiInputSource.Choice) {
+							" (preset choice)"
+						}
+						else {
+							""
+						}
+						context.record("Reply to $chat: $reply$choice")
+						Toki.getInstance().post("chat/$chat", context.chatNotice(chat, "You replied: $reply"))
+					}
+					finally {
+						result.finish()
+					}
+				}
+			}
+		}
+	}
 }
 
 public class MarkReadService : Service() {
-    public override fun onBind(intent: Intent?): IBinder? = null
+	public override fun onBind(intent: Intent?): IBinder? = null
 
-    public override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val chat = intent?.getStringExtra(CHAT)
-        notificationWorker.execute {
-            try {
-                if (chat != null) {
-                    Toki.getInstance().cancel("chat/$chat")
-                    record("Service marked $chat as read")
-                }
-            } finally {
-                stopSelf(startId)
-            }
-        }
-        return START_NOT_STICKY
-    }
+	public override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+		val chat = intent?.getStringExtra(CHAT)
+		notificationWorker.execute {
+			try {
+				if (chat != null) {
+					Toki.getInstance().cancel("chat/$chat")
+					record("Service marked $chat as read")
+				}
+			}
+			finally {
+				stopSelf(startId)
+			}
+		}
+		return START_NOT_STICKY
+	}
 }

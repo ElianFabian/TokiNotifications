@@ -6,6 +6,168 @@ Android treats a conversation with ten messages, a group of ten notifications, a
 
 The [NotificationManager snapshots and diffs](notification-manager/README.md) compare each platform release from API 1 through 37.2. The [SDK index](sdk-index.md) lists signatures, overloads, introduction levels and removals from the installed 37.1 SDK, including APIs already available at level 21. The [API proposal](api-proposal.md) applies these findings to chat and Bluetooth examples. The examples are designs for discussion. Message animations and service interactions still need device testing.
 
+## Active notification reads on Android 6.0
+
+The API 23 emulator intermittently threw a `NullPointerException` from `NotificationManager.getActiveNotifications()` while the benchmark was cancelling notifications. The exception identified a null `ParceledListSlice` returned from the system. The Marshmallow client calls `getList()` on that result without a null check. [Android 6.0.1 client source](https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/android-6.0.1_r81/core/java/android/app/NotificationManager.java#L628).
+
+The Marshmallow service reads the list size before locking the list, then uses that size to iterate under the lock. A cancellation between those steps can make the saved bound too large. In the API 23 recovery benchmark, every client failure was preceded by a Binder error from `system_server`. The service threw `IndexOutOfBoundsException` from the list access in `getAppActiveNotifications()`. Android 7.0 reads the iteration bound under the lock. [Android 6.0.1 service source](https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/android-6.0.1_r1/services/core/java/com/android/server/notification/NotificationManagerService.java#L1183), [Android 7.0 service source](https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/android-7.0.0_r1/services/core/java/com/android/server/notification/NotificationManagerService.java#L1385).
+
+Toki retries once for this specific API 23 exception. If both attempts fail, a direct query returns `TemporarilyUnavailable` and the flow skips the failed snapshot.
+
+The Android 9 client still dereferences the result directly. Android 10 checks for null and returns an empty array in that case. [Android 9 client source](https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/android-9.0.0_r1/core/java/android/app/NotificationManager.java), [Android 10 client source](https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/android-10.0.0_r1/core/java/android/app/NotificationManager.java#L1851).
+
+### Recovery benchmark
+
+`ActiveNotificationRecoveryTest` calls the framework directly to measure failures before Toki catches them. It records monotonic timestamps around the cancellation command and every read, along with the number of target entries still visible. The test balances four first-retry delays in shuffled order. It also runs an idle control.
+
+On the API 23 emulator, the initial read failed in 50 of 600 cancellation trials. It failed 18 times after cancelling a batch of 12, 18 times after updating and cancelling a single entry, and 14 times after posting and immediately cancelling. The 200 idle reads succeeded. Each failed read began 11–68 µs after the cancellation calls returned.
+
+The API 24 control ran the same 600 cancellation trials and 200 idle trials. All 1,373 reads succeeded, including follow-up reads. The emulator's enqueue limit was raised for this control because the default limit discarded seed notifications in the first run. The original setting was restored after the run.
+
+| Requested first-retry delay | Successful snapshots after an initial failure on API 23 |
+| ---: | ---: |
+| 0 ms | 12 / 12 |
+| 5 ms | 12 / 12 |
+| 10 ms | 9 / 9 |
+| 25 ms | 17 / 17 |
+
+The immediate retries started 12–76 µs after the failed read ended. One of those retries returned a valid list while three target entries were still present. A later read confirmed their removal. Keep Toki's immediate retry for this exception and the existing follow-up reads for state changes. The measured trials showed no benefit from adding a delay to the retry.
+
+With the debug app and its test APK installed, use the following command on a dedicated API 23 or API 24 emulator. The API 24 default rate limit can discard seed notifications. For the control run, record the existing value of `adb shell settings get global max_notification_enqueue_rate`, set it to `10000` with `adb shell settings put global max_notification_enqueue_rate 10000`, then restore the recorded value and restart the emulator. If the setting was absent, remove the override with `adb shell settings delete global max_notification_enqueue_rate` before restarting. [Android 7.0 rate-limit configuration](https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/android-7.0.0_r1/services/core/java/com/android/server/notification/NotificationManagerService.java#L758).
+
+```sh
+adb shell am instrument -w \
+  -e class com.elianfabian.toki.sample.ActiveNotificationRecoveryTest \
+  -e tokiRecovery true -e tokiRecoveryTrials 200 \
+  com.elianfabian.toki.sample.test/androidx.test.runner.AndroidJUnitRunner
+adb exec-out run-as com.elianfabian.toki.sample cat files/toki-active-recovery.csv
+```
+
+Capture the main and system log buffers during the run. `TokiRecovery` marks failed client reads and `JavaBinder` reports the service exception.
+
+#### Time before the first read
+
+To sweep the wait before the first read, run the same command with `-e tokiRecoveryTrials 600 -e tokiRecoveryFirstReadMs 0,1,2,5,10,25` in place of `-e tokiRecoveryTrials 200`. The test balances first-read and retry delays in shuffled order. The CSV records the requested delay and the actual time from the last cancellation call returning to the first framework read. Count a framework exception separately from a successful read that still contains a cancelled entry.
+
+On the API 23 Google APIs x86_64 emulator, each delay had 300 cancellation trials, split evenly among the three cancellation scenarios. All 600 idle first reads succeeded.
+
+| Requested wait before first read | Framework errors | Valid reads with entries still present | Valid reads with all targets absent |
+| ---: | ---: | ---: | ---: |
+| 0 ms | 31 | 83 | 186 |
+| 1 ms | 3 | 6 | 291 |
+| 2 ms | 1 | 5 | 294 |
+| 5 ms | 0 | 0 | 300 |
+| 10 ms | 0 | 1 | 299 |
+| 25 ms | 0 | 0 | 300 |
+
+With a nonzero wait, the exceptions occurred only after cancelling batches of 12. The failure in the 2 ms group began 2.384 ms after the last cancellation call returned. Zero failures in 300 trials leaves a one-sided 95% upper bound of about 1% under an independent-trials model. These measurements cover one system image and the tested workloads. An absent entry in one read records that snapshot only.
+
+A second run set `tokiRecoveryBatchSize` to `40`, used `tokiRecoveryTrials 360` and tested `tokiRecoveryFirstReadMs 5,10,25`. The table combines the first reads for the batch, immediate post/cancel and update/cancel scenarios. Each delay had 120 trials per scenario.
+
+| Requested wait before first read | Framework errors | Valid reads with entries still present | Valid reads with all targets absent |
+| ---: | ---: | ---: | ---: |
+| 5 ms | 31 | 29 | 300 |
+| 10 ms | 19 | 17 | 324 |
+| 25 ms | 2 | 3 | 355 |
+
+With the larger batches, some follow-up reads also failed. The latest failed read began 35.770 ms after the last cancellation call returned. An immediate first retry recovered 11 of 14 failed requests in this run. The temporary unavailability result is useful under this workload, even though all immediate retries recovered in the original run.
+
+A third run targeted the two scenarios that failed at 25 ms. Use `-e tokiRecoveryTrials 240 -e tokiRecoveryFirstReadMs 25,50,100,250 -e tokiRecoveryBatchSize 40 -e tokiRecoveryScenarios CancelBatch,PostThenCancel` to reproduce it. Each delay had 60 trials per scenario.
+
+| Requested wait before first read | Framework errors | Valid reads with entries still present | Valid reads with all targets absent |
+| ---: | ---: | ---: | ---: |
+| 25 ms | 1 | 0 | 119 |
+| 50 ms | 0 | 0 | 120 |
+| 100 ms | 0 | 0 | 120 |
+| 250 ms | 0 | 0 | 120 |
+
+50 ms was the shortest wait with clean first reads in both stressed scenarios. With 120 observations, the one-sided 95% upper bound is about 2.5% under an independent-trials model. Android 6.0 reads from a shared system list, which can still change after the app's own cancellation settles. Keep the API 23 retry and the existing 250 ms first follow-up. Reducing the follow-up to 50 ms would need more trials under varied conditions, ideally on physical Android 6.0 devices.
+
+#### First reads at 250 ms with concurrent notifications
+
+Use the same instrumentation command with `-e tokiRecoveryTrials 252 -e tokiRecoveryFirstReadMs 250 -e tokiRecoveryBatchSize 40 -e tokiRecoveryScenarios CancelBatch,PostThenCancel,UpdateThenCancel -e tokiRecoveryBackgroundMs 17`. The background worker alternates between posting and cancelling two separate tags using the test app's own package. Each cycle waits 17 ms after completing its previous pair of framework calls. This introduces unrelated writes to Android's notification list while the benchmark waits or reads. The CSV counts remaining entries only for the cancellation under test.
+
+The API 23 emulator completed 756 cancellation trials while the worker ran 12,148 cycles. The first reads started between 250.160 and 253.875 ms after the cancellation calls returned.
+
+| Scenario | First-read exceptions | Valid reads with entries still present | Valid reads with all targets absent |
+| --- | ---: | ---: | ---: |
+| Cancel 40 entries | 0 | 0 | 252 |
+| Post then cancel | 1 | 0 | 251 |
+| Update then cancel | 0 | 0 | 252 |
+
+The failed read started 250.262 ms after cancellation. `logcat` showed the same out-of-bounds list access in `system_server`. The immediate retry started 52 µs after the failed call returned and reported the target absent. This workload reproduced the exception after 250 ms, so the interval remains a follow-up delay. The retry still covers failures at that point. The run did not identify which notification removed from the shared list caused the overlap.
+
+#### First reads at 500 ms with concurrent notifications
+
+The same configuration with `tokiRecoveryFirstReadMs 500` completed another 756 trials. The background worker ran 22,372 cycles. There were two first-read exceptions, one after updating and cancelling and one after cancelling 40 entries. Both coincided with the same out-of-bounds access in `system_server`. The reads began 500.506 and 500.273 ms after the cancellation calls. Both first retries returned a valid list with all target entries absent. The other 754 first reads also showed all targets absent. Both waits reproduced the exception under concurrent activity, so there is no evidence here for increasing the first follow-up to 500 ms.
+
+#### Notification count before the failure
+
+The cumulative number of foreground `notify()` calls can be reconstructed from the earlier CSVs. A batch contributes one call per tag and an update followed by cancellation contributes two calls for the same tag. The first failure in the immediate-read baseline occurred after 61 foreground calls across 57 distinct targets. Under concurrent activity, the failures at 250 ms and 500 ms occurred after 1,205, 3,185 and 5,673 foreground calls respectively. Those earlier runs recorded the background cycle total only at the end.
+
+The benchmark now records `scenario_notify_calls` and `background_cycles_at_read` for each read. These count completed calls and background cycles separately. The counts measure activity sent to Android, while the snapshot measures what Android accepted and kept visible to the app.
+
+A 192-trial verification run with mixed 0 and 25 ms waits recorded its first failure on read 33, after 473 foreground `notify()` calls and 112 completed background cycles. The new foreground counter matched the totals reconstructed from the scenario sequence. Taken together, the runs show failures both before 100 calls and after thousands, with timing and concurrent activity varying between runs.
+
+#### Time before a third read
+
+Use the instrumentation command with `-e tokiRecoveryTrials 400 -e tokiRecoveryFirstReadMs 0,1 -e tokiRecoveryBatchSize 40 -e tokiRecoveryScenarios CancelBatch -e tokiRecoveryBackgroundMs 17 -e tokiRecoveryThirdReadMs 10,25,50,250`. This profile fixes the first retry at 0 ms. Only trials in which both the initial read and that retry throw the known framework exception use the assigned third-read wait. The wait starts after the second failed read. A valid third snapshot and confirmation that all cancelled tags are absent are measured separately. Trials where Android cannot prepare all 40 notifications within the setup deadline are recorded separately.
+
+The 17 ms background profile yielded 83 double failures across 998 prepared trials. The long run contributed 598 prepared trials and was stopped after repeated setup timeouts. Its 167 setup timeouts are excluded. The 400-trial repeat from a fresh emulator boot completed without setup timeouts. A separate 5 ms background pilot ended on a setup timeout and is excluded from the comparison.
+
+| Wait after the second failure | Third reads with a valid snapshot | Third reads with all targets absent |
+| ---: | ---: | ---: |
+| 10 ms | 13 / 18 | 6 / 18 |
+| 25 ms | 25 / 26 | 20 / 26 |
+| 50 ms | 18 / 19 | 18 / 19 |
+| 250 ms | 20 / 20 | 20 / 20 |
+
+25 ms is a candidate for an early follow-up when the goal is to recover a valid snapshot quickly. The 50 ms wait more often reflected the completed cancellation in the third read. The 250 ms follow-up recovered all observed double failures in these runs. The production follow-up and immediate retry were left as they were.
+
+#### Early follow-up with a 250 ms check
+
+The policy comparison makes one immediate retry whenever the initial read fails. After two exceptions, it either reads at 250 ms or also reads at 25 or 50 ms. All times are relative to the second failed read. The 250 ms check runs even after a successful early read. Each emulator boot uses a different seed and interleaves all three policies.
+
+Build the [separate-package background worker](../../sample/benchmark/notification-churn/build.ps1) with PowerShell 7, JDK 17 or newer, Android Build Tools 36.0.0, the API 36 platform and an Android debug keystore. Install it on the dedicated API 23 or API 24 emulator, then run one comparison round with the sample and its test APK already installed.
+
+```sh
+adb install -r notification-churn.apk
+adb shell am startservice -n com.elianfabian.toki.benchmark.churn/.NotificationChurnService --ei interval_ms 17
+adb shell am instrument -w \
+  -e class com.elianfabian.toki.sample.ActiveNotificationRecoveryTest \
+  -e tokiRecovery true -e tokiRecoveryTrials 480 -e tokiRecoveryFirstReadMs 0,1 \
+  -e tokiRecoveryBatchSize 40 -e tokiRecoveryScenarios CancelBatch \
+  -e tokiRecoveryComparePolicies true -e tokiRecoveryThirdReadMs 25,50,250 \
+  -e tokiRecoverySeed 101 \
+  com.elianfabian.toki.sample.test/androidx.test.runner.AndroidJUnitRunner
+adb exec-out run-as com.elianfabian.toki.sample cat files/toki-active-recovery.csv
+adb shell am stopservice -n com.elianfabian.toki.benchmark.churn/.NotificationChurnService
+```
+
+Six boots of the API 23 emulator ran 2,880 prepared trials with no setup timeouts. The background app completed 7,762 publish-and-cancel cycles. The comparison below uses the 377 trials in which the initial read and the immediate retry both failed.
+
+| First follow-up | Valid first follow-ups | All cancelled targets absent at first follow-up | Absence confirmed by either follow-up | Median time to confirm absence |
+| ---: | ---: | ---: | ---: | ---: |
+| 25 ms | 105 / 113 | 99 / 113 | 113 / 113 | 25.86 ms |
+| 50 ms | 124 / 125 | 120 / 125 | 125 / 125 | 50.59 ms |
+| 250 ms | 138 / 139 | 138 / 139 | 138 / 139 | 250.50 ms |
+
+Each early policy had one framework exception at the subsequent 250 ms check. The early read had already confirmed the cancellation in both cases. With the control, the exception at 250 ms left one cancellation unconfirmed in the observation window. Every successful 250 ms snapshot after a successful early confirmation still showed the targets as absent. The early policies used one additional framework call per double failure. The 25 ms policy confirmed absence sooner in the median trial, while the 50 ms policy did so more often at its first follow-up.
+
+The 450-trial API 23 control without background activity used single entries and batches of 12. It recorded 22 initial exceptions and no double failures. In a separate idle run, the sample app made 600 initial reads without publishing or cancelling any notifications itself. Two reads failed while the separate-package worker was active, and both immediate retries succeeded. The server logs in both cases show the same out-of-bounds list access. A read can encounter this race independently of any recent cancellation in the calling app.
+
+The API 24 control used the same batch size and the separate-package worker. It completed 177 first reads without exceptions. Three additional trials hit the setup deadline. The emulator's enqueue limit was temporarily raised for this control and the prior setting was restored afterward.
+
+#### Independent replication of the 50 and 250 ms policy
+
+Use the preceding command with `tokiRecoveryThirdReadMs 50` and a fresh seed for each boot. The replication uses batches of 40, a 17 ms separate-package worker, 480 trials per boot and one emulator at a time. The trial was extended from the first 300 to the first 500 double failures in boot and trial order using the same APKs and settings. An absent target list at the 250 ms check confirms recovery. A valid 50 ms snapshot also confirms recovery if the 250 ms check throws the known framework exception. A later valid snapshot with targets present would leave the case unconfirmed.
+
+Eight boots produced 3,840 prepared trials and 504 double failures. All of the first 500 double failures met the preselected recovery criterion. The 50 ms read confirmed cancellation in 476 cases. Seventeen reads threw the framework exception and seven returned a valid list with targets still present. The 250 ms check confirmed cancellation in all 24 of those cases. It threw in three other cases whose cancellation the earlier read had already confirmed. Every valid 250 ms snapshot showed all targets as absent.
+
+Median time from the second failure to confirmed absence was 50.64 ms. The 95th percentile was 87.26 ms. The result meets the 500-case acceptance criterion on this emulator under the tested workload. The exceptions observed at both checkpoints show why the two reads complement each other.
+
+The 50 ms follow-up is currently exercised by the benchmark. Before adding it to the production flow, cover both a successful early snapshot that still contains cancelled entries and a new revision that arrives while the early read is pending. The 250 ms check should remain anchored to the second failure.
+
 ## Changes by Android version
 
 The **device API level** determines the available methods and UI surfaces. The **app’s target SDK** enables behavior changes. The **compile SDK** determines which symbols the code can reference. A guard such as `SDK_INT >= 36` includes both 36.0 and 36.1. To call a native API introduced in 36.1, check for API 36 first, then check `SDK_INT_FULL >= VERSION_CODES_FULL.BAKLAVA_1`. The corresponding constant for 37.1 is `CINNAMON_BUN_1`. [Full SDK versions](https://developer.android.com/reference/android/os/Build.VERSION_CODES_FULL).
@@ -131,7 +293,7 @@ Three decisions can be made independently in Toki:
 
 ## Toki API coverage and version guards
 
-This audit covers the public SDK declarations for NotificationManager, Notification and its nested types, NotificationChannel and groups, StatusBarNotification, notification listeners and ranking, PendingIntent, RemoteInput, Person and AutomaticZenRule. The [notification API tracker](coverage/README.md) links each framework and AndroidX declaration to its coverage status and work item. The local SDK 37.2 metadata records no introductions, removals or deprecations in these families in 37.1 or 37.2. Toki compiles against SDK 36.1 and uses AndroidX Core 1.17.0.
+This audit covers the public SDK declarations for NotificationManager, Notification and its nested types, NotificationChannel and groups, StatusBarNotification, notification listeners and ranking, PendingIntent, RemoteInput, Person and AutomaticZenRule. The [notification API tracker](coverage/README.md) links each framework and AndroidX declaration to its coverage status and work item. The local SDK 37.2 metadata records no introductions, removals or deprecations in these families in 37.1 or 37.2. Toki compiles against SDK 37.0 and uses AndroidX Core 1.17.0.
 
 | Surface | What Toki covers today | Public API gaps and trade-offs |
 | --- | --- | --- |
@@ -141,7 +303,7 @@ This audit covers the public SDK declarations for NotificationManager, Notificat
 | Styles and specialised surfaces | Big text, messaging, conversation bubbles and basic determinate or indeterminate progress. The AndroidX builder and native notification overloads are available. | Big picture, inbox, media, calls, custom views, wear/car/TV extenders, full-screen intents, segmented progress, promotion and metrics. A Kotlin style model can cover common cases first, with native interoperable types for specialised surfaces. |
 | Actions and inputs | Activity, back-stack, receiver and service targets, existing tokens, typed reply fields and results, visible and invisible actions, and posted action snapshots. | Typed command dispatch and device-specific action hints. [Typed replies design](feature-requests.md#typed-notification-actions). |
 | StatusBarNotification | Owner, posting package, user, tag, ID, opaque system key, post time, group key, native notification and flag-based ongoing and clearable properties. Platform conversion preserves the source fields. | Override group key and `isGroup` (24), UID (29), and `isAppGroup` (30) are available only through the native snapshot. `postTime` is separate from `Notification.when`. Android 14 can let users dismiss some ongoing notices, so neither flag promises a specific swipe outcome. [StatusBarNotification](https://developer.android.com/reference/android/service/notification/StatusBarNotification), [Android 14 behavior](https://developer.android.com/about/versions/14/behavior-changes-all#non-dismissable-notifications) |
-| Settings and authorization | Runtime permission and app, channel and group block checks for ordinary posting. `getBlockReason` reads these settings separately from submission. Android evaluates eligibility. Toki queries bubble preference, full-screen access and promotion separately. | Paused app status and app importance remain separate package-level reads. Android evaluates platform exemptions for eligible media sessions and self-managed calls. [Permission exemptions](https://developer.android.com/develop/ui/compose/notifications/notification-permission#exemptions) |
+| Settings and authorization | Runtime permission and app, channel and group block checks for ordinary posting. `getBlockReason` reads these settings separately from submission. Android evaluates eligibility. Toki queries bubble preference, full-screen access and promotion separately. | Toki exposes app importance and temporary hiding as separate package-level reads. Android evaluates platform exemptions for eligible media sessions and self-managed calls. [Permission exemptions](https://developer.android.com/develop/ui/compose/notifications/notification-permission#exemptions) |
 | Listeners and Do Not Disturb | Snapshots and dismissal targets support the app's publishing flow. | Live ranking, snoozing, listener callbacks, interruption filters, policy and Zen rules have different authority and permission models. A listener integration can expose those capabilities with an explicit opt-in. A full changelog of every channel edit is unavailable to the ordinary publisher. |
 
 ### Coverage by Toki abstraction
@@ -151,17 +313,17 @@ This review compares Toki’s public Kotlin models and conversion paths with the
 | Toki surface | Gaps and compatibility boundaries | Work |
 | --- | --- | --- |
 | `TokiMessagingStyle`, `TokiMessage` | Current and historic messages, sender, text, timestamp, title, group flag, attachments, extras and typed extraction are covered. Native attachment metadata starts at 24 and native history at 26. Native `Person` and the explicit framework group flag start at 28. AndroidX can retain metadata in extras even on devices with a simpler display. | [Messaging usage](public-api.md#presentation-and-bubbles) |
-| `TokiPerson` | All six participant fields are represented. AndroidX import and bundle conversion exist, along with framework export at 28. Framework import and notification-level `addPerson` are separate gaps. AndroidX’s legacy URI resolution and restricted persistable bundle helpers serve interop and serialization internals. | [Conversation metadata](coverage/README.md#conversation) |
+| `TokiPerson` | All six participant fields are represented. AndroidX import and bundle conversion exist, along with framework export at 28. Framework person import is separate from notification-level `people`, which Toki supports. AndroidX’s legacy URI resolution and restricted persistable bundle helpers serve interop and serialization internals. | [Conversation metadata](coverage/README.md#conversation) |
 | `TokiIcon` | Covers AndroidX’s icon sources, tint, bundle format and drawable loading. `fromAndroidIcon` follows AndroidX’s import rules, which reconstruct resource and URI icons from their source and can lose tint applied to the original framework icon. Wrapped `IconCompat` retains its configuration. Use the context-aware notification conversion for adaptive URI icons on 28–29. | [IconCompat source](https://raw.githubusercontent.com/androidx/androidx/androidx-main/core/core/src/main/java/androidx/core/graphics/drawable/IconCompat.java) |
-| `TokiBubble` | An explicit activity and icon are required. Shortcut-only metadata begins at 30. Missing dismissal target, resource-based height and the framework’s suppressible-bubble option at 31. Hiding the notification and allowing Android to suppress the bubble are separate flags. Native metadata remains accessible through the posted notification. | [Bubble targets and options](coverage/README.md#bubbles) |
+| `TokiBubble` | An explicit activity and icon are required. Shortcut-only metadata begins at 30. Toki supports a dismissal target and resource-based height. Writing the framework’s suppressible-bubble option at 31 remains available through interop. Hiding the notification and allowing Android to suppress the bubble are separate flags. Native metadata remains accessible through the posted notification. | [Bubble targets and options](coverage/README.md#bubbles) |
 | `TokiNotification.style` | A single style selects Big Text, Big Picture, Inbox or Messaging. Big Picture uses a bitmap fallback before API 31. Call, Media, decorated custom layouts and device extenders use interop. Framework MetricStyle and bridged notification options require API 37. | [Style usage](public-api.md#presentation-and-bubbles), [specialized presentation](coverage/README.md#extensions) |
 | `TokiNotification` and presentation enums | Visibility and group alert enums cover the three platform choices each. The notification model exposes timestamp, count-up and countdown display, item count, colorization, small-icon variants and legacy content info. A countdown falls back to its deadline on API 21–23. Sort key, extras and local-only delivery apply from API 21. Badge icon and settings link text apply from API 26. Legacy sound, vibration and light behavior need separate API 21–25 handling. Full-screen, foreground-service behavior and promotion have their own platform rules. | [Presentation options](public-api.md#presentation-and-bubbles), [full-screen requests](coverage/README.md#fullscreen) |
-| `TokiProgress` | Covers a basic determinate or indeterminate progress bar. `ProgressStyle` adds colored segments, points, IDs, start/end/tracker icons and style controls. Keep a readable fallback before 36. Framework point and segment semantic styles start at 37. Promotion requests and capability queries have different outcomes. | [Segmented progress and promotion](coverage/README.md#expanded-progress) |
+| `TokiProgress` | Covers a basic determinate or indeterminate progress bar. `TokiProgressStyle` adds colored segments, points, IDs, start/end/tracker icons and style controls. Keep a readable fallback before 36. Framework point and segment semantic styles start at 37. Promotion requests and capability queries have different outcomes. | [Segmented progress and promotion](coverage/README.md#expanded-progress) |
 | `TokiAction`, `TokiTextInput`, `TokiTarget` | Actions support metadata, multiple reply keys, preset choices, MIME-typed data and typed result decoding. Native data-only visible fields start at API 26 and editing choices starts at 29. Invisible actions use the AndroidX format for surfaces such as Android Auto. Existing `PendingIntent` tokens support platform flags and other target details. | [Advanced action presentation](coverage/README.md#actions), [typed reply commands](coverage/README.md#replies) |
 | `TokiChannel`, `TokiChannelGroup`, `TokiImportance` | Channel drafts cover identity, labels, importance and group membership. AndroidX registration, including batches, supports advanced channel options such as sound, vibration, lights, badge and conversation identity. A typed draft would also need to represent platform settings such as vibration effects on 35+ and distinguish creation defaults from settings owned by the user. Group creation already covers its public editable fields. | [Registration API](public-api.md), [conversation metadata](coverage/README.md#conversation) |
 | `TokiRegisteredChannel`, `TokiRegisteredChannelGroup`, `Toki.ChannelCatalog` | Catalog and individual lookups expose native sound, light, badge, lock-screen, conversation and user-set settings as typed properties. Groups expose member snapshots. Toki reads vibration effects from API 35 and original importance from API 36.1. | [Registered channel settings](public-api.md) |
 | `TokiStatusBarNotification`, `Toki.ActiveNotifications` | The status bar snapshot retains the original native notification. It exposes UID from API 29, the override key and grouping flag from API 24, and app-requested grouping from API 30. `entry.notification` exposes the native payload, and `entry.notification.getMessagingStyle()` extracts conversation metadata. | [Active entry metadata](public-api.md) |
-| `Toki`, `Toki.PostResult`, `Toki.BlockReason` | Single and batch posting, keyed cancellation, catalog reads, block diagnosis and capability checks exist. Channel pruning, app-wide cancellation, app importance, paused status, settings intents and settings change signals are still pending. `Submitted` means the native call returned. Listener, delegation, Zen rules and foreground services keep separate authority or lifecycle contracts. | [Work queue](coverage/README.md#work-queue) |
+| `Toki`, `Toki.PostResult`, `Toki.BlockReason` | Single and batch posting, keyed cancellation, catalog reads, block diagnosis and capability checks exist. Channel pruning, app-wide cancellation, settings intents and settings change signals are still pending. `Submitted` means the native call returned. Listener, delegation, Zen rules and foreground services keep separate authority or lifecycle contracts. | [Work queue](coverage/README.md#work-queue) |
 
 ### SDK and target SDK boundaries
 

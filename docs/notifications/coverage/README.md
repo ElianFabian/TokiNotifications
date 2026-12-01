@@ -10,16 +10,16 @@ Use **tracked direct or partial** to follow Toki's API coverage. The tracked den
 
 | Surface | Direct (all entries) | Direct or partial (all entries) | Tracked entries | Tracked direct | Tracked direct or partial |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Platform | 13.3% | 14.5% | 564 | 33.0% | 36.0% |
-| AndroidX | 26.7% | 28.8% | 473 | 40.4% | 43.6% |
-| Total | 17.8% | 19.3% | 1,037 | 36.4% | 39.4% |
+| Platform | 38.8% | 40.3% | 564 | 96.5% | 100.0% |
+| AndroidX | 63.5% | 66.1% | 473 | 96.2% | 100.0% |
+| Total | 47.2% | 49.0% | 1,037 | 96.3% | 100.0% |
 
 ### Inventory counts
 
 | Surface | Types | Entries | Implemented | Partial | Interop | Pending | External | Reference |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Platform | 66 | 1401 | 186 | 17 | 346 | 15 | 275 | 562 |
-| AndroidX | 40 | 716 | 191 | 15 | 264 | 3 | 13 | 230 |
+| Platform | 66 | 1401 | 544 | 20 | 0 | 0 | 275 | 562 |
+| AndroidX | 40 | 716 | 455 | 18 | 0 | 0 | 13 | 230 |
 
 Counts include types, declared members and historical SDK entries. Framework and AndroidX rows can describe the same capability.
 
@@ -34,89 +34,68 @@ Counts include types, declared members and historical SDK entries. Framework and
 
 P1 is the next iteration, P2 follows and P3 covers specialized integrations. S is a small mapping or query, M is a focused compatibility and sample pass, and L needs a separate contract or lifecycle tests.
 
-<a id="channel-pruning"></a>
-### Delete unlisted channels
-
-**P2 · M** · 0 platform entries · 1 AndroidX entries
-
-Define the retained channel and conversation IDs before deleting channels managed by other code in the same app.
-
 <a id="actions"></a>
 ### Advanced action presentation
 
-**P2 · M** · 12 platform entries · 12 AndroidX entries
+**P2 · M** · 2 platform entries · 2 AndroidX entries
 
-Cover newer platform emphasis and visual style hints and action extenders.
-
-<a id="replies"></a>
-### Typed reply commands
-
-**P2 · L** · 5 platform entries · 5 AndroidX entries
-
-Define a receiver contract for typed commands and verify delivery after process recreation.
+Toki supports API 37 emphasis and visual hints, editable action copies, and app-supplied framework or AndroidX extenders.
 
 <a id="conversation"></a>
 ### Conversation metadata
 
-**P2 · M** · 5 platform entries · 6 AndroidX entries
+**P2 · M** · 0 platform entries · 1 AndroidX entries
 
-Support notification-level people and shortcut or locus metadata independently of bubbles.
+Review shortcut objects and the notification builder defaults they supply.
 
 <a id="bubbles"></a>
 ### Bubble targets and options
 
-**P2 · M** · 10 platform entries · 7 AndroidX entries
+**P2 · M** · 0 platform entries · 0 AndroidX entries
 
-Model shortcut-only and explicit activity targets, dismissal, resource height and platform suppression on supported devices.
+Toki supports platform bubble suppression and standalone framework and AndroidX metadata conversions.
 
 <a id="app"></a>
 ### App notification settings
 
-**P2 · S** · 5 platform entries · 3 AndroidX entries
+**P2 · S** · 1 platform entries · 0 AndroidX entries
 
-Expose enablement, importance and suspended state. Define app-wide cancellation separately because it affects posts from other code in the app.
+Toki can query enablement, importance and temporary hiding. App-wide cancellation also affects posts from other code in the app.
 
 <a id="settings"></a>
 ### Notification settings destinations
 
 **P2 · S** · 6 platform entries · 0 AndroidX entries
 
-The sample opens app and channel settings with a system app details fallback. Revisit library helpers when a consumer needs them.
+The optional toki-extensions module opens app, channel, bubble and all-app notification settings using ActivityProvider.
 
 <a id="expanded-progress"></a>
 ### Segmented progress and promotion
 
-**P2 · M** · 44 platform entries · 37 AndroidX entries
+**P2 · M** · 2 platform entries · 0 AndroidX entries
 
-Provide a basic progress fallback and keep a promotion request separate from eligibility.
-
-<a id="observation"></a>
-### Posting settings change signals
-
-**P2 · M** · 6 platform entries · 0 AndroidX entries
-
-Read a fresh snapshot on block-state broadcasts. Refresh other channel fields on return from Settings.
+Toki supports semantic styles on API 37 and the summarized content flag on API 36.1. Review remaining progress builder overloads.
 
 <a id="fullscreen"></a>
 ### Full-screen requests
 
-**P3 · M** · 3 platform entries · 1 AndroidX entries
+**P3 · M** · 2 platform entries · 0 AndroidX entries
 
-Define the activity target, authorization checks and ordinary fallback behavior.
+Toki attaches an activity target and queries availability. The app owns the permission and settings.
 
 <a id="media"></a>
 ### Media and call notifications
 
-**P3 · L** · 16 platform entries · 12 AndroidX entries
+**P3 · L** · 0 platform entries · 1 AndroidX entries
 
-Integrate with MediaSession and Telecom and let Android evaluate posting exemptions.
+Toki supports media playback and call presentation. The app owns its media session and Telecom integration.
 
 <a id="extensions"></a>
 ### Specialized presentation
 
-**P3 · L** · 141 platform entries · 74 AndroidX entries
+**P3 · L** · 7 platform entries · 4 AndroidX entries
 
-RemoteViews, device extenders, bridged notifications and metric styles.
+Toki supports projection targets, bridge metadata, metric styles and custom extenders. Low-level style construction and subclass hooks remain.
 
 <a id="delegation"></a>
 ### Delegated publishing

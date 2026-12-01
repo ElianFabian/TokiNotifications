@@ -13,6 +13,7 @@ import android.os.Bundle
 import androidx.annotation.ColorInt
 import androidx.annotation.DrawableRes
 import androidx.annotation.RequiresApi
+import androidx.core.app.NotificationCompat
 import androidx.core.graphics.drawable.IconCompat
 import android.graphics.Bitmap as AndroidBitmap
 
@@ -82,8 +83,10 @@ public sealed interface TokiIcon {
 			fromAndroidXIcon(icon = IconCompat.createFromIcon(context, icon))
 
 		/** Reads the AndroidX icon bundle format. Returns null for an unrecognized icon type. */
-		public fun fromBundle(bundle: Bundle): TokiIcon? = IconCompat.createFromBundle(bundle)?.let {
-			fromAndroidXIcon(icon = it)
+		public fun fromBundle(bundle: Bundle): TokiIcon? {
+			return IconCompat.createFromBundle(bundle)?.let {
+				fromAndroidXIcon(icon = it)
+			}
 		}
 	}
 }
@@ -91,30 +94,42 @@ public sealed interface TokiIcon {
 private data class AndroidXIcon(val icon: IconCompat) : TokiIcon
 
 /** Resolves this icon for AndroidX APIs. */
-public fun TokiIcon.toAndroidIconCompat(context: Context): IconCompat = when (this) {
-	is TokiIcon.Resource -> {
-		val resourcePackage = context.resources.getResourcePackageName(id)
-		val resourceContext = if (resourcePackage == context.packageName) {
-			context
-		}
-		else {
-			// IconCompat uses the context package even for a framework drawable ID.
-			object : ContextWrapper(context) {
-				override fun getPackageName(): String = resourcePackage
+public fun TokiIcon.toAndroidIconCompat(context: Context): IconCompat {
+	return when (this) {
+		is TokiIcon.Resource -> {
+			val resourcePackage = context.resources.getResourcePackageName(id)
+			val resourceContext = if (resourcePackage == context.packageName) {
+				context
 			}
+			else {
+				// IconCompat uses the context package even for a framework drawable ID.
+				object : ContextWrapper(context) {
+					override fun getPackageName(): String = resourcePackage
+				}
+			}
+			IconCompat.createWithResource(resourceContext, id).applyTint(tint)
 		}
-		IconCompat.createWithResource(resourceContext, id).applyTint(tint)
+		is TokiIcon.Bitmap -> {
+			val icon = if (adaptive) {
+				IconCompat.createWithAdaptiveBitmap(bitmap)
+			}
+			else {
+				IconCompat.createWithBitmap(bitmap)
+			}
+			icon.applyTint(tint)
+		}
+		is TokiIcon.ContentUri -> {
+			val icon = if (adaptive) {
+				IconCompat.createWithAdaptiveBitmapContentUri(uri)
+			}
+			else {
+				IconCompat.createWithContentUri(uri)
+			}
+			icon.applyTint(tint)
+		}
+		is TokiIcon.Data -> IconCompat.createWithData(data, offset, length).applyTint(tint)
+		is AndroidXIcon -> icon
 	}
-	is TokiIcon.Bitmap -> {
-		val icon = if (adaptive) IconCompat.createWithAdaptiveBitmap(bitmap) else IconCompat.createWithBitmap(bitmap)
-		icon.applyTint(tint)
-	}
-	is TokiIcon.ContentUri -> {
-		val icon = if (adaptive) IconCompat.createWithAdaptiveBitmapContentUri(uri) else IconCompat.createWithContentUri(uri)
-		icon.applyTint(tint)
-	}
-	is TokiIcon.Data -> IconCompat.createWithData(data, offset, length).applyTint(tint)
-	is AndroidXIcon -> icon
 }
 
 @RequiresApi(23)
@@ -124,18 +139,29 @@ public fun TokiIcon.toBundle(context: Context): Bundle = toAndroidIconCompat(con
 
 public fun TokiIcon.loadDrawable(context: Context): Drawable? = toAndroidIconCompat(context).loadDrawable(context)
 
-internal fun TokiIcon.loadBitmap(context: Context): AndroidBitmap? = loadDrawable(context)?.let { drawable ->
-	val width = drawable.intrinsicWidth.coerceAtLeast(1)
-	val height = drawable.intrinsicHeight.coerceAtLeast(1)
-	val bitmap = AndroidBitmap.createBitmap(width, height, AndroidBitmap.Config.ARGB_8888)
-	drawable.setBounds(0, 0, width, height)
-	drawable.draw(Canvas(bitmap))
-	bitmap
+/** Renders a large notification icon as a bitmap with AndroidX's size policy. */
+public fun TokiIcon.toAndroidLargeIconBitmap(context: Context): AndroidBitmap? =
+	NotificationCompat.reduceLargeIconSize(context, loadBitmap(context))
+
+internal fun TokiIcon.loadBitmap(context: Context): AndroidBitmap? {
+	return loadDrawable(context)?.let { drawable ->
+		val width = drawable.intrinsicWidth.coerceAtLeast(1)
+		val height = drawable.intrinsicHeight.coerceAtLeast(1)
+		val bitmap = AndroidBitmap.createBitmap(width, height, AndroidBitmap.Config.ARGB_8888)
+		drawable.setBounds(0, 0, width, height)
+		drawable.draw(Canvas(bitmap))
+		bitmap
+	}
 }
 
 internal fun TokiIcon.toAndroidNotificationIconCompat(context: Context): IconCompat {
 	val icon = toAndroidIconCompat(context)
-	return if (Build.VERSION.SDK_INT >= 28) icon.resolveAdaptiveUri(context) else icon
+	return if (Build.VERSION.SDK_INT >= 28) {
+		icon.resolveAdaptiveUri(context)
+	}
+	else {
+		icon
+	}
 }
 
 internal fun IconCompat.resolveAdaptiveUri(context: Context): IconCompat {
@@ -146,9 +172,11 @@ internal fun IconCompat.resolveAdaptiveUri(context: Context): IconCompat {
 	return this
 }
 
-private fun IconCompat.applyTint(tint: TokiIcon.Tint?): IconCompat = apply {
-	if (tint != null) {
-		setTintList(tint.colors)
-		setTintMode(tint.mode)
+private fun IconCompat.applyTint(tint: TokiIcon.Tint?): IconCompat {
+	return apply {
+		if (tint != null) {
+			setTintList(tint.colors)
+			setTintMode(tint.mode)
+		}
 	}
 }

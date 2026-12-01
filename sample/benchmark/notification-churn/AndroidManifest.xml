@@ -1,0 +1,14 @@
+<manifest
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.elianfabian.toki.benchmark.churn">
+
+    <uses-sdk
+        android:minSdkVersion="21"
+        android:targetSdkVersion="23" />
+    <application android:label="Toki benchmark notification worker">
+        <service
+            android:name=".NotificationChurnService"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+    </application>
+</manifest>

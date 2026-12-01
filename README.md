@@ -28,6 +28,8 @@ See the [public API prototype](docs/notifications/public-api.md) for runnable AP
 
 Add the optional `:toki-listener` dependency to [observe live notification changes](docs/notifications/public-api.md#live-notification-listener) after the user grants notification access in system Settings.
 
+Add the optional `:toki-extensions` dependency to [open Android notification settings](docs/notifications/public-api.md#optional-settings-extensions) from `Toki` without passing an activity.
+
 The [notification API tracker](docs/notifications/coverage/README.md) records platform and AndroidX coverage, implementation effort and priorities.
 
 ## First-phase contract
@@ -70,4 +72,6 @@ Run `gradlew.bat :toki:testDebugUnitTest` with a JDK 21 test toolchain for the i
 
 Run `gradlew.bat :toki-listener:testDebugUnitTest` for the listener's access and notification state tests.
 
-Run `gradlew.bat :toki:lintDebug :toki-listener:lintDebug :sample:lintDebug` for Android Lint.
+Run `gradlew.bat :toki-extensions:testDebugUnitTest` for the Settings intents and activity lifecycle tests.
+
+Run `gradlew.bat :toki:lintDebug :toki-listener:lintDebug :toki-extensions:lintDebug :sample:lintDebug` for Android Lint.

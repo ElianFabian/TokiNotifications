@@ -8,17 +8,17 @@ The public SDK declares **47 methods and 39 fields** on `NotificationManager`. I
 | --- | --- |
 | `notify(id, notification)`, `notify(tag, id, notification)` | Post with a Toki key or address the exact native identity. A null native tag selects the integer-only identity. |
 | `cancel(id)`, `cancel(tag, id)` | Toki declares cancellation for both identity forms. |
-| `cancelAll()` | No app-wide cancellation operation. This includes notifications posted independently of Toki. |
-| `getActiveNotifications()` | `active(key)` and `getActiveNotifications()` inspect this app's entries. `getActiveNotifications(includeDelegated = true)` returns the full framework list, preserving each entry's owning package. |
+| `cancelAll()` | `Toki.cancelAll()` requests app-wide cancellation, including notifications posted independently of Toki. |
+| `getActiveNotifications()` | `getActiveNotifications()` inspects this app's entries. `getActiveNotifications(includeDelegated = true)` returns the full framework list, preserving each entry's owning package. |
 | `createNotificationChannel(channel)` | `registerChannel` accepts ID, name, importance, description and group ID. The AndroidX overload supports advanced channel settings. |
 | `createNotificationChannels(channels)`, `createNotificationChannelGroup(group)`, `createNotificationChannelGroups(groups)` | `registerChannelGroup(id, name)` creates one group. Batch registration uses the platform. |
 | `getNotificationChannel(id)`, `getNotificationChannelGroup(id)` | `channelCatalog()` exposes both by ID in maps. `getBlockReason` reads individual settings. |
 | `getNotificationChannels()`, `getNotificationChannelGroups()` | `channelCatalog()` returns both collections, including items created outside Toki. |
 | `getNotificationChannel(parentId, conversationId)` | Toki uses it in `getBlockReason` when a conversation ID is supplied and exposes it via `findConversationChannel`. Android falls back to the parent channel if the conversation channel is missing and returns null if neither exists. |
 | `deleteNotificationChannel(id)`, `deleteNotificationChannelGroup(id)` | Toki offers explicit deletion methods. Deleting a group also deletes its member channels. |
-| `areNotificationsEnabled()` | Used through AndroidX in posting diagnostics. A caller gets a block reason rather than a standalone app-level preference. |
-| `getImportance()`, `areNotificationsPaused()` | No app importance or temporary suspension query. A successful submission can coexist with temporary hiding. |
-| `areBubblesAllowed()`, `areBubblesEnabled()`, `getBubblePreference()` | `bubbleSettings()` returns global enablement and the app's bubble preference from API 31. The older combined query is deprecated. |
+| `areNotificationsEnabled()` | Toki exposes this app-wide query through AndroidX and reuses it in posting diagnostics. |
+| `getImportance()`, `areNotificationsPaused()` | Use `getAppNotificationImportance()` and `areNotificationsPaused()` for the two app-wide reads. A successful submission can coexist with temporary hiding. |
+| `areBubblesAllowed()`, `areBubblesEnabled()`, `getBubblePreference()` | `getBubbleSettings()` returns global enablement and the app's bubble preference from API 31. The older combined query is deprecated. |
 | `canUseFullScreenIntent()`, `canPostPromotedNotifications()` | Toki exposes both queries independently through AndroidX. |
 | `getNotificationDelegate()`, `setNotificationDelegate(package)`, `canNotifyAsPackage(package)`, `notifyAsPackage(...)`, `cancelAsPackage(...)` | No delegation API. A native tag and integer identify an entry within a package. They do not select the package. |
 | `isNotificationListenerAccessGranted(component)`, `shouldHideSilentStatusBarIcons()` | No listener access or silent-icon preference query. The latter is available to authorized notification listeners. |
@@ -32,7 +32,7 @@ The public SDK declares **47 methods and 39 fields** on `NotificationManager`. I
 
 | Public members | Relevance |
 | --- | --- |
-| Three block-state actions for app, channel and group, plus `EXTRA_BLOCKED_STATE`, `EXTRA_NOTIFICATION_CHANNEL_ID` and `EXTRA_NOTIFICATION_CHANNEL_GROUP_ID` | Toki can check current settings on demand. It exposes no subscription for a UI that wants to react to user changes. These broadcasts can trigger a fresh read. |
+| Three block-state actions for app, channel and group, plus `EXTRA_BLOCKED_STATE`, `EXTRA_NOTIFICATION_CHANNEL_ID` and `EXTRA_NOTIFICATION_CHANNEL_GROUP_ID` | `Toki.blockStateChanges` exposes the app, channel and group events on API 28+. The current settings remain available on demand. |
 | Four change actions for interruption filter, policy access, policy and consolidated policy, plus `EXTRA_NOTIFICATION_POLICY` | These are inputs to a policy-aware UI or integration. Toki exposes no observer. |
 | `ACTION_AUTOMATIC_ZEN_RULE`, `EXTRA_AUTOMATIC_RULE_ID`, both `META_DATA_*` keys | Activity intent and metadata for rule configuration. Toki has no configuration activity integration. |
 | `ACTION_AUTOMATIC_ZEN_RULE_STATUS_CHANGED`, both `EXTRA_AUTOMATIC_ZEN_RULE_*` keys and six `AUTOMATIC_RULE_STATUS_*` values | Rule lifecycle and activation events. These can change independently of ordinary posting settings. |

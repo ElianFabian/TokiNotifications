@@ -8,175 +8,231 @@ import kotlinx.coroutines.flow.Flow
 /** Publishes and inspects this app's notifications and channels. */
 public interface Toki {
 
-    /** Publishes [notification] with [key] as its Android tag. [id] defaults to 1. */
-    public fun post(key: String, notification: TokiNotification, id: Int = DEFAULT_NOTIFICATION_ID): PostResult
+	/**
+	 * Reads this app's active notifications on collection, after changes requested through Toki,
+	 * and when the app enters the foreground. Android can apply a change after the first read.
+	 * Changes outside Toki become visible on a subsequent read. API 21–22 emit Unsupported.
+	 * Failed transient reads are skipped until a later read succeeds.
+	 */
+	public val activeNotifications: Flow<ActiveNotifications>
 
-    /** Submit using the exact Android tag and ID. A null tag addresses an untagged entry. */
-    public fun postNative(tag: String?, id: Int, notification: Notification): PostResult
+	/**
+	 * Receives Android's app, channel and group block-state broadcasts while collected on API 28+.
+	 * There is no initial emission. Below API 28 the flow completes without emitting.
+	 * Read [channelCatalog] or [getBlockReason] for current settings.
+	 */
+	public val blockStateChanges: Flow<TokiBlockStateChange>
 
-    /** Validates and builds all entries before submitting them in list order. */
-    public fun postAll(entries: List<Post>): List<PostResult> {
-        entries.forEach {
-            requireValidKey(it.key)
-            it.notification.validateForBuild()
-        }
-        val prepared = entries.map {
-            NativePost(tag = it.key, id = it.id, notification = it.notification.buildValidatedNotification())
-        }
-        return postAllNative(prepared)
-    }
 
-    /** Submits native entries in list order. If a call throws, preceding entries may already be submitted. */
-    public fun postAllNative(entries: List<NativePost>): List<PostResult> = entries.map {
-        postNative(tag = it.tag, id = it.id, notification = it.notification)
-    }
+	/** Publishes [notification] with [key] as its Android tag. [id] defaults to 1. */
+	public fun post(key: String, notification: TokiNotification, id: Int = DEFAULT_NOTIFICATION_ID): PostResult
 
-    public data class Post(
-        public val key: String,
-        public val notification: TokiNotification,
-        public val id: Int = DEFAULT_NOTIFICATION_ID,
-    )
+	/**
+	 * Queues a publication with [key] and the default ID. The latest pending request for a key
+	 * replaces the previous one. Returning means the request was queued.
+	 */
+	public fun enqueue(key: String, notification: TokiNotification)
 
-    public data class NativePost(
-        public val tag: String?,
-        public val id: Int,
-        public val notification: Notification,
-    )
+	/** Submit using the exact Android tag and ID. A null tag addresses an untagged entry. */
+	public fun postNative(tag: String?, id: Int, notification: Notification): PostResult
 
-    /** Cancels the entry posted with [key] and the default ID. */
-    public fun cancel(key: String)
+	/** Validates and builds all entries before submitting them in list order. */
+	public fun postAll(entries: List<Post>): List<PostResult> {
+		entries.forEach {
+			requireValidKey(it.key)
+			validateNotification(it.notification)
+		}
+		val prepared = entries.map {
+			NativePost(tag = it.key, id = it.id, notification = it.notification.buildValidatedNotification())
+		}
+		return postAllNative(prepared)
+	}
 
-    /** Cancels this app's entry by its Android tag and ID. Pass null for an untagged entry. */
-    public fun cancelNative(tag: String?, id: Int)
+	/** Submits native entries in list order. If a call throws, preceding entries may already be submitted. */
+	public fun postAllNative(entries: List<NativePost>): List<PostResult> {
+		return entries.map {
+			postNative(tag = it.tag, id = it.id, notification = it.notification)
+		}
+	}
 
-    /** Reads the app's current channels and groups, including those registered outside Toki. */
-    public fun channelCatalog(): ChannelCatalog
+	/** Removes any pending publication for [key] and cancels its entry with the default ID. */
+	public fun cancel(key: String)
 
-    /** Reads one channel. Returns null if the ID is absent or the device is below API 26. */
-    public fun findChannel(channelId: String): TokiRegisteredChannel? {
-        require(channelId.isNotBlank()) { "Channel ID must not be blank" }
-        return (channelCatalog() as? ChannelCatalog.Available)?.channels?.get(channelId)
-    }
+	/** Cancels this app's entry by its Android tag and ID. Pass null for an untagged entry. */
+	public fun cancelNative(tag: String?, id: Int)
 
-    /** Reads one channel group. Returns null if the ID is absent or the device is below API 26. */
-    public fun findChannelGroup(groupId: String): TokiRegisteredChannelGroup? {
-        require(groupId.isNotBlank()) { "Channel group ID must not be blank" }
-        return (channelCatalog() as? ChannelCatalog.Available)?.groups?.get(groupId)
-    }
+	/** Clears pending publications and cancels this app's notifications. Android applies its usual cancellation rules. */
+	public fun cancelAll()
 
-    /** Returns the conversation channel or its parent on API 30+. Returns null if unavailable. */
-    public fun findConversationChannel(parentChannelId: String, conversationId: String): TokiRegisteredChannel?
+	/** Reads the app's current channels and groups, including those registered outside Toki. */
+	public fun channelCatalog(): ChannelCatalog
 
-    /** Removes the channel on API 26+. Android can reject deletion of certain channels in use. */
-    public fun deleteChannel(channelId: String)
+	/** Reads one channel. Returns null if the ID is absent or the device is below API 26. */
+	public fun findChannel(channelId: String): TokiRegisteredChannel? {
+		require(channelId.isNotBlank()) { "Channel ID must not be blank" }
+		return (channelCatalog() as? ChannelCatalog.Available)?.channels?.get(channelId)
+	}
 
-    /** Removes the group and its channels on API 26+. */
-    public fun deleteChannelGroup(groupId: String)
+	/** Reads one channel group. Returns null if the ID is absent or the device is below API 26. */
+	public fun findChannelGroup(groupId: String): TokiRegisteredChannelGroup? {
+		require(groupId.isNotBlank()) { "Channel group ID must not be blank" }
+		return (channelCatalog() as? ChannelCatalog.Available)?.groups?.get(groupId)
+	}
 
-    /** Reads the device and app bubble settings. Returns null below API 31. */
-    public fun getBubbleSettings(): BubbleSettings?
+	/** Returns the conversation channel or its parent on API 30+. Returns null if unavailable. */
+	public fun findConversationChannel(parentChannelId: String, conversationId: String): TokiRegisteredChannel?
 
-    public fun canUseFullScreenIntent(): Boolean
+	/** Removes the channel on API 26+. Android can reject deletion of certain channels in use. */
+	public fun deleteChannel(channelId: String)
 
-    public fun canPostPromotedNotifications(): Boolean
+	/** Removes the group and its channels on API 26+. */
+	public fun deleteChannelGroup(groupId: String)
 
-    /** Register the channel on API 26+. May also be called before the first post. */
-    public fun registerChannel(channel: TokiChannel)
+	/**
+	 * Deletes this app's channels outside [retainedChannelIds] on API 26+.
+	 * Conversation children of retained channels are also kept. An empty set retains no channels.
+	 * Include channels registered outside Toki that the app still uses.
+	 */
+	public fun deleteUnlistedChannels(retainedChannelIds: Set<String>)
 
-    /** Register an AndroidX channel with advanced settings such as sound or vibration. */
-    public fun registerChannel(channel: NotificationChannelCompat)
+	/** Reads the device and app bubble settings. Returns null below API 31. */
+	public fun getBubbleSettings(): BubbleSettings?
 
-    /** Register a channel group before its member channels. API 21–25 validate the arguments only. */
-    public fun registerChannelGroup(group: TokiChannelGroup)
+	public fun canUseFullScreen(): Boolean
 
-    public fun registerChannelGroup(id: String, name: CharSequence): Unit = registerChannelGroup(TokiChannelGroup(id = id, name = name))
+	public fun canPostPromotedNotifications(): Boolean
 
-    /** Validates the batch, then registers groups before their channels on API 26+. */
-    public fun registerChannels(channels: List<TokiChannel>, groups: List<TokiChannelGroup> = emptyList()) {
-        channels.forEach(::validateChannel)
-        groups.forEach(::registerChannelGroup)
-        channels.forEach(::registerChannel)
-    }
+	/** Returns whether Android enables notifications for this app. */
+	public fun areNotificationsEnabled(): Boolean
 
-    public fun registerChannelGroups(groups: List<TokiChannelGroup>): Unit =
-        registerChannels(channels = emptyList(), groups = groups)
+	/** Returns the app-wide notification importance. API 21–23 return [AppNotificationImportance.Unspecified]. */
+	public fun getAppNotificationImportance(): AppNotificationImportance
 
-    /** Registers an AndroidX batch with advanced channel options. Groups are registered first. */
-    public fun registerChannelsCompat(
-        channels: List<NotificationChannelCompat>,
-        groups: List<NotificationChannelGroupCompat> = emptyList(),
-    ) {
-        channels.forEach(::validateChannel)
-        val groupDrafts = groups.map { TokiChannelGroup(id = it.id, name = it.name ?: "", description = it.description) }
-        groupDrafts.forEach(::registerChannelGroup)
-        channels.forEach(::registerChannel)
-    }
+	/** Returns whether Android temporarily hides this app's notifications, or null below API 29. */
+	public fun areNotificationsPaused(): Boolean?
 
-    /**
-     * When [includeDelegated] is true, also return entries Android reports as posted by this app
-     * on behalf of another package (API 29+). Each entry retains its owning package name.
-     * API 23–28 return this app's entries in either mode. API 21–22 return Unsupported.
-     */
-    public fun getActiveNotifications(includeDelegated: Boolean = false): ActiveNotifications
+	/** Register the channel on API 26+. May also be called before the first post. */
+	public fun registerChannel(channel: TokiChannel)
 
-    /**
-     * Reads this app's active notifications on collection, after changes requested through Toki,
-     * and when the app enters the foreground. Android can apply a change after the first read.
-     * Changes outside Toki become visible on a subsequent read. API 21–22 emit Unsupported.
-     */
-    public val activeNotifications: Flow<ActiveNotifications>
+	/** Register an AndroidX channel with advanced settings such as sound or vibration. */
+	public fun registerChannel(channel: NotificationChannelCompat)
 
-    /**
-     * Reads settings for ordinary notifications on [channelId] without registering a channel.
-     * On API 30+, [conversationId] selects the conversation channel with fallback to its parent.
-     * Returns null when the settings show no known block.
-     */
-    public fun getBlockReason(channelId: String, conversationId: String? = null): BlockReason?
+	/** Register a channel group before its member channels. API 21–25 validate the arguments only. */
+	public fun registerChannelGroup(group: TokiChannelGroup)
 
-    public sealed interface ChannelCatalog {
-        public data object Unsupported : ChannelCatalog
+	public fun registerChannelGroup(id: String, name: CharSequence): Unit = registerChannelGroup(TokiChannelGroup(id = id, name = name))
 
-        public data class Available(
-            public val channels: Map<String, TokiRegisteredChannel>,
-            public val groups: Map<String, TokiRegisteredChannelGroup>,
-        ) : ChannelCatalog
-    }
+	/** Validates the batch, then registers groups before their channels on API 26+. */
+	public fun registerChannels(channels: List<TokiChannel>, groups: List<TokiChannelGroup> = emptyList()) {
+		channels.forEach(::validateChannel)
+		groups.forEach(::registerChannelGroup)
+		channels.forEach(::registerChannel)
+	}
 
-    public sealed interface ActiveNotifications {
-        public data object Unsupported : ActiveNotifications
-        public data class Available(public val entries: List<TokiStatusBarNotification>) : ActiveNotifications
-    }
+	public fun registerChannelGroups(groups: List<TokiChannelGroup>): Unit =
+		registerChannels(channels = emptyList(), groups = groups)
 
-    public sealed interface PostResult {
-        /** The call to Android returned. Android determines visibility and permission exemptions. */
-        public data object Submitted : PostResult
-    }
+	/** Registers an AndroidX batch with advanced channel options. Groups are registered first. */
+	public fun registerChannelsCompat(
+		channels: List<NotificationChannelCompat>,
+		groups: List<NotificationChannelGroupCompat> = emptyList(),
+	) {
+		channels.forEach(::validateChannel)
+		val groupDrafts = groups.map { TokiChannelGroup(id = it.id, name = it.name ?: "", description = it.description) }
+		groupDrafts.forEach(::registerChannelGroup)
+		channels.forEach(::registerChannel)
+	}
 
-    public enum class BubblePreference { None, All, Selected }
+	/**
+	 * When [includeDelegated] is true, also return entries Android reports as posted by this app
+	 * on behalf of another package (API 29+). Each entry retains its owning package name.
+	 * API 23–28 return this app's entries in either mode. API 21–22 return Unsupported.
+	 * On Android 6.0, returns [ActiveNotifications.TemporarilyUnavailable] if the transient
+	 * framework error persists after one retry.
+	 */
+	public fun getActiveNotifications(includeDelegated: Boolean = false): ActiveNotifications
 
-    public data class BubbleSettings(
-        /** Whether bubbles are enabled on the device. */
-        public val enabled: Boolean,
-        /** The user's app-specific preference. Null for an unrecognized platform value. */
-        public val preference: BubblePreference?,
-    )
+	/**
+	 * Reads settings for ordinary notifications on [channelId] without registering a channel.
+	 * On API 30+, [conversationId] selects the conversation channel with fallback to its parent.
+	 * Returns null when the settings show no known block.
+	 */
+	public fun getBlockReason(channelId: String, conversationId: String? = null): BlockReason?
 
-    public enum class BlockReason {
-        PermissionRequired,
-        AppBlocked,
-        ChannelMissing,
-        ChannelBlocked,
-        GroupBlocked,
-    }
 
-    public companion object {
-        /** Returns the default Android publisher for this process. */
-        public fun getInstance(): Toki = AndroidToki
-    }
+	public data class Post(
+		public val key: String,
+		public val notification: TokiNotification,
+		public val id: Int = DEFAULT_NOTIFICATION_ID,
+	)
+
+	public data class NativePost(
+		public val tag: String?,
+		public val id: Int,
+		public val notification: Notification,
+	)
+
+	public sealed interface ChannelCatalog {
+		public data object Unsupported : ChannelCatalog
+
+		public data class Available(
+			public val channels: Map<String, TokiRegisteredChannel>,
+			public val groups: Map<String, TokiRegisteredChannelGroup>,
+		) : ChannelCatalog
+	}
+
+	public sealed interface ActiveNotifications {
+		public data object Unsupported : ActiveNotifications
+
+		/** A transient Android 6.0 failure prevented a snapshot even after retrying. */
+		public data object TemporarilyUnavailable : ActiveNotifications
+		public data class Available(public val entries: List<TokiStatusBarNotification>) : ActiveNotifications
+	}
+
+	public sealed interface PostResult {
+		/** The call to Android returned. Android determines visibility and permission exemptions. */
+		public data object Submitted : PostResult
+	}
+
+	public enum class BubblePreference { None, All, Selected }
+
+	public enum class AppNotificationImportance {
+		None,
+		Min,
+		Low,
+		Default,
+		High,
+		Max,
+		Unspecified,
+
+		/** Android returned a value that Toki does not recognize. */
+		Unknown,
+	}
+
+	public data class BubbleSettings(
+		/** Whether bubbles are enabled on the device. */
+		public val enabled: Boolean,
+		/** The user's app-specific preference. Null for an unrecognized platform value. */
+		public val preference: BubblePreference?,
+	)
+
+	public enum class BlockReason {
+		PermissionRequired,
+		AppBlocked,
+		ChannelMissing,
+		ChannelBlocked,
+		GroupBlocked,
+	}
+
+
+	public companion object {
+		/** Returns the default Android publisher for this process. */
+		public fun getInstance(): Toki = AndroidToki
+	}
 }
 
 internal const val DEFAULT_NOTIFICATION_ID: Int = 1
 
 internal fun requireValidKey(key: String) {
-    require(key.isNotBlank()) { "Notification key must not be blank" }
+	require(key.isNotBlank()) { "Notification key must not be blank" }
 }

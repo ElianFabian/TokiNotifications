@@ -22,37 +22,75 @@ toki.getBlockReason(downloads.id)?.let(::showPostingProblem)
 | Operation | Contract |
 | --- | --- |
 | `post(key, spec, id = 1)` | Validate the key and content, build and submit to Android. Reuse the key and ID to update. `Submitted` means the call to the manager returned. |
+| `enqueue(key, notification)` | Schedule a publication using the default ID (1). Pending requests with the same key are replaced by the latest request. |
 | `postAll(entries)` | Validate keys and notification content, build the full list, then submit `Toki.Post` entries in order. Results use the same `Submitted` contract as a single post. |
 | `postAllNative(entries)` | Submit `Toki.NativePost` entries in order with their exact Android tag and ID, including null tags. |
 | `spec.toAndroidNotification()` | Build a native notification using the supplied channel ID. The result can be passed to a service or an external publisher, even when ordinary notifications are blocked. |
-| `cancel(key)` | Remove the entry posted with this key and the default ID (1). App cancellation does not invoke its dismissal target. |
-| `registerChannel(channel)` | Register before posting on API 26+. Apps may also use a channel registered outside Toki. The spec carries ID, display name, initial importance and optional description and group ID. Registration uses the same ID on updates so the system retains user preferences. API 21–25 validate the spec and use per-notification priority when building. |
+| `cancel(key)` | Discard the pending publication for this key and remove the entry with the default ID (1). App cancellation does not invoke its dismissal target. |
+| `cancelAll()` | Clear the publication queue and ask Android to cancel this app's notifications, including entries posted outside Toki. Android applies its usual cancellation rules. |
+| `registerChannel(channel)` | Register before posting on API 26+. Apps may also use a channel registered outside Toki. The spec carries the channel identity and initial settings, including optional sound, vibration, lights and badges. Registration uses the same ID on updates so the system retains user preferences. API 21–25 validate the spec and use per-notification priority when building. |
 | `registerChannelGroup(TokiChannelGroup(...))` | Register the group before creating its member channels. Android displays channel groups starting on API 26. |
 | `registerChannel(NotificationChannelCompat)` | Register a channel configured with AndroidX, including its sound and vibration settings. |
 | `registerChannels(channels, groups)` | Register a batch on API 26+, with groups created before channels. Channels may refer to groups supplied in the batch or already registered. Use `registerChannelGroups(groups)` for a group-only batch. |
 | `registerChannelsCompat(channels, groups)` | Register AndroidX channel and group models in the same order, preserving advanced configuration. |
-| `getActiveNotifications()` | On API 23+, return `Available(entries)` with the app's current `TokiStatusBarNotification` entries, including posts created outside Toki. API 21–22 return `Unsupported`. |
+| `getActiveNotifications()` | On API 23+, return `Available(entries)` with the app's current `TokiStatusBarNotification` entries, including posts created outside Toki. After two failed reads for the known Android 6.0 framework error, return `TemporarilyUnavailable`. API 21–22 return `Unsupported`. |
 | `getActiveNotifications(includeDelegated = true)` | Return the full framework snapshot. Since API 29 this can also include notifications posted on behalf of another package. Use `systemKey` to distinguish entries across packages and users. |
 | `activeNotifications` | Collect this app's active notifications on API 23+. Toki rereads the list after its posting, cancellation and channel deletion calls and when the app returns to the foreground. API 21–22 emit `Unsupported`. |
+| `blockStateChanges` | Collect Android's app, channel and group block or unblock events on API 28+. The flow registers a receiver during collection and completes without events on earlier devices. Use the channel and block-reason queries for the initial state. |
+| `notification.toTokiNotificationSnapshot(context)` | Read the content and presentation of an Android notification, including a notification received through a listener. The snapshot reports Android's actual grouping, visibility and timeout values. |
 | `channelCatalog()` | On API 26+, return `TokiRegisteredChannel` and `TokiRegisteredChannelGroup` snapshots indexed by ID, including those registered outside Toki. Earlier devices return `Unsupported`. |
 | `findChannel(channelId)`, `findChannelGroup(groupId)` | Read one entry by ID. Absent IDs and devices below API 26 return null. On API 26–27, group lookup resolves members from the channel list. From API 28 it uses the direct group query. |
 | `findConversationChannel(parentChannelId, conversationId)` | On API 30+, return the conversation channel or its parent if it exists. Earlier devices return null. |
 | `deleteChannel(id)`, `deleteChannelGroup(id)` | Remove a channel or a group on API 26+. Group deletion includes its member channels. |
-| `bubbleSettings()` | Report device bubble enablement and the app preference from API 31. Earlier devices return null. A registered channel exposes `canBubble` from API 29. |
+| `deleteUnlistedChannels(retainedChannelIds)` | On API 26+, remove channels outside the supplied set, keeping conversation children of retained channels. Include any channels registered elsewhere that the app still uses. An empty set retains no channels. |
+| `getBubbleSettings()` | Report device bubble enablement and the app preference from API 31. Earlier devices return null. A registered channel exposes `canBubble` from API 29. |
 | `canUseFullScreenIntent()` | Report app-level full-screen intent access through AndroidX. |
 | `canPostPromotedNotifications()` | Report app-level promotion eligibility from API 36. Earlier devices return false. |
+| `areNotificationsEnabled()` | Check whether notifications are enabled for the app through AndroidX. |
+| `getAppNotificationImportance()` | Read the app-wide importance as `Toki.AppNotificationImportance`. API 21–23 return `Unspecified`. Unrecognized Android values return `Unknown`. |
+| `areNotificationsPaused()` | Check whether Android is temporarily hiding the app's notifications on API 29+. Earlier devices return null. |
 | `postNative(tag, id, native)`, `cancelNative(tag, id)` | Address the exact Android tag and ID. A null tag addresses an entry originally posted with `notify(id, notification)`. |
 | `getBlockReason(channelId, conversationId = null)` | Read settings without registering or posting. Precedence is missing runtime permission, disabled app notifications, missing channel, disabled channel, then blocked group. Returns null when no block is detected. Recheck after settings changes. |
 
 On API 30+, the diagnostic can take a conversation shortcut ID. Android resolves the parent channel when no matching conversation channel exists. Without that ID, the diagnostic examines the supplied channel ID.
 
+### Frequent updates
+
+```kotlin
+toki.post(key = "map/42", notification = started)
+toki.enqueue(key = "map/42", notification = progress50)
+toki.enqueue(key = "map/42", notification = progress80)
+```
+
+The process-local queue submits the first request as soon as the main looper can run it and waits at least 350 ms between queued publications across keys. Replacing a pending request preserves its position. `enqueue()` returns once the request is queued. Android may still drop updates, and Toki logs publication exceptions. [Chromium's notification scheduler](https://chromium.googlesource.com/chromium/src/+/cf573f2ef2ac45673c7033d559c8953282e94781/components/browser_ui/notifications/android/java/src/org/chromium/components/browser_ui/notifications/ThrottlingNotificationScheduler.java), [Android's notification update guidance](https://developer.android.com/develop/ui/compose/notifications/create-notification#update-notification).
+
+Use the queue for updates whose intermediate states can be skipped. Direct posts bypass its pacing and leave existing requests in the queue. Send the final state through the same queue so an older pending request cannot overwrite it. `cancelNative(tag, id)` also removes the pending request when the tag matches and the ID is 1. Pending requests are lost on process death.
+
+### Notification content
+
 A `TokiNotification` uses `channelId` on API 26+, where Android takes the importance from the registered channel. Its `priority` defaults to `TokiPriority.Default` and applies on API 21–25.
 
+Use `TokiLegacyAlerts` for sound, vibration, lights and default alert behavior on API 21–25. The registered channel controls those settings from API 26. Use `TokiCustomViews` to supply collapsed, expanded or heads-up content and `TokiDecoratedCustomViewStyle` to retain the system header and actions. Android controls the available layout on each surface. [Custom notification layouts](https://developer.android.com/develop/ui/views/notifications/custom-notification).
+
+`TokiFullScreenIntent(target = TokiTarget.activity(intent))` attaches a full-screen activity request to an urgent notification, such as a ringing alarm or incoming call. Use `canUseFullScreenIntent()` to check availability. The app supplies any required manifest permission and Android decides whether to open the activity or display the notification. [Full-screen notifications](https://developer.android.com/develop/ui/compose/notifications/create-notification#urgent-message).
+
+Set `tv = TokiTvOptions()` to attach the TV extension on API 26+. Supply a channel, open target, dismissal target or overlay preference when TV needs a different setup. Null targets use the main notification's targets. `Notification.getTokiTvOptions()` reads the explicit overrides. [AndroidX TV extender](https://developer.android.com/reference/androidx/core/app/NotificationCompat.TvExtender).
+
+Use `TokiWearableOptions` to customize Wear OS presentation. An empty watch action list uses the ordinary notification actions. Set `primaryActionId` to one of the visible actions in the selected list. Individual actions can supply `TokiWearableActionOptions` for offline availability, inline display and activity transitions. `Notification.getTokiWearableOptions()` reads the stored options and any watch-specific actions. MIME-only reply fields require API 26. [Wearable notification options](https://developer.android.com/reference/android/app/Notification.WearableExtender).
+
+On API 23+, `TokiCarOptions` sets the Android Auto color, large icon or unread conversation. A conversation can specify distinct targets for marking messages read and replying. Supply messages from oldest to newest. `Notification.getTokiCarOptions()` reads the stored options, and the same notification can carry invisible actions. [Android Auto conversation builder](https://developer.android.com/reference/android/app/Notification.CarExtender.Builder).
+
+`TokiCallStyle` uses `TokiCallActions.Incoming`, `Ongoing` or `Screening` to define the buttons for the current call state. The app supplies the caller and target intents. AndroidX creates a compatible call notification below API 31. Telecom registration, foreground execution and posting permissions remain the responsibility of the app and Android. [CallStyle notifications](https://developer.android.com/develop/ui/compose/notifications/call-style).
+
 On API 26+, `toAndroidNotificationChannel()` and `toAndroidNotificationChannelGroup()` convert Toki declarations into framework objects without registering them. On catalog entries the same extensions return the original framework snapshots, including platform-specific settings.
+
+Use the `Compat` variants to convert channel and group declarations to AndroidX types. A native vibration effect uses its fallback pattern or default vibration in the AndroidX conversion. To inspect an Android channel or group directly, use `toTokiRegisteredChannel()` or `toTokiRegisteredChannelGroup()`. These snapshots can create AndroidX builders with the editable fields. A converted builder can be edited before registration, and the device retains control of user settings. [AndroidX channel builder](https://developer.android.com/reference/androidx/core/app/NotificationChannelCompat.Builder)
 
 The default Toki implementation validates batch IDs, names and group references before submitting to Android. API 21–25 validate the declarations and skip registration. Android registers groups and channels in separate calls. If Android rejects the later call, groups may already exist. Retrying with the same IDs follows Android's channel update rules. [NotificationManager](https://developer.android.com/reference/android/app/NotificationManager), [NotificationManagerCompat](https://developer.android.com/reference/androidx/core/app/NotificationManagerCompat).
 
 Registered channels expose sound and audio attributes, vibration pattern and effect, light settings, badges, Do Not Disturb bypass, lock-screen visibility, conversation metadata and user-set flags. Version-dependent properties return null where the framework cannot supply them. `importance` reflects the current setting and `originalImportance` exposes the app-defined setting from API 36.1. A registered group's `channels` contains its member snapshots. [NotificationChannel](https://developer.android.com/reference/android/app/NotificationChannel).
+
+Use `TokiChannelSound(uri = null)` to create a silent channel. A `TokiChannelVibration.Effect` uses its optional fallback pattern or default vibration on API 26–34. Android controls whether a channel can bypass Do Not Disturb or change its lock-screen visibility. To create a conversation-specific channel, register its parent first and set `conversation = TokiChannelConversation(parentChannelId = messages.id, shortcutId = shortcutId)`. Android links the shortcut on API 30+.
 
 Each active entry exposes its owner and posting package, user, `tag` and `id`, posting time, grouping and dismissal flags. Its `notification` property contains the Android notification. Call `entry.toAndroidStatusBarNotification()` to access the full platform snapshot. To locate an entry, filter the snapshot by tag and ID.
 
@@ -65,7 +103,7 @@ val notification = entry?.notification
 
 An active entry exposes the owning package's `uid` on API 29+. `overrideGroupKey` and `isGroup` are available on API 24+. `isAppGroup` reports app-requested grouping on API 30+. These properties return null below their supported API levels. [StatusBarNotification](https://developer.android.com/reference/android/service/notification/StatusBarNotification).
 
-Collect `toki.activeNotifications` to keep a screen updated without notification listener access. Each emission comes from Android's active notification query. Toki checks again shortly after each refresh because Android can still be applying a change. Dismissals, expirations and direct framework calls appear on the next read. In Compose, use `collectAsStateWithLifecycle` to collect while the screen is visible.
+Collect `toki.activeNotifications` to keep a screen updated without notification listener access. Each emission comes from Android's active notification query. Toki rechecks over a short period after a refresh because Android can still be applying a change. Dismissals, expirations and direct framework calls appear on the next read. In Compose, use `collectAsStateWithLifecycle` to collect while the screen is visible.
 
 ### Live notification listener
 
@@ -118,7 +156,77 @@ Android applies posting rules and any exemptions for every submission, including
 
 Batch submission calls Android once per entry. If a call throws, the exception stops the batch and earlier entries may already be submitted. Repeated tag and ID pairs update the same notification in list order. Building a notification can create or update its PendingIntent tokens before submission. [NotificationManager](https://developer.android.com/reference/android/app/NotificationManager).
 
+## Optional Settings extensions
+
+Add `implementation(project(":toki-extensions"))` to use the Settings extensions from this checkout. The module uses ActivityProvider through JitPack and AndroidX App Startup. Import the extensions from `com.elianfabian.toki.extensions`.
+
+```kotlin
+val toki = Toki.getInstance()
+toki.openAppNotificationSettings() // API 26+
+toki.openChannelNotificationSettings(channelId = "messages") // API 26+
+toki.openAppBubbleSettings() // API 29+
+toki.openAllAppsNotificationSettings() // API 33+
+```
+
+Invoke them from a user action on the main thread. They use the resumed `ComponentActivity` supplied by ActivityProvider. A return value of `true` means Android accepted the launch. The extension returns `false` when the destination is unavailable, the activity cannot launch it, or a channel ID is blank. Refresh the settings on resume when the UI needs the updated values. [Android Settings reference](https://developer.android.com/reference/android/provider/Settings)
+
 ## Presentation and bubbles
+
+Set `style = TokiMediaStyle(sessionToken = session.sessionToken, compactActionIndices = listOf(0, 1))` to attach playback controls to an app-owned media session. The compact view accepts up to three indices into the notification's visible actions. Set `decoratedCustomView = true` to wrap custom content views with media controls. For a framework builder, use `toAndroidMediaStyle()`. The overload taking `TokiRemotePlaybackInfo` requires API 34 and the privileged `MEDIA_CONTENT_CONTROL` permission. [Android media style](https://developer.android.com/reference/android/app/Notification.MediaStyle)
+
+Set `foregroundServiceBehavior = TokiForegroundServiceBehavior.Immediate` or `Deferred` when building a notification to pass to your foreground service. Android applies this request on API 31+ and decides when deferral is possible. [Android foreground-service notification behavior](https://developer.android.com/reference/androidx/core/app/NotificationCompat.Builder#setForegroundServiceBehavior(int))
+
+`Notification.createTokiContentView(context, view)` inspects the collapsed, expanded or heads-up layout. It uses Android to generate the view on API 24+ and can return an existing layout on earlier devices. `getTokiContentViewTexts(context)` extracts text from supported decorated custom views. `toAndroidNotificationBuilder(context)` edits a copy of the notification on API 24+. [Android builder reference](https://developer.android.com/reference/android/app/Notification.Builder)
+
+`createTokiStandardContentView(context, view)` renders the system-selected template on API 24+ while omitting custom view overrides.
+
+`TokiCustomViews.applyDecoratedStyleToAndroidNotificationCompatBuilder(builder)` installs a decorated style and its views on an existing AndroidX builder. For framework styles, `buildTokiNotification(builder)` attaches and builds a style. Omit the builder to reuse its existing attachment. Android reports an error if the style has no builder. [Android style reference](https://developer.android.com/reference/android/app/Notification.Style)
+
+Use `toAndroidNotificationCompatBuilder(context)` on a Toki draft or an existing Android notification to edit it with AndroidX. When importing an existing notification, AndroidX reconstructs the styles and metadata it recognizes. Use the framework builder to edit native styles and fields such as metric style and newer action hints. `withAdditionalExtras(bundle)` copies a draft and merges app metadata. Big text, big picture and inbox styles convert to typed framework and AndroidX styles.
+
+The explicit notification and action conversion overloads accept app-supplied Android or AndroidX extenders. Toki applies the extender after its own options. Framework notification extenders require API 24 to recover the builder. AndroidX conversion uses the features supported by AndroidX. [Framework notification extenders](https://developer.android.com/reference/android/app/Notification.Extender)
+
+`TokiNotificationStyle.toAndroidStyle(context)` returns the framework template when supported. Use `applyToAndroidNotificationCompatBuilder(context, builder)` for AndroidX fallbacks. For legacy collapsed layouts use `TokiCustomViews.legacyCollapsed`. Use `withAndroidFlags(mask, enabled)` to change flag bits on a copy of an Android notification. Android still determines which flags apply when posting.
+
+On API 28+, `withTokiExpandedText(context, title, summary)` edits the expanded headings of a recovered big-text, big-picture or inbox notification. `getTokiCallStyle(context)` reconstructs call styles from complete Android or AndroidX metadata, including the original control tokens. The notification snapshot's `legacyMetadata` reads archived AndroidX grouping and per-action extras.
+
+`withoutPeople()` clears people associated with the whole draft. `limitToAndroidXNotificationLength()` applies AndroidX's text limit before rendering a preview. The framework can shorten the text further. To obtain a large-icon bitmap with AndroidX sizing, use `toAndroidLargeIconBitmap(context)`. [AndroidX large-icon sizing](https://developer.android.com/reference/androidx/core/app/NotificationCompat#reduceLargeIconSize(android.content.Context,android.graphics.Bitmap))
+
+Use `toAndroidActionBuilder()` or `toAndroidActionCompatBuilder()` to edit existing actions while retaining data-only inputs. Use `writeTokiNotificationToParcel`, `readTokiNotification`, `writeTokiPendingIntentToParcel` and `readTokiPendingIntent` when working with Android's parcel formats. `readTokiMessages(bundles, context)` decodes framework messaging extras on API 30+.
+
+`TokiMessagingStyle.toAndroidMessagingExtras(context)` and `Bundle.toTokiMessagingStyle()` convert conversation metadata through AndroidX's extras format.
+
+`sendTokiPendingIntentOrThrow()` propagates Android's cancellation exception for callers that prefer exceptions to a typed send result.
+
+`createTokiPendingIntentCancellation(message, cause)` gives adapters the same cancellation exception type as Android. Both arguments are optional.
+
+`createTokiAndroidNotification(extras)` creates an empty framework object for inspecting metadata. It copies the supplied bundle. Use a complete `TokiNotification` draft when publishing.
+
+Use `withOverrideGroupKey(groupKey)` on a `TokiStatusBarNotification` to regroup a local copy of the entry on API 24+. `writeToAndroidParcel(parcel)` and `readTokiStatusBarNotification()` use the framework parcel format.
+
+Set `people`, `shortcutId` and `locusId` on `TokiNotification` to associate metadata with the whole notification. Before API 28 Android retains only person URIs. The shortcut ID is available from API 26 and the locus ID from API 29. A bubble uses the same shortcut ID as the notification. Set it on the bubble and optionally repeat the same ID on the notification.
+
+If you already have a `ShortcutInfoCompat`, pass it as `shortcut` to reuse its ID and default locus. Toki keeps the notification's title and any explicit `locusId`. Publish the shortcut separately when the conversation needs system surfaces such as bubbles.
+
+Use `TokiBubble.desiredHeightResId` for a dimension resource and `TokiBubble.onDismiss` for bubble dismissal. Read the actual bubble metadata on a built or posted notification with `getTokiBubbleMetadata(context)`.
+
+`TokiBubbleSnapshot` converts to and from framework and AndroidX metadata. Shortcut-only targets require API 30. AndroidX metadata carries the common appearance options. The framework conversion can also restore the suppression preference on API 31+.
+
+On API 31+, set `suppressible = true` on either bubble model to let Android hide the floating bubble while the app shows the same content. Use a notification `locusId` that matches the activity's `setLocusContext(...)`. The notification can still appear in the shade. [Android bubble suppression](https://developer.android.com/reference/android/app/Notification.BubbleMetadata.Builder#setSuppressableBubble(boolean))
+
+On API 37+, set `projected = TokiProjectedOptions(open = projectedTarget)` to specify what happens when the user taps the notification on a projected device. Use the notification's ordinary `open` target for the phone. The snapshot exposes the projected target as `projectedOpen`. [Android projection options](https://developer.android.com/reference/android/app/Notification.ProjectedExtender)
+
+On API 37+, `bridgedMetadata` in a notification snapshot identifies the source device, originating package, channel and app icon when Android provides them. The metadata model converts to and from the framework type for authorized integrations. Publishing bridged notifications requires system authorization. [Android bridge metadata](https://developer.android.com/reference/android/app/Notification.BridgedNotificationMetadata)
+
+To show segmented progress, set `progressStyle = TokiProgressStyle(value = 60, segments = listOf(TokiProgressStyle.Segment(length = 40), TokiProgressStyle.Segment(length = 60)))`. Add points for milestones and optional start, end and tracker icons. Null `value` selects indeterminate progress. The style uses the segment total as the maximum, or 100 when segments are omitted. Android 16 uses the native presentation. Earlier versions get a standard progress bar. Set either `progressStyle` or the regular `style` and `progress` fields.
+
+For an ongoing notification, `requestPromotedOngoing = true` asks Android for promoted presentation. Set `ongoing = true` separately and use `shortCriticalText` for concise status text. App access from `canPostPromotedNotifications()`, the notification's characteristics and the final presentation are separate decisions. [ProgressStyle](https://developer.android.com/reference/androidx/core/app/NotificationCompat.ProgressStyle) · [Live updates](https://developer.android.com/develop/ui/views/notifications/live-update)
+
+Use `hasSummarizedContent` when the notification contains summarized content. Android carries the marker on API 36.1+. The snapshot reports null on earlier devices. [Android notification builder](https://developer.android.com/reference/android/app/Notification.Builder#setHasSummarizedContent(boolean))
+
+From API 37, set `semanticStyle` on progress points and segments to supply a semantic color for promoted progress. An explicit color takes precedence. Toki applies the semantic style when it builds the notification or when you call `toAndroidProgressStyle(context)`. The AndroidX Core 1.17 conversion carries the ordinary progress fields. [Android progress point options](https://developer.android.com/reference/android/app/Notification.ProgressStyle.Point#setSemanticStyle(int))
+
+Set `metricStyle = TokiMetricStyle(metrics = ...)` to show values such as a distance, a time or a countdown on API 37+. The first metric is critical by default. Set `criticalMetricIndex = null` to omit the critical selection. Android may use the critical metric on compact surfaces. Timers and stopwatches can use a wall-clock instant, an elapsed realtime timestamp or a paused duration. Keep the notification title and text meaningful for earlier Android versions. [Android MetricStyle](https://developer.android.com/reference/android/app/Notification.MetricStyle)
 
 Set `ongoing`, `category`, `color`, `subtext`, and `largeIcon` alongside any style. `category` accepts Android category strings such as `Notification.CATEGORY_MESSAGE`. `color` is a packed ARGB accent color. `largeIcon` accepts a `TokiIcon` and uses a bitmap on API 21–22. The system controls how these hints appear on each device.
 
@@ -136,7 +244,7 @@ Set `expiresAfter = 30.seconds` on `TokiNotification` to let Android remove the 
 
 For a group, use the same `groupKey` on the children and summary, set `groupSummary = true` on the summary, and use `TokiGroupAlertBehavior.Summary` on each entry to route alerts to the summary. Set `autoCancel = true` alongside an open target to clear a reminder when the user taps it. Use `silent` for a quiet entry and `visibility` plus an optional `publicVersion` to provide lock-screen content.
 
-Create participants with `TokiPerson`. The local participant needs a name. A message with a null sender represents a message from that participant. Existing AndroidX `Person` values can be migrated with `toTokiPerson()`. Use `toAndroidPersonCompat(context)` for AndroidX interop or `toAndroidPerson(context)` for the framework type on API 28+. `TokiPerson.toBundle(context)` and `TokiPerson.fromBundle(bundle)` use the AndroidX bundle format.
+Create participants with `TokiPerson`. The local participant needs a name. A message with a null sender represents a message from that participant. Existing AndroidX `Person` values can be migrated with `toTokiPerson()`. Use `toAndroidPersonCompat(context)` for AndroidX interop or `toAndroidPerson(context)` for the framework type on API 28+. Use `toAndroidPersonCompatBuilder(context)` or `toAndroidPersonBuilder(context)` to edit the converted values. `TokiPerson.toBundle(context)` and `TokiPerson.fromBundle(bundle)` use the AndroidX bundle format.
 
 Bubbles and people share `TokiIcon`. The supported sources are drawable resources, bitmaps, encoded image bytes and content or file URIs. `Bitmap` and `ContentUri` accept `adaptive = true`. Pass `TokiIcon.Tint(color = color)` for a fixed tint or `TokiIcon.Tint(colors = colors, mode = mode)` for a stateful tint and blend mode.
 
@@ -167,15 +275,29 @@ toki.post("chat/ada", notice)
 
 Publish the long-lived conversation shortcut from the app and configure the target Activity for embedding and resizing. Pass an explicit Activity intent. Toki creates a mutable PendingIntent with a distinct identity for each shortcut and attaches bubble metadata from API 29. Older devices render the notification with its normal content. `allowBubblesOnAndroid10` sets the initial channel preference on Android 10. Android applies the user's bubble settings before displaying the floating bubble. Keep `autoExpand` and `suppressNotification` for experiences that explicitly need them. [Android bubbles](https://developer.android.com/develop/ui/compose/notifications/bubbles), [sample shortcut and notification](../../sample/src/main/java/com/elianfabian/toki/sample/SampleNotifications.kt).
 
+On API 30+, use `shortcutBubble = TokiShortcutBubble(shortcutId = shortcutId)` to use the activity and icon from the published shortcut. On API 26–29, the notification still carries the shortcut ID. Choose either `bubble` or `shortcutBubble`.
+
 Set `TokiMessage.attachment` to a `TokiMessageAttachment(mimeType = "image/png", uri = imageUri)` and supply fallback text. The system needs read access to the URI. Use `historicMessages` for earlier context and `TokiMessage.extras` for app metadata such as a message ID. The native messaging template supports attachments from API 24 and history from API 26. The exact presentation depends on the device and MIME type. [Message attachments](https://developer.android.com/reference/androidx/core/app/NotificationCompat.MessagingStyle.Message#setData(java.lang.String,android.net.Uri)).
 
 Call `getMessagingStyle()` on a `TokiNotification` to access its configured messaging style, or on an Android `Notification` to extract the messages, history, attachments and extras from the snapshot. An absent style returns null. A native message with a missing text value is read as empty text. Use `toAndroidMessagingStyleCompat(context)` to pass a Toki style to an AndroidX builder. [Sample message and attachment](../../sample/src/main/java/com/elianfabian/toki/sample/SampleNotifications.kt).
 
+Use `toAndroidMessagingStyle(context)` and `toTokiMessagingStyle(context)` with a framework builder on API 24+. API 24–25 carry the current messages. Historical messages and message extras are available from API 26. Full Android person metadata and explicit grouping are available from API 28. [Framework messaging style](https://developer.android.com/reference/android/app/Notification.MessagingStyle).
+
 An existing deep link or explicit intent can be used directly with `TokiTarget.activity(intent)` or `TokiTarget.broadcast(intent)`. The URI can distinguish conversations, and the intent action can distinguish commands. The posting key and button label do not participate in Android's token matching. For an existing token, use `TokiTarget.pendingIntent(token)`.
+
+Managed targets accept `TokiPendingIntentOptions` to keep, update or replace a matching token and to request one-shot delivery. Replacement cancels the previous token, including references already attached to notifications. The default updates its payload. Use `toAndroidPendingIntent(context)` to resolve a target outside a notification, and `findAndroidPendingIntent(context)` or `cancelPendingIntent(context)` to act on an existing token. Use `forReply = true` to select the same mutable identity as a direct-reply action. `PendingIntent.toTokiPendingIntentSnapshot()` reads the Android creator and sender, plus the operation kind and mutability on API 31+.
+
+`PendingIntent.sendTokiPendingIntent()` returns `Submitted` when Android accepts the request and `Canceled` when the token is invalid or consumed. Supply `onFinished` to receive Android's delivery result. The overload accepting a context and fill-in intent supports the broadcast receiver permission and, from API 23, send options. [AndroidX PendingIntentCompat](https://developer.android.com/reference/androidx/core/app/PendingIntentCompat)
 
 `TokiAction` accepts a `TokiIcon`, a `TokiSemanticAction`, generated-reply and UI hints, and metadata in `extras`. Set `isContextual = true` with an icon to supply a contextual action. `authenticationRequired = true` requires unlocking from API 31. Android decides which hints and action visuals to display. [NotificationCompat.Action.Builder](https://developer.android.com/reference/androidx/core/app/NotificationCompat.Action.Builder).
 
+Use `toAndroidAction(context)` or `toAndroidActionCompat(context)` to build an individual action for an existing builder. Both action types can be read via `toTokiActionSnapshot()`. A notification also exposes `getTokiContextualActions()` and `findTokiReplyAction()` to find its contextual controls and direct-reply target.
+
+On API 37+, visible and wearable actions can specify `emphasisHint`, `styleHint` and the `Play`, `Pause` or `Stop` semantics. These options require the framework action conversion. Indices of custom actions can change when Android inserts call controls. Toki keeps the custom action's inputs and hints together. [Android action builder](https://developer.android.com/reference/android/app/Notification.Action.Builder)
+
 Use `TokiTextInput` for free-form text, preset choices or MIME-typed data. Keep the existing `input` field for a single reply, or use `inputs` for additional fields with distinct result keys. Phone inline text reply starts at API 24, native data-only fields at API 26, and editing preset choices at API 29. Set `remoteInputHistory` to show recent replies while the conversation updates. [RemoteInput.Builder](https://developer.android.com/reference/androidx/core/app/RemoteInput.Builder).
+
+Use `getTokiTextResults()` to read every text reply in an intent, or `getTokiInputResults(resultKeys)` to read text and MIME-typed data for specific fields. `addTokiInputResults(inputs, results)` writes multiple fields and preserves replies already stored under other keys.
 
 In the receiver, call `intent.getTokiInputResult(resultKey)` for the text and MIME-to-URI map. `intent.getTokiInputSource()` reports whether the user picked a preset choice. For tests or integrations, `addTokiInputResult(input, result)` and `setTokiInputSource(source)` write the same transport format. [RemoteInput](https://developer.android.com/reference/androidx/core/app/RemoteInput).
 
@@ -183,7 +305,7 @@ Use `invisibleActions` for actions published to surfaces such as Android Auto. A
 
 ## Platform and AndroidX coverage
 
-The framework coverage tracker uses SDK 37.2 metadata. AndroidX features below refer to the project's pinned Core 1.17.0. Device version, target SDK and AndroidX artifact version are separate constraints. Building Toki requires SDK 36.1, and its AAR supports consumers compiling against SDK 36. For later native builders, compile against the SDK that declares them and guard calls on the device. [Framework coverage tracker](coverage/platform.md), [version-by-version research](research.md), [AndroidX Core releases](https://developer.android.com/jetpack/androidx/releases/core).
+The framework coverage tracker uses SDK 37.2 metadata. AndroidX features below refer to the project's pinned Core 1.17.0. Device version, target SDK and AndroidX artifact version are separate constraints. Building Toki requires SDK 37.0, and its AAR supports consumers compiling against SDK 36. For later native builders, compile against the SDK that declares them and guard calls on the device. [Framework coverage tracker](coverage/platform.md), [version-by-version research](research.md), [AndroidX Core releases](https://developer.android.com/jetpack/androidx/releases/core).
 
 | Device API | Public route and boundary |
 | --- | --- |
@@ -193,8 +315,9 @@ The framework coverage tracker uses SDK 37.2 metadata. AndroidX features below r
 | 29–32 | The compat builder accepts bubbles, shortcuts, people, messaging and call styles. The app owns shortcuts and conversation metadata. Notification delegation uses the manager's package-specific operations. Managed reply targets use explicit receivers and select mutability for the device. |
 | 33–35 | Diagnose ordinary notification permission on 33+. The UI owns permission requests. Full-screen access on 34+, policies for foreground services, media exemptions and user-controlled interruption settings have separate system rules. Configure presentation through the builder or submit a native notification. |
 | 36 and 36.1 | Core 1.17.0 exposes `NotificationCompat.ProgressStyle`, a promotion request on the builder and a promotion capability check on `NotificationManagerCompat`. Include a readable progress fallback. Native 36.1 additions require a minor-SDK guard. Submission and promotion are distinct outcomes. |
+| 37+ | Framework actions carry emphasis and visual hints and support media playback semantics. Progress points and segments accept semantic styles. Android decides how to present these hints. |
 | 37 and 37.1 | A consumer can construct native `Notification.MetricStyle`, action presentation hints or bridged metadata and pass the resulting notification to `post`. Core 1.17.0 has no MetricStyle wrapper. The published 37.1 diff introduces no new notification-manager or notification-style API. [Android metric style](https://developer.android.com/develop/ui/views/notifications/metric-style), [37.1 API diff](https://developer.android.com/sdk/api_diff/37.1/changes/changes-summary). |
 
 Supply presentation options to the `TokiNotification(...)` constructor. To update progress, post a copy of the notification with the same key and ID. Use `TokiProgress.Indeterminate` for an unknown total and `progress = null` to remove the indicator. For additional AndroidX features, configure your own `NotificationCompat.Builder` and pass the result of `build()` to `postNative`. Use `cancelNative(tag = key, id = id)` to cancel a post with a custom ID.
 
-App-wide cancellation, notification delegation, listener access, Do Not Disturb and automatic Zen rules remain available through the platform. They have different authority or scope from publishing one Toki entry. The app can also interact directly with channel groups or settings without giving Toki ownership of the app's global notification state. [NotificationManager](https://developer.android.com/reference/android/app/NotificationManager), [NotificationManagerCompat](https://developer.android.com/reference/androidx/core/app/NotificationManagerCompat).
+Notification delegation, listener access, Do Not Disturb and automatic Zen rules remain available through the platform. The app can also interact directly with channel groups or settings. [NotificationManager](https://developer.android.com/reference/android/app/NotificationManager), [NotificationManagerCompat](https://developer.android.com/reference/androidx/core/app/NotificationManagerCompat).

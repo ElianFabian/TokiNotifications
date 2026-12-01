@@ -9,27 +9,27 @@ import kotlinx.coroutines.flow.StateFlow
  * access in system Settings. See [android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS].
  */
 public val Toki.notificationListener: TokiNotificationListener
-    get() = notificationListenerStore
+	get() = notificationListenerStore
 
 public interface TokiNotificationListener {
-    /** The current access and connection status of the listener. */
-    public val status: StateFlow<Status>
+	/** The current access and connection status of the listener. */
+	public val status: StateFlow<Status>
 
-    /**
-     * The active notifications Android makes visible to the listener, including those from other
-     * apps. Emits null while the list is unavailable and an empty list when the list is available
-     * with no entries. Requires notification access granted by the user in system Settings.
-     */
-    public val activeNotifications: StateFlow<List<TokiStatusBarNotification>?>
+	/**
+	 * The active notifications Android makes visible to the listener, including those from other
+	 * apps. Emits null while the list is unavailable and an empty list when the list is available
+	 * with no entries. Requires notification access granted by the user in system Settings.
+	 */
+	public val activeNotifications: StateFlow<List<TokiStatusBarNotification>?>
 
-    public enum class Status {
-        /** The user must grant notification access in system Settings. */
-        AccessRequired,
+	public enum class Status {
+		/** The user must grant notification access in system Settings. */
+		AccessRequired,
 
-        /** The service has no current list. It may still be starting or reconnecting. */
-        Disconnected,
+		/** The service has no current list. It may still be starting or reconnecting. */
+		Disconnected,
 
-        /** The service is connected and has loaded the current list. */
-        Connected,
-    }
+		/** The service is connected and has loaded the current list. */
+		Connected,
+	}
 }

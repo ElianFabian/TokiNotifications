@@ -10,7 +10,7 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 
 | Declaration | Device annotation | Coverage | Work | Notes |
 | --- | --- | --- | --- | --- |
-| `NotificationChannelCompat` | — | Interop | — | Available through the platform or AndroidX types |
+| `NotificationChannelCompat` | — | Implemented | — | TokiChannel or TokiChannelGroup and Android conversions |
 | `static final String DEFAULT_CHANNEL_ID` | — | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `boolean canBubble()` | — | Implemented | — | TokiRegisteredChannel snapshot |
 | `boolean canBypassDnd()` | — | Implemented | — | TokiRegisteredChannel snapshot with version guards |
@@ -30,7 +30,7 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 | `boolean isImportantConversation()` | — | Implemented | — | TokiRegisteredChannel snapshot with version guards |
 | `boolean shouldShowLights()` | — | Implemented | — | TokiRegisteredChannel snapshot with version guards |
 | `boolean shouldVibrate()` | — | Implemented | — | TokiRegisteredChannel snapshot |
-| `NotificationChannelCompat.Builder toBuilder()` | — | Interop | — | Available through the platform or AndroidX types |
+| `NotificationChannelCompat.Builder toBuilder()` | — | Implemented | — | TokiRegisteredChannel exports editable AndroidX settings |
 
 ## androidx.core.app.NotificationChannelCompat.Builder
 
@@ -38,20 +38,20 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 
 | Declaration | Device annotation | Coverage | Work | Notes |
 | --- | --- | --- | --- | --- |
-| `NotificationChannelCompat.Builder` | — | Interop | — | Available through the platform or AndroidX types |
-| `NotificationChannelCompat.Builder(String, int)` | — | Interop | — | Available through the platform or AndroidX types |
-| `NotificationChannelCompat build()` | — | Interop | — | Available through the platform or AndroidX types |
-| `NotificationChannelCompat.Builder setConversationId(String, String)` | — | Interop | [P2 · M](README.md#conversation) | Register via Toki.registerChannel(NotificationChannelCompat) |
+| `NotificationChannelCompat.Builder` | — | Implemented | — | TokiChannel or TokiChannelGroup and Android conversions |
+| `NotificationChannelCompat.Builder(String, int)` | — | Implemented | — | TokiChannel or TokiChannelGroup and Android conversions |
+| `NotificationChannelCompat build()` | — | Implemented | — | TokiChannel exports an AndroidX channel |
+| `NotificationChannelCompat.Builder setConversationId(String, String)` | — | Implemented | — | TokiChannel.conversation on API 30+ |
 | `NotificationChannelCompat.Builder setDescription(String)` | — | Implemented | — | Corresponding TokiChannel option |
 | `NotificationChannelCompat.Builder setGroup(String)` | — | Implemented | — | Corresponding TokiChannel option |
 | `NotificationChannelCompat.Builder setImportance(int)` | — | Implemented | — | Corresponding TokiChannel option |
-| `NotificationChannelCompat.Builder setLightColor(int)` | — | Interop | — | Register via Toki.registerChannel(NotificationChannelCompat) |
-| `NotificationChannelCompat.Builder setLightsEnabled(boolean)` | — | Interop | — | Register via Toki.registerChannel(NotificationChannelCompat) |
+| `NotificationChannelCompat.Builder setLightColor(int)` | — | Implemented | — | Corresponding TokiChannel options |
+| `NotificationChannelCompat.Builder setLightsEnabled(boolean)` | — | Implemented | — | Corresponding TokiChannel options |
 | `NotificationChannelCompat.Builder setName(CharSequence)` | — | Implemented | — | Corresponding TokiChannel option |
-| `NotificationChannelCompat.Builder setShowBadge(boolean)` | — | Interop | — | Register via Toki.registerChannel(NotificationChannelCompat) |
-| `NotificationChannelCompat.Builder setSound(Uri, AudioAttributes)` | — | Interop | — | Register via Toki.registerChannel(NotificationChannelCompat) |
-| `NotificationChannelCompat.Builder setVibrationEnabled(boolean)` | — | Interop | — | Register via Toki.registerChannel(NotificationChannelCompat) |
-| `NotificationChannelCompat.Builder setVibrationPattern(long[])` | — | Interop | — | Register via Toki.registerChannel(NotificationChannelCompat) |
+| `NotificationChannelCompat.Builder setShowBadge(boolean)` | — | Implemented | — | Corresponding TokiChannel options |
+| `NotificationChannelCompat.Builder setSound(Uri, AudioAttributes)` | — | Implemented | — | Corresponding TokiChannel options |
+| `NotificationChannelCompat.Builder setVibrationEnabled(boolean)` | — | Implemented | — | Corresponding TokiChannel options |
+| `NotificationChannelCompat.Builder setVibrationPattern(long[])` | — | Implemented | — | Corresponding TokiChannel options |
 
 ## androidx.core.app.NotificationChannelGroupCompat
 
@@ -59,13 +59,13 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 
 | Declaration | Device annotation | Coverage | Work | Notes |
 | --- | --- | --- | --- | --- |
-| `NotificationChannelGroupCompat` | — | Interop | — | Available through the platform or AndroidX types |
+| `NotificationChannelGroupCompat` | — | Implemented | — | TokiChannel or TokiChannelGroup and Android conversions |
 | `List<NotificationChannelCompat> getChannels()` | — | Implemented | — | TokiRegisteredChannelGroup.channels |
 | `String getDescription()` | — | Implemented | — | TokiChannelGroup and TokiRegisteredChannelGroup |
 | `String getId()` | — | Implemented | — | TokiChannelGroup and TokiRegisteredChannelGroup |
 | `CharSequence getName()` | — | Implemented | — | TokiChannelGroup and TokiRegisteredChannelGroup |
 | `boolean isBlocked()` | — | Implemented | — | TokiChannelGroup and TokiRegisteredChannelGroup |
-| `NotificationChannelGroupCompat.Builder toBuilder()` | — | Interop | — | Available through the platform or AndroidX types |
+| `NotificationChannelGroupCompat.Builder toBuilder()` | — | Implemented | — | TokiRegisteredChannelGroup exports editable AndroidX settings |
 
 ## androidx.core.app.NotificationChannelGroupCompat.Builder
 
@@ -73,9 +73,9 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 
 | Declaration | Device annotation | Coverage | Work | Notes |
 | --- | --- | --- | --- | --- |
-| `NotificationChannelGroupCompat.Builder` | — | Interop | — | Available through the platform or AndroidX types |
-| `NotificationChannelGroupCompat.Builder(String)` | — | Interop | — | Available through the platform or AndroidX types |
-| `NotificationChannelGroupCompat build()` | — | Interop | — | Available through the platform or AndroidX types |
+| `NotificationChannelGroupCompat.Builder` | — | Implemented | — | TokiChannel or TokiChannelGroup and Android conversions |
+| `NotificationChannelGroupCompat.Builder(String)` | — | Implemented | — | TokiChannel or TokiChannelGroup and Android conversions |
+| `NotificationChannelGroupCompat build()` | — | Implemented | — | TokiChannelGroup exports an AndroidX group |
 | `NotificationChannelGroupCompat.Builder setDescription(String)` | — | Implemented | — | Corresponding TokiChannelGroup option |
 | `NotificationChannelGroupCompat.Builder setName(CharSequence)` | — | Implemented | — | Corresponding TokiChannelGroup option |
 
@@ -85,7 +85,7 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 
 | Declaration | Device annotation | Coverage | Work | Notes |
 | --- | --- | --- | --- | --- |
-| `NotificationCompat` | — | Interop | — | Available through the platform or AndroidX types |
+| `NotificationCompat` | — | Implemented | — | TokiNotification builds Android notifications and reads snapshots |
 | `NotificationCompat()` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `static final int BADGE_ICON_LARGE` | — | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `static final int BADGE_ICON_NONE` | — | Reference | — | SDK constant, deprecated member or object infrastructure |
@@ -208,39 +208,39 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 | `static final int VISIBILITY_SECRET` | — | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `static NotificationCompat.Action getAction(Notification, int)` | — | Implemented | — | Toki action snapshot lists |
 | `static int getActionCount(Notification)` | — | Implemented | — | Toki action snapshot lists |
-| `static boolean getAllowSystemGeneratedContextualActions(Notification)` | — | Interop | — | Available through the platform or AndroidX types |
-| `static boolean getAutoCancel(Notification)` | — | Interop | — | Available through the platform or AndroidX types |
-| `static int getBadgeIconType(Notification)` | — | Interop | — | Available through the platform or AndroidX types |
-| `static NotificationCompat.BubbleMetadata getBubbleMetadata(Notification)` | — | Interop | — | Available through the platform or AndroidX types |
-| `static String getCategory(Notification)` | — | Interop | — | Available through the platform or AndroidX types |
-| `static String getChannelId(Notification)` | — | Interop | — | Available through the platform or AndroidX types |
-| `static int getColor(Notification)` | — | Interop | — | Available through the platform or AndroidX types |
-| `static CharSequence getContentInfo(Notification)` | — | Interop | — | Available through the platform or AndroidX types |
-| `static CharSequence getContentText(Notification)` | — | Interop | — | Available through the platform or AndroidX types |
-| `static CharSequence getContentTitle(Notification)` | — | Interop | — | Available through the platform or AndroidX types |
+| `static boolean getAllowSystemGeneratedContextualActions(Notification)` | — | Implemented | — | Notification.toTokiNotificationSnapshot |
+| `static boolean getAutoCancel(Notification)` | — | Implemented | — | Notification.toTokiNotificationSnapshot |
+| `static int getBadgeIconType(Notification)` | — | Implemented | — | Notification.toTokiNotificationSnapshot |
+| `static NotificationCompat.BubbleMetadata getBubbleMetadata(Notification)` | — | Implemented | — | Notification.getTokiBubbleMetadata |
+| `static String getCategory(Notification)` | — | Implemented | — | Notification.toTokiNotificationSnapshot |
+| `static String getChannelId(Notification)` | — | Implemented | — | Notification.toTokiNotificationSnapshot |
+| `static int getColor(Notification)` | — | Implemented | — | Notification.toTokiNotificationSnapshot |
+| `static CharSequence getContentInfo(Notification)` | — | Implemented | — | Notification.toTokiNotificationSnapshot |
+| `static CharSequence getContentText(Notification)` | — | Implemented | — | Notification.toTokiNotificationSnapshot |
+| `static CharSequence getContentTitle(Notification)` | — | Implemented | — | Notification.toTokiNotificationSnapshot |
 | `static Bundle getExtras(Notification)` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
-| `static String getGroup(Notification)` | — | Interop | — | Available through the platform or AndroidX types |
-| `static int getGroupAlertBehavior(Notification)` | — | Interop | — | Available through the platform or AndroidX types |
+| `static String getGroup(Notification)` | — | Implemented | — | Notification.toTokiNotificationSnapshot |
+| `static int getGroupAlertBehavior(Notification)` | — | Implemented | — | Notification.toTokiNotificationSnapshot |
 | `static List<NotificationCompat.Action> getInvisibleActions(Notification)` | 21 | Implemented | — | Toki action snapshot lists |
-| `static boolean getLocalOnly(Notification)` | — | Interop | — | Available through the platform or AndroidX types |
-| `static androidx.core.content.LocusIdCompat getLocusId(Notification)` | — | Interop | — | Available through the platform or AndroidX types |
-| `static boolean getOngoing(Notification)` | — | Interop | — | Available through the platform or AndroidX types |
-| `static boolean getOnlyAlertOnce(Notification)` | — | Interop | — | Available through the platform or AndroidX types |
-| `static List<Person> getPeople(Notification)` | — | Interop | — | Available through the platform or AndroidX types |
-| `static Notification getPublicVersion(Notification)` | — | Interop | — | Available through the platform or AndroidX types |
-| `static CharSequence getSettingsText(Notification)` | — | Interop | — | Available through the platform or AndroidX types |
-| `static String getShortCriticalText(Notification)` | — | Interop | — | Available through the platform or AndroidX types |
-| `static String getShortcutId(Notification)` | — | Interop | — | Available through the platform or AndroidX types |
-| `static boolean getShowWhen(Notification)` | — | Interop | — | Available through the platform or AndroidX types |
-| `static String getSortKey(Notification)` | — | Interop | — | Available through the platform or AndroidX types |
-| `static CharSequence getSubText(Notification)` | — | Interop | — | Available through the platform or AndroidX types |
-| `static long getTimeoutAfter(Notification)` | — | Interop | — | Available through the platform or AndroidX types |
-| `static boolean getUsesChronometer(Notification)` | — | Interop | — | Available through the platform or AndroidX types |
-| `static int getVisibility(Notification)` | — | Interop | — | Available through the platform or AndroidX types |
-| `static boolean hasPromotableCharacteristics(Notification)` | — | Interop | — | Available through the platform or AndroidX types |
-| `static boolean isGroupSummary(Notification)` | — | Interop | — | Available through the platform or AndroidX types |
-| `static boolean isRequestPromotedOngoing(Notification)` | — | Interop | — | Available through the platform or AndroidX types |
-| `static Bitmap reduceLargeIconSize(Context, Bitmap)` | — | Interop | — | Available through the platform or AndroidX types |
+| `static boolean getLocalOnly(Notification)` | — | Implemented | — | Notification.toTokiNotificationSnapshot |
+| `static androidx.core.content.LocusIdCompat getLocusId(Notification)` | — | Implemented | — | Toki conversation metadata inspection |
+| `static boolean getOngoing(Notification)` | — | Implemented | — | Notification.toTokiNotificationSnapshot |
+| `static boolean getOnlyAlertOnce(Notification)` | — | Implemented | — | Notification.toTokiNotificationSnapshot |
+| `static List<Person> getPeople(Notification)` | — | Implemented | — | Toki conversation metadata inspection |
+| `static Notification getPublicVersion(Notification)` | — | Implemented | — | Notification.toTokiNotificationSnapshot |
+| `static CharSequence getSettingsText(Notification)` | — | Implemented | — | Notification.toTokiNotificationSnapshot |
+| `static String getShortCriticalText(Notification)` | — | Implemented | — | Toki promotion and short critical text inspection |
+| `static String getShortcutId(Notification)` | — | Implemented | — | Toki conversation metadata inspection |
+| `static boolean getShowWhen(Notification)` | — | Implemented | — | Notification.toTokiNotificationSnapshot |
+| `static String getSortKey(Notification)` | — | Implemented | — | Notification.toTokiNotificationSnapshot |
+| `static CharSequence getSubText(Notification)` | — | Implemented | — | Notification.toTokiNotificationSnapshot |
+| `static long getTimeoutAfter(Notification)` | — | Implemented | — | Notification.toTokiNotificationSnapshot |
+| `static boolean getUsesChronometer(Notification)` | — | Implemented | — | Notification.toTokiNotificationSnapshot |
+| `static int getVisibility(Notification)` | — | Implemented | — | Notification.toTokiNotificationSnapshot |
+| `static boolean hasPromotableCharacteristics(Notification)` | — | Implemented | — | Toki promotion and short critical text inspection |
+| `static boolean isGroupSummary(Notification)` | — | Implemented | — | Notification.toTokiNotificationSnapshot |
+| `static boolean isRequestPromotedOngoing(Notification)` | — | Implemented | — | Toki promotion and short critical text inspection |
+| `static Bitmap reduceLargeIconSize(Context, Bitmap)` | — | Implemented | — | TokiIcon.toAndroidLargeIconBitmap applies AndroidX's icon sizing |
 
 ## androidx.core.app.NotificationCompat.Action
 
@@ -248,9 +248,9 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 
 | Declaration | Device annotation | Coverage | Work | Notes |
 | --- | --- | --- | --- | --- |
-| `NotificationCompat.Action` | — | Interop | [P2 · M](README.md#actions) | Native action or input type |
-| `NotificationCompat.Action(IconCompat, CharSequence, PendingIntent)` | — | Interop | [P2 · M](README.md#actions) | Native action or input type |
-| `NotificationCompat.Action(int, CharSequence, PendingIntent)` | — | Interop | [P2 · M](README.md#actions) | Native action or input type |
+| `NotificationCompat.Action` | — | Implemented | — | TokiAction or TokiTextInput and its Android conversions |
+| `NotificationCompat.Action(IconCompat, CharSequence, PendingIntent)` | — | Implemented | — | TokiAction constructor and Android conversions |
+| `NotificationCompat.Action(int, CharSequence, PendingIntent)` | — | Implemented | — | TokiAction constructor and Android conversions |
 | `static final int SEMANTIC_ACTION_ARCHIVE` | — | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `static final int SEMANTIC_ACTION_CALL` | — | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `static final int SEMANTIC_ACTION_DELETE` | — | Reference | — | SDK constant, deprecated member or object infrastructure |
@@ -284,14 +284,14 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 
 | Declaration | Device annotation | Coverage | Work | Notes |
 | --- | --- | --- | --- | --- |
-| `NotificationCompat.Action.Builder` | — | Interop | [P2 · M](README.md#actions) | Native action or input type |
-| `NotificationCompat.Action.Builder(IconCompat, CharSequence, PendingIntent)` | — | Interop | [P2 · M](README.md#actions) | Native action or input type |
-| `NotificationCompat.Action.Builder(NotificationCompat.Action)` | — | Interop | [P2 · M](README.md#actions) | Native action or input type |
-| `NotificationCompat.Action.Builder(int, CharSequence, PendingIntent)` | — | Interop | [P2 · M](README.md#actions) | Native action or input type |
+| `NotificationCompat.Action.Builder` | — | Implemented | — | TokiAction or TokiTextInput and its Android conversions |
+| `NotificationCompat.Action.Builder(IconCompat, CharSequence, PendingIntent)` | — | Implemented | — | TokiAction constructor and Android conversions |
+| `NotificationCompat.Action.Builder(NotificationCompat.Action)` | — | Implemented | — | Toki action builder conversions copy editable actions and keep data-only inputs |
+| `NotificationCompat.Action.Builder(int, CharSequence, PendingIntent)` | — | Implemented | — | TokiAction constructor and Android conversions |
 | `NotificationCompat.Action.Builder addExtras(Bundle)` | — | Implemented | — | Corresponding TokiAction options |
 | `NotificationCompat.Action.Builder addRemoteInput(RemoteInput)` | — | Implemented | — | TokiAction input and inputs support text and MIME data |
-| `NotificationCompat.Action build()` | — | Interop | [P2 · M](README.md#actions) | Native action or input type |
-| `NotificationCompat.Action.Builder extend(NotificationCompat.Action.Extender)` | — | Interop | [P2 · M](README.md#actions) | Native action or input type |
+| `NotificationCompat.Action build()` | — | Implemented | — | TokiAction Android conversions |
+| `NotificationCompat.Action.Builder extend(NotificationCompat.Action.Extender)` | — | Implemented | — | Toki builds actions with an app-supplied Android or AndroidX extender |
 | `Bundle getExtras()` | — | Implemented | — | Corresponding TokiAction options |
 | `NotificationCompat.Action.Builder setAllowGeneratedReplies(boolean)` | — | Implemented | — | Corresponding TokiAction options |
 | `NotificationCompat.Action.Builder setAuthenticationRequired(boolean)` | — | Implemented | — | Corresponding TokiAction options |
@@ -305,8 +305,8 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 
 | Declaration | Device annotation | Coverage | Work | Notes |
 | --- | --- | --- | --- | --- |
-| `NotificationCompat.Action.Extender` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `abstract NotificationCompat.Action.Builder extend(NotificationCompat.Action.Builder)` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
+| `NotificationCompat.Action.Extender` | — | Implemented | — | Toki's Android and AndroidX conversions accept app-supplied extenders |
+| `abstract NotificationCompat.Action.Builder extend(NotificationCompat.Action.Builder)` | — | Implemented | — | Toki applies the supplied action extender to the editable builder |
 
 ## androidx.core.app.NotificationCompat.Action.SemanticAction
 
@@ -314,7 +314,7 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 
 | Declaration | Device annotation | Coverage | Work | Notes |
 | --- | --- | --- | --- | --- |
-| `NotificationCompat.Action.SemanticAction` | — | Interop | [P2 · M](README.md#actions) | Native action or input type |
+| `NotificationCompat.Action.SemanticAction` | — | Implemented | — | TokiSemanticAction selects and reads action semantics |
 
 ## androidx.core.app.NotificationCompat.Action.WearableExtender
 
@@ -322,22 +322,22 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 
 | Declaration | Device annotation | Coverage | Work | Notes |
 | --- | --- | --- | --- | --- |
-| `NotificationCompat.Action.WearableExtender` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `NotificationCompat.Action.WearableExtender()` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `NotificationCompat.Action.WearableExtender(NotificationCompat.Action)` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
+| `NotificationCompat.Action.WearableExtender` | — | Implemented | — | TokiWearableActionOptions and TokiActionSnapshot.wearable |
+| `NotificationCompat.Action.WearableExtender()` | — | Implemented | — | TokiWearableActionOptions and TokiActionSnapshot.wearable |
+| `NotificationCompat.Action.WearableExtender(NotificationCompat.Action)` | — | Implemented | — | TokiWearableActionOptions and TokiActionSnapshot.wearable |
 | `NotificationCompat.Action.WearableExtender clone()` | — | Reference | — | SDK constant, deprecated member or object infrastructure |
-| `NotificationCompat.Action.Builder extend(NotificationCompat.Action.Builder)` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
+| `NotificationCompat.Action.Builder extend(NotificationCompat.Action.Builder)` | — | Implemented | — | TokiWearableActionOptions and TokiActionSnapshot.wearable |
 | `CharSequence getCancelLabel()` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `CharSequence getConfirmLabel()` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
-| `boolean getHintDisplayActionInline()` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `boolean getHintLaunchesActivity()` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
+| `boolean getHintDisplayActionInline()` | — | Implemented | — | TokiWearableActionOptions and TokiActionSnapshot.wearable |
+| `boolean getHintLaunchesActivity()` | — | Implemented | — | TokiWearableActionOptions and TokiActionSnapshot.wearable |
 | `CharSequence getInProgressLabel()` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
-| `boolean isAvailableOffline()` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `NotificationCompat.Action.WearableExtender setAvailableOffline(boolean)` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
+| `boolean isAvailableOffline()` | — | Implemented | — | TokiWearableActionOptions and TokiActionSnapshot.wearable |
+| `NotificationCompat.Action.WearableExtender setAvailableOffline(boolean)` | — | Implemented | — | TokiWearableActionOptions and TokiActionSnapshot.wearable |
 | `NotificationCompat.Action.WearableExtender setCancelLabel(CharSequence)` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `NotificationCompat.Action.WearableExtender setConfirmLabel(CharSequence)` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
-| `NotificationCompat.Action.WearableExtender setHintDisplayActionInline(boolean)` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `NotificationCompat.Action.WearableExtender setHintLaunchesActivity(boolean)` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
+| `NotificationCompat.Action.WearableExtender setHintDisplayActionInline(boolean)` | — | Implemented | — | TokiWearableActionOptions and TokiActionSnapshot.wearable |
+| `NotificationCompat.Action.WearableExtender setHintLaunchesActivity(boolean)` | — | Implemented | — | TokiWearableActionOptions and TokiActionSnapshot.wearable |
 | `NotificationCompat.Action.WearableExtender setInProgressLabel(CharSequence)` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
 
 ## androidx.core.app.NotificationCompat.BigPictureStyle
@@ -346,9 +346,9 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 
 | Declaration | Device annotation | Coverage | Work | Notes |
 | --- | --- | --- | --- | --- |
-| `NotificationCompat.BigPictureStyle` | — | Interop | — | Available through the platform or AndroidX types |
-| `NotificationCompat.BigPictureStyle()` | — | Interop | — | Available through the platform or AndroidX types |
-| `NotificationCompat.BigPictureStyle(NotificationCompat.Builder)` | — | Interop | — | Available through the platform or AndroidX types |
+| `NotificationCompat.BigPictureStyle` | — | Implemented | — | Toki style models and their typed Android conversions |
+| `NotificationCompat.BigPictureStyle()` | — | Implemented | — | Toki style models and their typed Android conversions |
+| `NotificationCompat.BigPictureStyle(NotificationCompat.Builder)` | — | Implemented | — | Toki style models and their typed Android conversions |
 | `NotificationCompat.BigPictureStyle bigLargeIcon(Bitmap)` | — | Implemented | — | TokiBigPictureStyle options with a bitmap fallback before API 31 |
 | `NotificationCompat.BigPictureStyle bigLargeIcon(Icon)` | 23 | Implemented | — | TokiBigPictureStyle options with a bitmap fallback before API 31 |
 | `NotificationCompat.BigPictureStyle bigPicture(Bitmap)` | — | Implemented | — | TokiBigPictureStyle options with a bitmap fallback before API 31 |
@@ -364,9 +364,9 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 
 | Declaration | Device annotation | Coverage | Work | Notes |
 | --- | --- | --- | --- | --- |
-| `NotificationCompat.BigTextStyle` | — | Interop | — | Available through the platform or AndroidX types |
-| `NotificationCompat.BigTextStyle()` | — | Interop | — | Available through the platform or AndroidX types |
-| `NotificationCompat.BigTextStyle(NotificationCompat.Builder)` | — | Interop | — | Available through the platform or AndroidX types |
+| `NotificationCompat.BigTextStyle` | — | Implemented | — | Toki style models and their typed Android conversions |
+| `NotificationCompat.BigTextStyle()` | — | Implemented | — | Toki style models and their typed Android conversions |
+| `NotificationCompat.BigTextStyle(NotificationCompat.Builder)` | — | Implemented | — | Toki style models and their typed Android conversions |
 | `NotificationCompat.BigTextStyle bigText(CharSequence)` | — | Implemented | — | TokiBigTextStyle options |
 | `NotificationCompat.BigTextStyle setBigContentTitle(CharSequence)` | — | Implemented | — | TokiBigTextStyle options |
 | `NotificationCompat.BigTextStyle setSummaryText(CharSequence)` | — | Implemented | — | TokiBigTextStyle options |
@@ -377,17 +377,17 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 
 | Declaration | Device annotation | Coverage | Work | Notes |
 | --- | --- | --- | --- | --- |
-| `NotificationCompat.BubbleMetadata` | — | Interop | — | Available through the platform or AndroidX types |
-| `static NotificationCompat.BubbleMetadata fromPlatform(Notification.BubbleMetadata)` | — | Interop | — | Available through the platform or AndroidX types |
-| `boolean getAutoExpandBubble()` | — | Interop | — | Available through the platform or AndroidX types |
-| `PendingIntent getDeleteIntent()` | — | Interop | [P2 · M](README.md#bubbles) | Framework or AndroidX bubble metadata readback |
-| `int getDesiredHeight()` | — | Interop | — | Available through the platform or AndroidX types |
-| `int getDesiredHeightResId()` | — | Interop | [P2 · M](README.md#bubbles) | Framework or AndroidX bubble metadata readback |
-| `IconCompat getIcon()` | — | Interop | — | Available through the platform or AndroidX types |
-| `PendingIntent getIntent()` | — | Interop | — | Available through the platform or AndroidX types |
-| `String getShortcutId()` | — | Interop | [P2 · M](README.md#bubbles) | Framework or AndroidX bubble metadata readback |
-| `boolean isNotificationSuppressed()` | — | Interop | — | Available through the platform or AndroidX types |
-| `static Notification.BubbleMetadata toPlatform(NotificationCompat.BubbleMetadata)` | — | Interop | — | Available through the platform or AndroidX types |
+| `NotificationCompat.BubbleMetadata` | — | Implemented | — | Toki bubble models and their Android conversion |
+| `static NotificationCompat.BubbleMetadata fromPlatform(Notification.BubbleMetadata)` | — | Implemented | — | TokiBubbleSnapshot converts between native and AndroidX metadata, retaining supported target and appearance options |
+| `boolean getAutoExpandBubble()` | — | Implemented | — | TokiBubbleSnapshot |
+| `PendingIntent getDeleteIntent()` | — | Implemented | — | TokiBubbleSnapshot |
+| `int getDesiredHeight()` | — | Implemented | — | TokiBubbleSnapshot |
+| `int getDesiredHeightResId()` | — | Implemented | — | TokiBubbleSnapshot |
+| `IconCompat getIcon()` | — | Implemented | — | TokiBubbleSnapshot |
+| `PendingIntent getIntent()` | — | Implemented | — | TokiBubbleSnapshot |
+| `String getShortcutId()` | — | Implemented | — | TokiBubbleSnapshot |
+| `boolean isNotificationSuppressed()` | — | Implemented | — | TokiBubbleSnapshot |
+| `static Notification.BubbleMetadata toPlatform(NotificationCompat.BubbleMetadata)` | — | Implemented | — | TokiBubbleSnapshot converts between native and AndroidX metadata, retaining supported target and appearance options |
 
 ## androidx.core.app.NotificationCompat.BubbleMetadata.Builder
 
@@ -395,17 +395,17 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 
 | Declaration | Device annotation | Coverage | Work | Notes |
 | --- | --- | --- | --- | --- |
-| `NotificationCompat.BubbleMetadata.Builder` | — | Interop | — | Available through the platform or AndroidX types |
+| `NotificationCompat.BubbleMetadata.Builder` | — | Implemented | — | Toki bubble models and their Android conversion |
 | `NotificationCompat.BubbleMetadata.Builder()` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
-| `NotificationCompat.BubbleMetadata.Builder(PendingIntent, IconCompat)` | — | Interop | — | Available through the platform or AndroidX types |
-| `NotificationCompat.BubbleMetadata.Builder(String)` | 30 | Interop | [P2 · M](README.md#bubbles) | Shortcut-only target or additional bubble settings |
-| `NotificationCompat.BubbleMetadata build()` | — | Interop | — | Available through the platform or AndroidX types |
+| `NotificationCompat.BubbleMetadata.Builder(PendingIntent, IconCompat)` | — | Implemented | — | TokiBubble and TokiShortcutBubble build either supported target |
+| `NotificationCompat.BubbleMetadata.Builder(String)` | 30 | Implemented | — | TokiBubble and TokiShortcutBubble build either supported target |
+| `NotificationCompat.BubbleMetadata build()` | — | Implemented | — | TokiBubble and TokiShortcutBubble build either supported target |
 | `NotificationCompat.BubbleMetadata.Builder setAutoExpandBubble(boolean)` | — | Implemented | — | TokiBubble options |
-| `NotificationCompat.BubbleMetadata.Builder setDeleteIntent(PendingIntent)` | — | Interop | [P2 · M](README.md#bubbles) | Shortcut-only target or additional bubble settings |
+| `NotificationCompat.BubbleMetadata.Builder setDeleteIntent(PendingIntent)` | — | Implemented | — | TokiBubble options |
 | `NotificationCompat.BubbleMetadata.Builder setDesiredHeight(int)` | — | Implemented | — | TokiBubble options |
-| `NotificationCompat.BubbleMetadata.Builder setDesiredHeightResId(int)` | — | Interop | [P2 · M](README.md#bubbles) | Shortcut-only target or additional bubble settings |
-| `NotificationCompat.BubbleMetadata.Builder setIcon(IconCompat)` | — | Interop | — | Available through the platform or AndroidX types |
-| `NotificationCompat.BubbleMetadata.Builder setIntent(PendingIntent)` | — | Interop | — | Available through the platform or AndroidX types |
+| `NotificationCompat.BubbleMetadata.Builder setDesiredHeightResId(int)` | — | Implemented | — | TokiBubble options |
+| `NotificationCompat.BubbleMetadata.Builder setIcon(IconCompat)` | — | Implemented | — | TokiBubble and TokiShortcutBubble build either supported target |
+| `NotificationCompat.BubbleMetadata.Builder setIntent(PendingIntent)` | — | Implemented | — | TokiBubble and TokiShortcutBubble build either supported target |
 | `NotificationCompat.BubbleMetadata.Builder setSuppressNotification(boolean)` | — | Implemented | — | TokiBubble options |
 
 ## androidx.core.app.NotificationCompat.Builder
@@ -414,59 +414,59 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 
 | Declaration | Device annotation | Coverage | Work | Notes |
 | --- | --- | --- | --- | --- |
-| `NotificationCompat.Builder` | — | Interop | — | Available through the platform or AndroidX types |
+| `NotificationCompat.Builder` | — | Implemented | — | Toki exports editable framework and AndroidX notification builders |
 | `NotificationCompat.Builder(Context)` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
-| `NotificationCompat.Builder(Context, Notification)` | — | Interop | — | Available through the platform or AndroidX types |
-| `NotificationCompat.Builder(Context, String)` | — | Interop | — | Available through the platform or AndroidX types |
+| `NotificationCompat.Builder(Context, Notification)` | — | Implemented | — | Toki exports editable framework and AndroidX notification builders |
+| `NotificationCompat.Builder(Context, String)` | — | Implemented | — | Toki exports editable framework and AndroidX notification builders |
 | `NotificationCompat.Builder addAction(NotificationCompat.Action)` | — | Partial | [P2 · M](README.md#actions) | TokiAction covers presentation and typed inputs. Extenders and newer style hints use interop |
 | `NotificationCompat.Builder addAction(int, CharSequence, PendingIntent)` | — | Implemented | — | TokiAction icon, label and target |
-| `NotificationCompat.Builder addExtras(Bundle)` | — | Interop | — | Available through the platform or AndroidX types |
+| `NotificationCompat.Builder addExtras(Bundle)` | — | Implemented | — | TokiNotification.withAdditionalExtras merges app metadata |
 | `NotificationCompat.Builder addInvisibleAction(NotificationCompat.Action)` | 21 | Implemented | — | TokiNotification.invisibleActions |
 | `NotificationCompat.Builder addInvisibleAction(int, CharSequence, PendingIntent)` | 21 | Implemented | — | TokiNotification.invisibleActions |
-| `NotificationCompat.Builder addPerson(Person)` | — | Interop | [P2 · M](README.md#conversation) | Additional builder metadata |
-| `NotificationCompat.Builder addPerson(String)` | —; deprecated | Interop | [P2 · M](README.md#conversation) | Additional builder metadata |
+| `NotificationCompat.Builder addPerson(Person)` | — | Implemented | — | TokiNotification conversation metadata |
+| `NotificationCompat.Builder addPerson(String)` | —; deprecated | Implemented | — | TokiNotification conversation metadata |
 | `Notification build()` | — | Implemented | — | TokiNotification.toAndroidNotification |
 | `NotificationCompat.Builder clearActions()` | — | Partial | [P2 · M](README.md#actions) | TokiAction covers presentation and typed inputs. Extenders and newer style hints use interop |
 | `NotificationCompat.Builder clearInvisibleActions()` | — | Implemented | — | TokiNotification.invisibleActions |
-| `NotificationCompat.Builder clearPeople()` | — | Interop | — | Available through the platform or AndroidX types |
-| `android.widget.RemoteViews createBigContentView()` | — | Interop | — | Available through the platform or AndroidX types |
-| `android.widget.RemoteViews createContentView()` | — | Interop | — | Available through the platform or AndroidX types |
-| `android.widget.RemoteViews createHeadsUpContentView()` | — | Interop | — | Available through the platform or AndroidX types |
-| `NotificationCompat.Builder extend(NotificationCompat.Extender)` | — | Interop | [P3 · L](README.md#extensions) | Builder option |
-| `Bundle getExtras()` | — | Interop | — | Available through the platform or AndroidX types |
+| `NotificationCompat.Builder clearPeople()` | — | Implemented | — | TokiNotification.withoutPeople returns a draft with no notification-level people |
+| `android.widget.RemoteViews createBigContentView()` | — | Implemented | — | Notification.createTokiContentView generates collapsed, expanded and heads-up views |
+| `android.widget.RemoteViews createContentView()` | — | Implemented | — | Notification.createTokiContentView generates collapsed, expanded and heads-up views |
+| `android.widget.RemoteViews createHeadsUpContentView()` | — | Implemented | — | Notification.createTokiContentView generates collapsed, expanded and heads-up views |
+| `NotificationCompat.Builder extend(NotificationCompat.Extender)` | — | Implemented | — | Toki builds with an app-supplied Android or AndroidX extender |
+| `Bundle getExtras()` | — | Partial | — | TokiNotificationSnapshot.extras copies published metadata, and the recovered framework builder exposes editable extras |
 | `Notification getNotification()` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
-| `protected static CharSequence limitCharSequenceLength(CharSequence)` | — | Interop | — | Available through the platform or AndroidX types |
+| `protected static CharSequence limitCharSequenceLength(CharSequence)` | — | Implemented | — | CharSequence.limitToAndroidXNotificationLength applies AndroidX's text limit |
 | `ArrayList<String> mPeople` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `NotificationCompat.Builder setAllowSystemGeneratedContextualActions(boolean)` | — | Implemented | — | Corresponding TokiNotification option on API 29+ |
 | `NotificationCompat.Builder setAutoCancel(boolean)` | — | Implemented | — | Corresponding TokiNotification option |
 | `NotificationCompat.Builder setBadgeIconType(int)` | — | Implemented | — | TokiNotification badgeIconType and settingsText on API 26+ |
-| `NotificationCompat.Builder setBubbleMetadata(NotificationCompat.BubbleMetadata)` | — | Partial | [P2 · M](README.md#bubbles) | TokiBubble covers explicit activity, icon, height in dp, expansion and notification suppression |
+| `NotificationCompat.Builder setBubbleMetadata(NotificationCompat.BubbleMetadata)` | — | Implemented | — | TokiBubble and TokiShortcutBubble support both targets, sizing, dismissal, expansion and suppression |
 | `NotificationCompat.Builder setCategory(String)` | — | Implemented | — | Corresponding TokiNotification option |
 | `NotificationCompat.Builder setChannelId(String)` | — | Implemented | — | Corresponding TokiNotification option |
 | `NotificationCompat.Builder setChronometerCountDown(boolean)` | 24 | Implemented | — | TokiNotificationTime selects the timestamp or chronometer. Countdown starts on API 24 |
 | `NotificationCompat.Builder setColor(int)` | — | Implemented | — | Corresponding TokiNotification option |
 | `NotificationCompat.Builder setColorized(boolean)` | — | Implemented | — | TokiNotification number and colorized options |
-| `NotificationCompat.Builder setContent(android.widget.RemoteViews)` | — | Interop | — | Available through the platform or AndroidX types |
+| `NotificationCompat.Builder setContent(android.widget.RemoteViews)` | — | Implemented | — | TokiCustomViews.legacyCollapsed uses the legacy AndroidX content view path |
 | `NotificationCompat.Builder setContentInfo(CharSequence)` | — | Implemented | — | TokiNotification contentInfo for legacy presentation |
 | `NotificationCompat.Builder setContentIntent(PendingIntent)` | — | Implemented | — | Corresponding TokiNotification option |
 | `NotificationCompat.Builder setContentText(CharSequence)` | — | Implemented | — | Corresponding TokiNotification option |
 | `NotificationCompat.Builder setContentTitle(CharSequence)` | — | Implemented | — | Corresponding TokiNotification option |
-| `NotificationCompat.Builder setCustomBigContentView(android.widget.RemoteViews)` | — | Interop | [P3 · L](README.md#extensions) | Builder option |
-| `NotificationCompat.Builder setCustomContentView(android.widget.RemoteViews)` | — | Interop | [P3 · L](README.md#extensions) | Builder option |
-| `NotificationCompat.Builder setCustomHeadsUpContentView(android.widget.RemoteViews)` | — | Interop | [P3 · L](README.md#extensions) | Builder option |
-| `NotificationCompat.Builder setDefaults(int)` | — | Interop | — | Available through the platform or AndroidX types |
+| `NotificationCompat.Builder setCustomBigContentView(android.widget.RemoteViews)` | — | Implemented | — | TokiCustomViews |
+| `NotificationCompat.Builder setCustomContentView(android.widget.RemoteViews)` | — | Implemented | — | TokiCustomViews |
+| `NotificationCompat.Builder setCustomHeadsUpContentView(android.widget.RemoteViews)` | — | Implemented | — | TokiCustomViews |
+| `NotificationCompat.Builder setDefaults(int)` | — | Implemented | — | TokiLegacyAlerts on API 21–25 |
 | `NotificationCompat.Builder setDeleteIntent(PendingIntent)` | — | Implemented | — | Corresponding TokiNotification option |
 | `NotificationCompat.Builder setExtras(Bundle)` | — | Implemented | — | TokiNotification sortKey, localOnly and extras |
-| `NotificationCompat.Builder setForegroundServiceBehavior(int)` | — | Interop | — | Available through the platform or AndroidX types |
-| `NotificationCompat.Builder setFullScreenIntent(PendingIntent, boolean)` | — | Interop | [P3 · M](README.md#fullscreen) | Builder option |
+| `NotificationCompat.Builder setForegroundServiceBehavior(int)` | — | Implemented | — | TokiNotification.foregroundServiceBehavior applies on API 31+ |
+| `NotificationCompat.Builder setFullScreenIntent(PendingIntent, boolean)` | — | Implemented | — | TokiFullScreenIntent with activity target validation |
 | `NotificationCompat.Builder setGroup(String)` | — | Implemented | — | Corresponding TokiNotification option |
 | `NotificationCompat.Builder setGroupAlertBehavior(int)` | — | Implemented | — | Corresponding TokiNotification option |
 | `NotificationCompat.Builder setGroupSummary(boolean)` | — | Implemented | — | Corresponding TokiNotification option |
 | `NotificationCompat.Builder setLargeIcon(Bitmap)` | — | Implemented | — | Corresponding TokiNotification option |
 | `NotificationCompat.Builder setLargeIcon(Icon)` | 23 | Implemented | — | Corresponding TokiNotification option |
-| `NotificationCompat.Builder setLights(int, int, int)` | — | Interop | — | Available through the platform or AndroidX types |
+| `NotificationCompat.Builder setLights(int, int, int)` | — | Implemented | — | TokiLegacyAlerts on API 21–25 |
 | `NotificationCompat.Builder setLocalOnly(boolean)` | — | Implemented | — | TokiNotification sortKey, localOnly and extras |
-| `NotificationCompat.Builder setLocusId(androidx.core.content.LocusIdCompat)` | — | Interop | [P2 · M](README.md#conversation) | Additional builder metadata |
+| `NotificationCompat.Builder setLocusId(androidx.core.content.LocusIdCompat)` | — | Implemented | — | TokiNotification conversation metadata |
 | `NotificationCompat.Builder setNotificationSilent()` | —; deprecated | Implemented | — | Corresponding TokiNotification option |
 | `NotificationCompat.Builder setNumber(int)` | — | Implemented | — | TokiNotification number and colorized options |
 | `NotificationCompat.Builder setOngoing(boolean)` | — | Implemented | — | Corresponding TokiNotification option |
@@ -475,26 +475,26 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 | `NotificationCompat.Builder setProgress(int, int, boolean)` | — | Implemented | — | Corresponding TokiNotification option |
 | `NotificationCompat.Builder setPublicVersion(Notification)` | — | Implemented | — | Corresponding TokiNotification option |
 | `NotificationCompat.Builder setRemoteInputHistory(CharSequence[])` | — | Implemented | — | TokiNotification remoteInputHistory on API 24+ |
-| `NotificationCompat.Builder setRequestPromotedOngoing(boolean)` | — | Interop | [P2 · M](README.md#expanded-progress) | Builder option |
+| `NotificationCompat.Builder setRequestPromotedOngoing(boolean)` | — | Implemented | — | TokiNotification promotion request and short critical text |
 | `NotificationCompat.Builder setSettingsText(CharSequence)` | — | Implemented | — | TokiNotification badgeIconType and settingsText on API 26+ |
-| `NotificationCompat.Builder setShortCriticalText(String)` | — | Interop | [P2 · M](README.md#expanded-progress) | Builder option |
-| `NotificationCompat.Builder setShortcutId(String)` | — | Partial | [P2 · M](README.md#conversation) | TokiBubble supplies the shortcut ID for a bubble |
-| `NotificationCompat.Builder setShortcutInfo(androidx.core.content.pm.ShortcutInfoCompat)` | — | Interop | [P2 · M](README.md#conversation) | Additional builder metadata |
+| `NotificationCompat.Builder setShortCriticalText(String)` | — | Implemented | — | TokiNotification promotion request and short critical text |
+| `NotificationCompat.Builder setShortcutId(String)` | — | Implemented | — | TokiNotification conversation metadata |
+| `NotificationCompat.Builder setShortcutInfo(androidx.core.content.pm.ShortcutInfoCompat)` | — | Partial | [P2 · M](README.md#conversation) | TokiNotification.shortcut supplies the shortcut ID and default locus. Toki requires explicit content title |
 | `NotificationCompat.Builder setShowWhen(boolean)` | — | Implemented | — | TokiNotificationTime selects the timestamp or chronometer. Countdown starts on API 24 |
 | `NotificationCompat.Builder setSilent(boolean)` | — | Implemented | — | Corresponding TokiNotification option |
 | `NotificationCompat.Builder setSmallIcon(IconCompat)` | 23 | Implemented | — | TokiNotification smallIconOverride accepts a TokiIcon on API 23+ |
 | `NotificationCompat.Builder setSmallIcon(int)` | — | Implemented | — | TokiNotification.smallIcon accepts a resource ID |
 | `NotificationCompat.Builder setSmallIcon(int, int)` | — | Implemented | — | TokiNotification smallIcon and smallIconLevel |
 | `NotificationCompat.Builder setSortKey(String)` | — | Implemented | — | TokiNotification sortKey, localOnly and extras |
-| `NotificationCompat.Builder setSound(Uri)` | — | Interop | — | Available through the platform or AndroidX types |
-| `NotificationCompat.Builder setSound(Uri, int)` | — | Interop | — | Available through the platform or AndroidX types |
+| `NotificationCompat.Builder setSound(Uri)` | — | Implemented | — | TokiLegacyAlerts on API 21–25 |
+| `NotificationCompat.Builder setSound(Uri, int)` | — | Implemented | — | TokiLegacyAlerts on API 21–25 |
 | `NotificationCompat.Builder setStyle(NotificationCompat.Style)` | — | Partial | — | TokiNotification.style covers big text, big picture, inbox and messaging |
 | `NotificationCompat.Builder setSubText(CharSequence)` | — | Implemented | — | Corresponding TokiNotification option |
-| `NotificationCompat.Builder setTicker(CharSequence)` | — | Interop | — | Available through the platform or AndroidX types |
+| `NotificationCompat.Builder setTicker(CharSequence)` | — | Implemented | — | TokiNotification.tickerText |
 | `NotificationCompat.Builder setTicker(CharSequence, android.widget.RemoteViews)` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `NotificationCompat.Builder setTimeoutAfter(long)` | — | Implemented | — | TokiNotification.expiresAfter applies on API 26+ |
 | `NotificationCompat.Builder setUsesChronometer(boolean)` | — | Implemented | — | TokiNotificationTime selects the timestamp or chronometer. Countdown starts on API 24 |
-| `NotificationCompat.Builder setVibrate(long[])` | — | Interop | — | Available through the platform or AndroidX types |
+| `NotificationCompat.Builder setVibrate(long[])` | — | Implemented | — | TokiLegacyAlerts on API 21–25 |
 | `NotificationCompat.Builder setVisibility(int)` | — | Implemented | — | Corresponding TokiNotification option |
 | `NotificationCompat.Builder setWhen(long)` | — | Implemented | — | TokiNotificationTime selects the timestamp or chronometer. Countdown starts on API 24 |
 
@@ -504,22 +504,22 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 
 | Declaration | Device annotation | Coverage | Work | Notes |
 | --- | --- | --- | --- | --- |
-| `NotificationCompat.CallStyle` | — | Interop | [P3 · L](README.md#media) | Media or call style |
-| `NotificationCompat.CallStyle()` | — | Interop | [P3 · L](README.md#media) | Media or call style |
-| `NotificationCompat.CallStyle(NotificationCompat.Builder)` | — | Interop | [P3 · L](README.md#media) | Media or call style |
+| `NotificationCompat.CallStyle` | — | Implemented | — | TokiCallStyle and its AndroidX conversion |
+| `NotificationCompat.CallStyle()` | — | Partial | [P3 · L](README.md#media) | Toki reconstructs a configured call style from notification metadata |
+| `NotificationCompat.CallStyle(NotificationCompat.Builder)` | — | Implemented | — | TokiCallStyle.toAndroidCallStyleCompat attaches a configured call style to a builder |
 | `static final int CALL_TYPE_INCOMING` | — | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `static final int CALL_TYPE_ONGOING` | — | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `static final int CALL_TYPE_SCREENING` | — | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `static final int CALL_TYPE_UNKNOWN` | — | Reference | — | SDK constant, deprecated member or object infrastructure |
-| `static NotificationCompat.CallStyle forIncomingCall(Person, PendingIntent, PendingIntent)` | — | Interop | [P3 · L](README.md#media) | Media or call style |
-| `static NotificationCompat.CallStyle forOngoingCall(Person, PendingIntent)` | — | Interop | [P3 · L](README.md#media) | Media or call style |
-| `static NotificationCompat.CallStyle forScreeningCall(Person, PendingIntent, PendingIntent)` | — | Interop | [P3 · L](README.md#media) | Media or call style |
-| `NotificationCompat.CallStyle setAnswerButtonColorHint(int)` | — | Interop | [P3 · L](README.md#media) | Media or call style |
-| `NotificationCompat.CallStyle setDeclineButtonColorHint(int)` | — | Interop | [P3 · L](README.md#media) | Media or call style |
-| `NotificationCompat.CallStyle setIsVideo(boolean)` | — | Interop | [P3 · L](README.md#media) | Media or call style |
-| `NotificationCompat.CallStyle setVerificationIcon(Bitmap)` | — | Interop | [P3 · L](README.md#media) | Media or call style |
-| `NotificationCompat.CallStyle setVerificationIcon(Icon)` | 23 | Interop | [P3 · L](README.md#media) | Media or call style |
-| `NotificationCompat.CallStyle setVerificationText(CharSequence)` | — | Interop | [P3 · L](README.md#media) | Media or call style |
+| `static NotificationCompat.CallStyle forIncomingCall(Person, PendingIntent, PendingIntent)` | — | Implemented | — | TokiCallStyle and its AndroidX conversion |
+| `static NotificationCompat.CallStyle forOngoingCall(Person, PendingIntent)` | — | Implemented | — | TokiCallStyle and its AndroidX conversion |
+| `static NotificationCompat.CallStyle forScreeningCall(Person, PendingIntent, PendingIntent)` | — | Implemented | — | TokiCallStyle and its AndroidX conversion |
+| `NotificationCompat.CallStyle setAnswerButtonColorHint(int)` | — | Implemented | — | TokiCallStyle and its AndroidX conversion |
+| `NotificationCompat.CallStyle setDeclineButtonColorHint(int)` | — | Implemented | — | TokiCallStyle and its AndroidX conversion |
+| `NotificationCompat.CallStyle setIsVideo(boolean)` | — | Implemented | — | TokiCallStyle and its AndroidX conversion |
+| `NotificationCompat.CallStyle setVerificationIcon(Bitmap)` | — | Implemented | — | TokiCallStyle and its AndroidX conversion |
+| `NotificationCompat.CallStyle setVerificationIcon(Icon)` | 23 | Implemented | — | TokiCallStyle and its AndroidX conversion |
+| `NotificationCompat.CallStyle setVerificationText(CharSequence)` | — | Implemented | — | TokiCallStyle and its AndroidX conversion |
 
 ## androidx.core.app.NotificationCompat.CarExtender
 
@@ -527,15 +527,15 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 
 | Declaration | Device annotation | Coverage | Work | Notes |
 | --- | --- | --- | --- | --- |
-| `NotificationCompat.CarExtender` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `NotificationCompat.CarExtender()` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `NotificationCompat.CarExtender(Notification)` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `NotificationCompat.Builder extend(NotificationCompat.Builder)` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `int getColor()` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `Bitmap getLargeIcon()` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
+| `NotificationCompat.CarExtender` | — | Implemented | — | TokiCarOptions, TokiCarConversation and Notification.getTokiCarOptions |
+| `NotificationCompat.CarExtender()` | — | Implemented | — | TokiCarOptions, TokiCarConversation and Notification.getTokiCarOptions |
+| `NotificationCompat.CarExtender(Notification)` | — | Implemented | — | TokiCarOptions, TokiCarConversation and Notification.getTokiCarOptions |
+| `NotificationCompat.Builder extend(NotificationCompat.Builder)` | — | Implemented | — | TokiCarOptions, TokiCarConversation and Notification.getTokiCarOptions |
+| `int getColor()` | — | Implemented | — | TokiCarOptions, TokiCarConversation and Notification.getTokiCarOptions |
+| `Bitmap getLargeIcon()` | — | Implemented | — | TokiCarOptions, TokiCarConversation and Notification.getTokiCarOptions |
 | `NotificationCompat.CarExtender.UnreadConversation getUnreadConversation()` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
-| `NotificationCompat.CarExtender setColor(int)` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `NotificationCompat.CarExtender setLargeIcon(Bitmap)` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
+| `NotificationCompat.CarExtender setColor(int)` | — | Implemented | — | TokiCarOptions, TokiCarConversation and Notification.getTokiCarOptions |
+| `NotificationCompat.CarExtender setLargeIcon(Bitmap)` | — | Implemented | — | TokiCarOptions, TokiCarConversation and Notification.getTokiCarOptions |
 | `NotificationCompat.CarExtender setUnreadConversation(NotificationCompat.CarExtender.UnreadConversation)` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
 
 ## androidx.core.app.NotificationCompat.CarExtender.UnreadConversation
@@ -544,14 +544,14 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 
 | Declaration | Device annotation | Coverage | Work | Notes |
 | --- | --- | --- | --- | --- |
-| `NotificationCompat.CarExtender.UnreadConversation` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `long getLatestTimestamp()` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `String[] getMessages()` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `String getParticipant()` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `String[] getParticipants()` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `PendingIntent getReadPendingIntent()` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `RemoteInput getRemoteInput()` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `PendingIntent getReplyPendingIntent()` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
+| `NotificationCompat.CarExtender.UnreadConversation` | — | Implemented | — | TokiCarOptions, TokiCarConversation and Notification.getTokiCarOptions |
+| `long getLatestTimestamp()` | — | Implemented | — | TokiCarOptions, TokiCarConversation and Notification.getTokiCarOptions |
+| `String[] getMessages()` | — | Implemented | — | TokiCarOptions, TokiCarConversation and Notification.getTokiCarOptions |
+| `String getParticipant()` | — | Implemented | — | TokiCarOptions, TokiCarConversation and Notification.getTokiCarOptions |
+| `String[] getParticipants()` | — | Implemented | — | TokiCarOptions, TokiCarConversation and Notification.getTokiCarOptions |
+| `PendingIntent getReadPendingIntent()` | — | Implemented | — | TokiCarOptions, TokiCarConversation and Notification.getTokiCarOptions |
+| `RemoteInput getRemoteInput()` | — | Implemented | — | TokiCarOptions, TokiCarConversation and Notification.getTokiCarOptions |
+| `PendingIntent getReplyPendingIntent()` | — | Implemented | — | TokiCarOptions, TokiCarConversation and Notification.getTokiCarOptions |
 
 ## androidx.core.app.NotificationCompat.CarExtender.UnreadConversation.Builder
 
@@ -559,13 +559,13 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 
 | Declaration | Device annotation | Coverage | Work | Notes |
 | --- | --- | --- | --- | --- |
-| `NotificationCompat.CarExtender.UnreadConversation.Builder` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `NotificationCompat.CarExtender.UnreadConversation.Builder(String)` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `NotificationCompat.CarExtender.UnreadConversation.Builder addMessage(String)` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `NotificationCompat.CarExtender.UnreadConversation build()` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `NotificationCompat.CarExtender.UnreadConversation.Builder setLatestTimestamp(long)` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `NotificationCompat.CarExtender.UnreadConversation.Builder setReadPendingIntent(PendingIntent)` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `NotificationCompat.CarExtender.UnreadConversation.Builder setReplyAction(PendingIntent, RemoteInput)` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
+| `NotificationCompat.CarExtender.UnreadConversation.Builder` | — | Implemented | — | TokiCarOptions, TokiCarConversation and Notification.getTokiCarOptions |
+| `NotificationCompat.CarExtender.UnreadConversation.Builder(String)` | — | Implemented | — | TokiCarOptions, TokiCarConversation and Notification.getTokiCarOptions |
+| `NotificationCompat.CarExtender.UnreadConversation.Builder addMessage(String)` | — | Implemented | — | TokiCarOptions, TokiCarConversation and Notification.getTokiCarOptions |
+| `NotificationCompat.CarExtender.UnreadConversation build()` | — | Implemented | — | TokiCarOptions, TokiCarConversation and Notification.getTokiCarOptions |
+| `NotificationCompat.CarExtender.UnreadConversation.Builder setLatestTimestamp(long)` | — | Implemented | — | TokiCarOptions, TokiCarConversation and Notification.getTokiCarOptions |
+| `NotificationCompat.CarExtender.UnreadConversation.Builder setReadPendingIntent(PendingIntent)` | — | Implemented | — | TokiCarOptions, TokiCarConversation and Notification.getTokiCarOptions |
+| `NotificationCompat.CarExtender.UnreadConversation.Builder setReplyAction(PendingIntent, RemoteInput)` | — | Implemented | — | TokiCarOptions, TokiCarConversation and Notification.getTokiCarOptions |
 
 ## androidx.core.app.NotificationCompat.DecoratedCustomViewStyle
 
@@ -573,9 +573,9 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 
 | Declaration | Device annotation | Coverage | Work | Notes |
 | --- | --- | --- | --- | --- |
-| `NotificationCompat.DecoratedCustomViewStyle` | — | Interop | — | Available through the platform or AndroidX types |
-| `NotificationCompat.DecoratedCustomViewStyle()` | — | Interop | — | Available through the platform or AndroidX types |
-| `static List<CharSequence> getTextsFromContentView(Context, Notification)` | 24 | Interop | — | Available through the platform or AndroidX types |
+| `NotificationCompat.DecoratedCustomViewStyle` | — | Implemented | — | TokiDecoratedCustomViewStyle |
+| `NotificationCompat.DecoratedCustomViewStyle()` | — | Implemented | — | TokiDecoratedCustomViewStyle |
+| `static List<CharSequence> getTextsFromContentView(Context, Notification)` | 24 | Implemented | — | Notification.getTokiContentViewTexts reads decorated content on API 24+ |
 
 ## androidx.core.app.NotificationCompat.Extender
 
@@ -583,8 +583,8 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 
 | Declaration | Device annotation | Coverage | Work | Notes |
 | --- | --- | --- | --- | --- |
-| `NotificationCompat.Extender` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `abstract NotificationCompat.Builder extend(NotificationCompat.Builder)` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
+| `NotificationCompat.Extender` | — | Implemented | — | Toki's Android and AndroidX conversions accept app-supplied extenders |
+| `abstract NotificationCompat.Builder extend(NotificationCompat.Builder)` | — | Implemented | — | Toki applies the supplied notification extender to the editable builder |
 
 ## androidx.core.app.NotificationCompat.InboxStyle
 
@@ -592,9 +592,9 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 
 | Declaration | Device annotation | Coverage | Work | Notes |
 | --- | --- | --- | --- | --- |
-| `NotificationCompat.InboxStyle` | — | Interop | — | Available through the platform or AndroidX types |
-| `NotificationCompat.InboxStyle()` | — | Interop | — | Available through the platform or AndroidX types |
-| `NotificationCompat.InboxStyle(NotificationCompat.Builder)` | — | Interop | — | Available through the platform or AndroidX types |
+| `NotificationCompat.InboxStyle` | — | Implemented | — | Toki style models and their typed Android conversions |
+| `NotificationCompat.InboxStyle()` | — | Implemented | — | Toki style models and their typed Android conversions |
+| `NotificationCompat.InboxStyle(NotificationCompat.Builder)` | — | Implemented | — | Toki style models and their typed Android conversions |
 | `NotificationCompat.InboxStyle addLine(CharSequence)` | — | Implemented | — | TokiInboxStyle options |
 | `NotificationCompat.InboxStyle setBigContentTitle(CharSequence)` | — | Implemented | — | TokiInboxStyle options |
 | `NotificationCompat.InboxStyle setSummaryText(CharSequence)` | — | Implemented | — | TokiInboxStyle options |
@@ -605,22 +605,22 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 
 | Declaration | Device annotation | Coverage | Work | Notes |
 | --- | --- | --- | --- | --- |
-| `NotificationCompat.MessagingStyle` | — | Interop | — | Available through the platform or AndroidX types |
+| `NotificationCompat.MessagingStyle` | — | Implemented | — | TokiMessagingStyle or TokiMessage |
 | `NotificationCompat.MessagingStyle(CharSequence)` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
-| `NotificationCompat.MessagingStyle(Person)` | — | Interop | — | Available through the platform or AndroidX types |
+| `NotificationCompat.MessagingStyle(Person)` | — | Implemented | — | TokiMessagingStyle or TokiMessage |
 | `static final int MAXIMUM_RETAINED_MESSAGES` | — | Reference | — | SDK constant, deprecated member or object infrastructure |
-| `void addCompatExtras(Bundle)` | — | Interop | — | Available through the platform or AndroidX types |
+| `void addCompatExtras(Bundle)` | — | Implemented | — | TokiMessagingStyle.toAndroidMessagingExtras encodes the AndroidX payload |
 | `NotificationCompat.MessagingStyle addHistoricMessage(NotificationCompat.MessagingStyle.Message)` | — | Implemented | — | TokiMessagingStyle.historicMessages and getMessagingStyle |
 | `NotificationCompat.MessagingStyle addMessage(CharSequence, long, CharSequence)` | —; deprecated | Implemented | — | TokiMessage text, timestamp and sender |
 | `NotificationCompat.MessagingStyle addMessage(CharSequence, long, Person)` | — | Implemented | — | TokiMessage text, timestamp and sender |
 | `NotificationCompat.MessagingStyle addMessage(NotificationCompat.MessagingStyle.Message)` | — | Implemented | — | TokiMessage includes attachments and extras |
 | `static NotificationCompat.MessagingStyle extractMessagingStyleFromNotification(Notification)` | — | Implemented | — | TokiMessagingStyle.historicMessages and getMessagingStyle |
-| `CharSequence getConversationTitle()` | — | Interop | — | Available through the platform or AndroidX types |
+| `CharSequence getConversationTitle()` | — | Implemented | — | TokiMessagingStyle and framework messaging style conversion |
 | `List<NotificationCompat.MessagingStyle.Message> getHistoricMessages()` | — | Implemented | — | TokiMessagingStyle.historicMessages and getMessagingStyle |
-| `List<NotificationCompat.MessagingStyle.Message> getMessages()` | — | Interop | — | Available through the platform or AndroidX types |
-| `Person getUser()` | — | Interop | — | Available through the platform or AndroidX types |
+| `List<NotificationCompat.MessagingStyle.Message> getMessages()` | — | Implemented | — | TokiMessagingStyle and framework messaging style conversion |
+| `Person getUser()` | — | Implemented | — | TokiMessagingStyle and framework messaging style conversion |
 | `CharSequence getUserDisplayName()` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
-| `boolean isGroupConversation()` | — | Interop | — | Available through the platform or AndroidX types |
+| `boolean isGroupConversation()` | — | Implemented | — | TokiMessagingStyle and framework messaging style conversion |
 | `NotificationCompat.MessagingStyle setConversationTitle(CharSequence)` | — | Implemented | — | TokiMessagingStyle options and AndroidX compatibility behavior |
 | `NotificationCompat.MessagingStyle setGroupConversation(boolean)` | — | Implemented | — | TokiMessagingStyle options and AndroidX compatibility behavior |
 
@@ -630,16 +630,16 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 
 | Declaration | Device annotation | Coverage | Work | Notes |
 | --- | --- | --- | --- | --- |
-| `NotificationCompat.MessagingStyle.Message` | — | Interop | — | Available through the platform or AndroidX types |
+| `NotificationCompat.MessagingStyle.Message` | — | Implemented | — | TokiMessagingStyle or TokiMessage |
 | `NotificationCompat.MessagingStyle.Message(CharSequence, long, CharSequence)` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
-| `NotificationCompat.MessagingStyle.Message(CharSequence, long, Person)` | — | Interop | — | Available through the platform or AndroidX types |
+| `NotificationCompat.MessagingStyle.Message(CharSequence, long, Person)` | — | Implemented | — | TokiMessagingStyle or TokiMessage |
 | `String getDataMimeType()` | — | Implemented | — | TokiMessage.attachment and extras |
 | `Uri getDataUri()` | — | Implemented | — | TokiMessage.attachment and extras |
 | `Bundle getExtras()` | — | Implemented | — | TokiMessage.attachment and extras |
-| `Person getPerson()` | — | Interop | — | Available through the platform or AndroidX types |
+| `Person getPerson()` | — | Implemented | — | TokiMessage and framework messaging message conversion |
 | `CharSequence getSender()` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
-| `CharSequence getText()` | — | Interop | — | Available through the platform or AndroidX types |
-| `long getTimestamp()` | — | Interop | — | Available through the platform or AndroidX types |
+| `CharSequence getText()` | — | Implemented | — | TokiMessage and framework messaging message conversion |
+| `long getTimestamp()` | — | Implemented | — | TokiMessage and framework messaging message conversion |
 | `NotificationCompat.MessagingStyle.Message setData(String, Uri)` | — | Implemented | — | TokiMessage.attachment and extras |
 
 ## androidx.core.app.NotificationCompat.ProgressStyle
@@ -648,27 +648,27 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 
 | Declaration | Device annotation | Coverage | Work | Notes |
 | --- | --- | --- | --- | --- |
-| `NotificationCompat.ProgressStyle` | — | Interop | [P2 · M](README.md#expanded-progress) | Progress style builder |
-| `NotificationCompat.ProgressStyle()` | — | Interop | [P2 · M](README.md#expanded-progress) | Progress style builder |
-| `NotificationCompat.ProgressStyle addProgressPoint(NotificationCompat.ProgressStyle.Point)` | — | Interop | [P2 · M](README.md#expanded-progress) | Progress style builder |
-| `NotificationCompat.ProgressStyle addProgressSegment(NotificationCompat.ProgressStyle.Segment)` | — | Interop | [P2 · M](README.md#expanded-progress) | Progress style builder |
-| `int getProgress()` | — | Interop | [P2 · M](README.md#expanded-progress) | Progress style builder |
-| `IconCompat getProgressEndIcon()` | — | Interop | [P2 · M](README.md#expanded-progress) | Progress style builder |
-| `int getProgressMax()` | — | Interop | [P2 · M](README.md#expanded-progress) | Progress style builder |
-| `List<NotificationCompat.ProgressStyle.Point> getProgressPoints()` | — | Interop | [P2 · M](README.md#expanded-progress) | Progress style builder |
-| `List<NotificationCompat.ProgressStyle.Segment> getProgressSegments()` | — | Interop | [P2 · M](README.md#expanded-progress) | Progress style builder |
-| `IconCompat getProgressStartIcon()` | — | Interop | [P2 · M](README.md#expanded-progress) | Progress style builder |
-| `IconCompat getProgressTrackerIcon()` | — | Interop | [P2 · M](README.md#expanded-progress) | Progress style builder |
-| `boolean isProgressIndeterminate()` | — | Interop | [P2 · M](README.md#expanded-progress) | Progress style builder |
-| `boolean isStyledByProgress()` | — | Interop | [P2 · M](README.md#expanded-progress) | Progress style builder |
-| `NotificationCompat.ProgressStyle setProgress(int)` | — | Interop | [P2 · M](README.md#expanded-progress) | Progress style builder |
-| `NotificationCompat.ProgressStyle setProgressEndIcon(IconCompat)` | — | Interop | [P2 · M](README.md#expanded-progress) | Progress style builder |
-| `NotificationCompat.ProgressStyle setProgressIndeterminate(boolean)` | — | Interop | [P2 · M](README.md#expanded-progress) | Progress style builder |
-| `NotificationCompat.ProgressStyle setProgressPoints(List<NotificationCompat.ProgressStyle.Point>)` | — | Interop | [P2 · M](README.md#expanded-progress) | Progress style builder |
-| `NotificationCompat.ProgressStyle setProgressSegments(List<NotificationCompat.ProgressStyle.Segment>)` | — | Interop | [P2 · M](README.md#expanded-progress) | Progress style builder |
-| `NotificationCompat.ProgressStyle setProgressStartIcon(IconCompat)` | — | Interop | [P2 · M](README.md#expanded-progress) | Progress style builder |
-| `NotificationCompat.ProgressStyle setProgressTrackerIcon(IconCompat)` | — | Interop | [P2 · M](README.md#expanded-progress) | Progress style builder |
-| `NotificationCompat.ProgressStyle setStyledByProgress(boolean)` | — | Interop | [P2 · M](README.md#expanded-progress) | Progress style builder |
+| `NotificationCompat.ProgressStyle` | — | Implemented | — | TokiProgressStyle or its Android conversion |
+| `NotificationCompat.ProgressStyle()` | — | Implemented | — | TokiProgressStyle or its Android conversion |
+| `NotificationCompat.ProgressStyle addProgressPoint(NotificationCompat.ProgressStyle.Point)` | — | Implemented | — | TokiProgressStyle or its Android conversion |
+| `NotificationCompat.ProgressStyle addProgressSegment(NotificationCompat.ProgressStyle.Segment)` | — | Implemented | — | TokiProgressStyle or its Android conversion |
+| `int getProgress()` | — | Implemented | — | TokiProgressStyle or its Android conversion |
+| `IconCompat getProgressEndIcon()` | — | Implemented | — | TokiProgressStyle or its Android conversion |
+| `int getProgressMax()` | — | Implemented | — | TokiProgressStyle or its Android conversion |
+| `List<NotificationCompat.ProgressStyle.Point> getProgressPoints()` | — | Implemented | — | TokiProgressStyle or its Android conversion |
+| `List<NotificationCompat.ProgressStyle.Segment> getProgressSegments()` | — | Implemented | — | TokiProgressStyle or its Android conversion |
+| `IconCompat getProgressStartIcon()` | — | Implemented | — | TokiProgressStyle or its Android conversion |
+| `IconCompat getProgressTrackerIcon()` | — | Implemented | — | TokiProgressStyle or its Android conversion |
+| `boolean isProgressIndeterminate()` | — | Implemented | — | TokiProgressStyle or its Android conversion |
+| `boolean isStyledByProgress()` | — | Implemented | — | TokiProgressStyle or its Android conversion |
+| `NotificationCompat.ProgressStyle setProgress(int)` | — | Implemented | — | TokiProgressStyle or its Android conversion |
+| `NotificationCompat.ProgressStyle setProgressEndIcon(IconCompat)` | — | Implemented | — | TokiProgressStyle or its Android conversion |
+| `NotificationCompat.ProgressStyle setProgressIndeterminate(boolean)` | — | Implemented | — | TokiProgressStyle or its Android conversion |
+| `NotificationCompat.ProgressStyle setProgressPoints(List<NotificationCompat.ProgressStyle.Point>)` | — | Implemented | — | TokiProgressStyle or its Android conversion |
+| `NotificationCompat.ProgressStyle setProgressSegments(List<NotificationCompat.ProgressStyle.Segment>)` | — | Implemented | — | TokiProgressStyle or its Android conversion |
+| `NotificationCompat.ProgressStyle setProgressStartIcon(IconCompat)` | — | Implemented | — | TokiProgressStyle or its Android conversion |
+| `NotificationCompat.ProgressStyle setProgressTrackerIcon(IconCompat)` | — | Implemented | — | TokiProgressStyle or its Android conversion |
+| `NotificationCompat.ProgressStyle setStyledByProgress(boolean)` | — | Implemented | — | TokiProgressStyle or its Android conversion |
 
 ## androidx.core.app.NotificationCompat.ProgressStyle.Point
 
@@ -676,13 +676,13 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 
 | Declaration | Device annotation | Coverage | Work | Notes |
 | --- | --- | --- | --- | --- |
-| `NotificationCompat.ProgressStyle.Point` | — | Interop | [P2 · M](README.md#expanded-progress) | Progress style builder |
-| `NotificationCompat.ProgressStyle.Point(int)` | — | Interop | [P2 · M](README.md#expanded-progress) | Progress style builder |
-| `int getColor()` | — | Interop | [P2 · M](README.md#expanded-progress) | Progress style builder |
-| `int getId()` | — | Interop | [P2 · M](README.md#expanded-progress) | Progress style builder |
-| `int getPosition()` | — | Interop | [P2 · M](README.md#expanded-progress) | Progress style builder |
-| `NotificationCompat.ProgressStyle.Point setColor(int)` | — | Interop | [P2 · M](README.md#expanded-progress) | Progress style builder |
-| `NotificationCompat.ProgressStyle.Point setId(int)` | — | Interop | [P2 · M](README.md#expanded-progress) | Progress style builder |
+| `NotificationCompat.ProgressStyle.Point` | — | Implemented | — | TokiProgressStyle or its Android conversion |
+| `NotificationCompat.ProgressStyle.Point(int)` | — | Implemented | — | TokiProgressStyle or its Android conversion |
+| `int getColor()` | — | Implemented | — | TokiProgressStyle or its Android conversion |
+| `int getId()` | — | Implemented | — | TokiProgressStyle or its Android conversion |
+| `int getPosition()` | — | Implemented | — | TokiProgressStyle or its Android conversion |
+| `NotificationCompat.ProgressStyle.Point setColor(int)` | — | Implemented | — | TokiProgressStyle or its Android conversion |
+| `NotificationCompat.ProgressStyle.Point setId(int)` | — | Implemented | — | TokiProgressStyle or its Android conversion |
 
 ## androidx.core.app.NotificationCompat.ProgressStyle.Segment
 
@@ -690,13 +690,13 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 
 | Declaration | Device annotation | Coverage | Work | Notes |
 | --- | --- | --- | --- | --- |
-| `NotificationCompat.ProgressStyle.Segment` | — | Interop | [P2 · M](README.md#expanded-progress) | Progress style builder |
-| `NotificationCompat.ProgressStyle.Segment(int)` | — | Interop | [P2 · M](README.md#expanded-progress) | Progress style builder |
-| `int getColor()` | — | Interop | [P2 · M](README.md#expanded-progress) | Progress style builder |
-| `int getId()` | — | Interop | [P2 · M](README.md#expanded-progress) | Progress style builder |
-| `int getLength()` | — | Interop | [P2 · M](README.md#expanded-progress) | Progress style builder |
-| `NotificationCompat.ProgressStyle.Segment setColor(int)` | — | Interop | [P2 · M](README.md#expanded-progress) | Progress style builder |
-| `NotificationCompat.ProgressStyle.Segment setId(int)` | — | Interop | [P2 · M](README.md#expanded-progress) | Progress style builder |
+| `NotificationCompat.ProgressStyle.Segment` | — | Implemented | — | TokiProgressStyle or its Android conversion |
+| `NotificationCompat.ProgressStyle.Segment(int)` | — | Implemented | — | TokiProgressStyle or its Android conversion |
+| `int getColor()` | — | Implemented | — | TokiProgressStyle or its Android conversion |
+| `int getId()` | — | Implemented | — | TokiProgressStyle or its Android conversion |
+| `int getLength()` | — | Implemented | — | TokiProgressStyle or its Android conversion |
+| `NotificationCompat.ProgressStyle.Segment setColor(int)` | — | Implemented | — | TokiProgressStyle or its Android conversion |
+| `NotificationCompat.ProgressStyle.Segment setId(int)` | — | Implemented | — | TokiProgressStyle or its Android conversion |
 
 ## androidx.core.app.NotificationCompat.Style
 
@@ -704,10 +704,10 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 
 | Declaration | Device annotation | Coverage | Work | Notes |
 | --- | --- | --- | --- | --- |
-| `NotificationCompat.Style` | — | Interop | — | Available through the platform or AndroidX types |
-| `NotificationCompat.Style()` | — | Interop | — | Available through the platform or AndroidX types |
-| `Notification build()` | — | Interop | — | Available through the platform or AndroidX types |
-| `void setBuilder(NotificationCompat.Builder)` | — | Interop | — | Available through the platform or AndroidX types |
+| `NotificationCompat.Style` | — | Partial | [P3 · L](README.md#extensions) | TokiNotificationStyle converts supported templates for Android and AndroidX |
+| `NotificationCompat.Style()` | — | Partial | [P3 · L](README.md#extensions) | Toki can construct and attach a concrete AndroidX style from custom views |
+| `Notification build()` | — | Partial | [P3 · L](README.md#extensions) | Toki attaches a converted style to an Android or AndroidX builder that can build the notification |
+| `void setBuilder(NotificationCompat.Builder)` | — | Partial | [P3 · L](README.md#extensions) | Toki styles can attach to Android and AndroidX builders |
 
 ## androidx.core.app.NotificationCompat.TvExtender
 
@@ -715,19 +715,19 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 
 | Declaration | Device annotation | Coverage | Work | Notes |
 | --- | --- | --- | --- | --- |
-| `NotificationCompat.TvExtender` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `NotificationCompat.TvExtender()` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `NotificationCompat.TvExtender(Notification)` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `NotificationCompat.Builder extend(NotificationCompat.Builder)` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `String getChannelId()` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `PendingIntent getContentIntent()` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `PendingIntent getDeleteIntent()` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `boolean isAvailableOnTv()` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `boolean isSuppressShowOverApps()` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `NotificationCompat.TvExtender setChannelId(String)` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `NotificationCompat.TvExtender setContentIntent(PendingIntent)` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `NotificationCompat.TvExtender setDeleteIntent(PendingIntent)` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `NotificationCompat.TvExtender setSuppressShowOverApps(boolean)` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
+| `NotificationCompat.TvExtender` | — | Implemented | — | TokiTvOptions and Notification.getTokiTvOptions |
+| `NotificationCompat.TvExtender()` | — | Implemented | — | TokiTvOptions and Notification.getTokiTvOptions |
+| `NotificationCompat.TvExtender(Notification)` | — | Implemented | — | TokiTvOptions and Notification.getTokiTvOptions |
+| `NotificationCompat.Builder extend(NotificationCompat.Builder)` | — | Implemented | — | TokiTvOptions and Notification.getTokiTvOptions |
+| `String getChannelId()` | — | Implemented | — | TokiTvOptions and Notification.getTokiTvOptions |
+| `PendingIntent getContentIntent()` | — | Implemented | — | TokiTvOptions and Notification.getTokiTvOptions |
+| `PendingIntent getDeleteIntent()` | — | Implemented | — | TokiTvOptions and Notification.getTokiTvOptions |
+| `boolean isAvailableOnTv()` | — | Implemented | — | TokiTvOptions and Notification.getTokiTvOptions |
+| `boolean isSuppressShowOverApps()` | — | Implemented | — | TokiTvOptions and Notification.getTokiTvOptions |
+| `NotificationCompat.TvExtender setChannelId(String)` | — | Implemented | — | TokiTvOptions and Notification.getTokiTvOptions |
+| `NotificationCompat.TvExtender setContentIntent(PendingIntent)` | — | Implemented | — | TokiTvOptions and Notification.getTokiTvOptions |
+| `NotificationCompat.TvExtender setDeleteIntent(PendingIntent)` | — | Implemented | — | TokiTvOptions and Notification.getTokiTvOptions |
+| `NotificationCompat.TvExtender setSuppressShowOverApps(boolean)` | — | Implemented | — | TokiTvOptions and Notification.getTokiTvOptions |
 
 ## androidx.core.app.NotificationCompat.WearableExtender
 
@@ -735,9 +735,9 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 
 | Declaration | Device annotation | Coverage | Work | Notes |
 | --- | --- | --- | --- | --- |
-| `NotificationCompat.WearableExtender` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `NotificationCompat.WearableExtender()` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `NotificationCompat.WearableExtender(Notification)` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
+| `NotificationCompat.WearableExtender` | — | Implemented | — | TokiWearableOptions and Notification.getTokiWearableOptions |
+| `NotificationCompat.WearableExtender()` | — | Implemented | — | TokiWearableOptions and Notification.getTokiWearableOptions |
+| `NotificationCompat.WearableExtender(Notification)` | — | Implemented | — | TokiWearableOptions and Notification.getTokiWearableOptions |
 | `static final int SCREEN_TIMEOUT_LONG` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `static final int SCREEN_TIMEOUT_SHORT` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `static final int SIZE_DEFAULT` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
@@ -747,52 +747,52 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 | `static final int SIZE_SMALL` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `static final int SIZE_XSMALL` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `static final int UNSET_ACTION_INDEX` | — | Reference | — | SDK constant, deprecated member or object infrastructure |
-| `NotificationCompat.WearableExtender addAction(NotificationCompat.Action)` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `NotificationCompat.WearableExtender addActions(List<NotificationCompat.Action>)` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
+| `NotificationCompat.WearableExtender addAction(NotificationCompat.Action)` | — | Implemented | — | TokiWearableOptions and Notification.getTokiWearableOptions |
+| `NotificationCompat.WearableExtender addActions(List<NotificationCompat.Action>)` | — | Implemented | — | TokiWearableOptions and Notification.getTokiWearableOptions |
 | `NotificationCompat.WearableExtender addPage(Notification)` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `NotificationCompat.WearableExtender addPages(List<Notification>)` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
-| `NotificationCompat.WearableExtender clearActions()` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
+| `NotificationCompat.WearableExtender clearActions()` | — | Implemented | — | TokiWearableOptions and Notification.getTokiWearableOptions |
 | `NotificationCompat.WearableExtender clearPages()` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `NotificationCompat.WearableExtender clone()` | — | Reference | — | SDK constant, deprecated member or object infrastructure |
-| `NotificationCompat.Builder extend(NotificationCompat.Builder)` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `List<NotificationCompat.Action> getActions()` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
+| `NotificationCompat.Builder extend(NotificationCompat.Builder)` | — | Implemented | — | TokiWearableOptions and Notification.getTokiWearableOptions |
+| `List<NotificationCompat.Action> getActions()` | — | Implemented | — | TokiWearableOptions and Notification.getTokiWearableOptions |
 | `Bitmap getBackground()` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
-| `String getBridgeTag()` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `int getContentAction()` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
+| `String getBridgeTag()` | — | Implemented | — | TokiWearableOptions and Notification.getTokiWearableOptions |
+| `int getContentAction()` | — | Implemented | — | TokiWearableOptions and Notification.getTokiWearableOptions |
 | `int getContentIcon()` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `int getContentIconGravity()` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
-| `boolean getContentIntentAvailableOffline()` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
+| `boolean getContentIntentAvailableOffline()` | — | Implemented | — | TokiWearableOptions and Notification.getTokiWearableOptions |
 | `int getCustomContentHeight()` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `int getCustomSizePreset()` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
-| `String getDismissalId()` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
+| `String getDismissalId()` | — | Implemented | — | TokiWearableOptions and Notification.getTokiWearableOptions |
 | `PendingIntent getDisplayIntent()` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `int getGravity()` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `boolean getHintAmbientBigPicture()` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `boolean getHintAvoidBackgroundClipping()` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
-| `boolean getHintContentIntentLaunchesActivity()` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
+| `boolean getHintContentIntentLaunchesActivity()` | — | Implemented | — | TokiWearableOptions and Notification.getTokiWearableOptions |
 | `boolean getHintHideIcon()` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `int getHintScreenTimeout()` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `boolean getHintShowBackgroundOnly()` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `List<Notification> getPages()` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
-| `boolean getStartScrollBottom()` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
+| `boolean getStartScrollBottom()` | — | Implemented | — | TokiWearableOptions and Notification.getTokiWearableOptions |
 | `NotificationCompat.WearableExtender setBackground(Bitmap)` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
-| `NotificationCompat.WearableExtender setBridgeTag(String)` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
-| `NotificationCompat.WearableExtender setContentAction(int)` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
+| `NotificationCompat.WearableExtender setBridgeTag(String)` | — | Implemented | — | TokiWearableOptions and Notification.getTokiWearableOptions |
+| `NotificationCompat.WearableExtender setContentAction(int)` | — | Implemented | — | TokiWearableOptions and Notification.getTokiWearableOptions |
 | `NotificationCompat.WearableExtender setContentIcon(int)` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `NotificationCompat.WearableExtender setContentIconGravity(int)` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
-| `NotificationCompat.WearableExtender setContentIntentAvailableOffline(boolean)` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
+| `NotificationCompat.WearableExtender setContentIntentAvailableOffline(boolean)` | — | Implemented | — | TokiWearableOptions and Notification.getTokiWearableOptions |
 | `NotificationCompat.WearableExtender setCustomContentHeight(int)` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `NotificationCompat.WearableExtender setCustomSizePreset(int)` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
-| `NotificationCompat.WearableExtender setDismissalId(String)` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
+| `NotificationCompat.WearableExtender setDismissalId(String)` | — | Implemented | — | TokiWearableOptions and Notification.getTokiWearableOptions |
 | `NotificationCompat.WearableExtender setDisplayIntent(PendingIntent)` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `NotificationCompat.WearableExtender setGravity(int)` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `NotificationCompat.WearableExtender setHintAmbientBigPicture(boolean)` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `NotificationCompat.WearableExtender setHintAvoidBackgroundClipping(boolean)` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
-| `NotificationCompat.WearableExtender setHintContentIntentLaunchesActivity(boolean)` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
+| `NotificationCompat.WearableExtender setHintContentIntentLaunchesActivity(boolean)` | — | Implemented | — | TokiWearableOptions and Notification.getTokiWearableOptions |
 | `NotificationCompat.WearableExtender setHintHideIcon(boolean)` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `NotificationCompat.WearableExtender setHintScreenTimeout(int)` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `NotificationCompat.WearableExtender setHintShowBackgroundOnly(boolean)` | —; deprecated | Reference | — | SDK constant, deprecated member or object infrastructure |
-| `NotificationCompat.WearableExtender setStartScrollBottom(boolean)` | — | Interop | [P3 · L](README.md#extensions) | Specialized platform presentation |
+| `NotificationCompat.WearableExtender setStartScrollBottom(boolean)` | — | Implemented | — | TokiWearableOptions and Notification.getTokiWearableOptions |
 
 ## androidx.core.app.NotificationCompatExtras
 
@@ -800,7 +800,7 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 
 | Declaration | Device annotation | Coverage | Work | Notes |
 | --- | --- | --- | --- | --- |
-| `NotificationCompatExtras` | — | Interop | — | Available through the platform or AndroidX types |
+| `NotificationCompatExtras` | — | Partial | — | Toki reads archived AndroidX grouping and per-action extras through a typed model |
 | `static final String EXTRA_ACTION_EXTRAS` | — | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `static final String EXTRA_GROUP_KEY` | — | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `static final String EXTRA_GROUP_SUMMARY` | — | Reference | — | SDK constant, deprecated member or object infrastructure |
@@ -842,12 +842,12 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 | `static final int INTERRUPTION_FILTER_NONE` | — | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `static final int INTERRUPTION_FILTER_PRIORITY` | — | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `static final int INTERRUPTION_FILTER_UNKNOWN` | — | Reference | — | SDK constant, deprecated member or object infrastructure |
-| `boolean areNotificationsEnabled()` | — | Partial | [P2 · S](README.md#app) | Used by getBlockReason for ordinary posting |
+| `boolean areNotificationsEnabled()` | — | Implemented | — | Toki.areNotificationsEnabled |
 | `boolean canPostPromotedNotifications()` | — | Implemented | — | Toki.canPostPromotedNotifications |
 | `boolean canUseFullScreenIntent()` | — | Implemented | — | Toki.canUseFullScreenIntent |
 | `void cancel(String, int)` | — | Implemented | — | Toki.cancel / cancelNative. Use a null native tag for an untagged entry |
 | `void cancel(int)` | — | Implemented | — | Toki.cancel / cancelNative. Use a null native tag for an untagged entry |
-| `void cancelAll()` | — | Pending | [P2 · S](README.md#app) | App-level operation |
+| `void cancelAll()` | — | Implemented | — | Toki.cancelAll and active notification refresh |
 | `void createNotificationChannel(NotificationChannel)` | — | Implemented | — | Toki.registerChannel / registerChannelGroup |
 | `void createNotificationChannel(NotificationChannelCompat)` | — | Implemented | — | Toki.registerChannel / registerChannelGroup |
 | `void createNotificationChannelGroup(NotificationChannelGroup)` | — | Implemented | — | Toki.registerChannel / registerChannelGroup |
@@ -858,12 +858,12 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 | `void createNotificationChannelsCompat(List<NotificationChannelCompat>)` | — | Implemented | — | Toki registers validated channel and group batches |
 | `void deleteNotificationChannel(String)` | — | Implemented | — | Toki.deleteChannel / deleteChannelGroup |
 | `void deleteNotificationChannelGroup(String)` | — | Implemented | — | Toki.deleteChannel / deleteChannelGroup |
-| `void deleteUnlistedNotificationChannels(Collection<String>)` | — | Pending | [P2 · M](README.md#channel-pruning) | Explicit channel cleanup |
+| `void deleteUnlistedNotificationChannels(Collection<String>)` | — | Implemented | — | Toki.deleteUnlistedChannels retains listed channels and their conversation children |
 | `static NotificationManagerCompat from(Context)` | — | External | — | Direct Android or AndroidX integration |
 | `List<StatusBarNotification> getActiveNotifications()` | — | Implemented | — | Toki.getActiveNotifications, with opt-in delegated entries |
 | `int getCurrentInterruptionFilter()` | — | External | [P3 · L](README.md#zen) | Policy access and automatic rules |
 | `static Set<String> getEnabledListenerPackages(Context)` | — | External | [P3 · L](README.md#listener) | Listener integration |
-| `int getImportance()` | — | Pending | [P2 · S](README.md#app) | App-level operation |
+| `int getImportance()` | — | Implemented | — | Toki.getAppNotificationImportance |
 | `NotificationChannel getNotificationChannel(String)` | — | Implemented | — | Toki.findChannel returns a Toki snapshot on API 26+ |
 | `NotificationChannel getNotificationChannel(String, String)` | — | Implemented | — | Toki.findConversationChannel returns a Toki snapshot |
 | `NotificationChannelCompat getNotificationChannelCompat(String)` | — | Implemented | — | Toki.findChannel returns a Toki snapshot on API 26+ |
@@ -894,17 +894,17 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 
 | Declaration | Device annotation | Coverage | Work | Notes |
 | --- | --- | --- | --- | --- |
-| `PendingIntentCompat` | — | Interop | — | Available through the platform or AndroidX types |
-| `static PendingIntent getActivities(Context, int, Intent[], int, Bundle, boolean)` | — | Partial | — | TokiTarget creates tokens for the matching destination with library-managed flags |
-| `static PendingIntent getActivities(Context, int, Intent[], int, boolean)` | — | Partial | — | TokiTarget creates tokens for the matching destination with library-managed flags |
-| `static PendingIntent getActivity(Context, int, Intent, int, Bundle, boolean)` | — | Partial | — | TokiTarget creates tokens for the matching destination with library-managed flags |
-| `static PendingIntent getActivity(Context, int, Intent, int, boolean)` | — | Partial | — | TokiTarget creates tokens for the matching destination with library-managed flags |
-| `static PendingIntent getBroadcast(Context, int, Intent, int, boolean)` | — | Partial | — | TokiTarget creates tokens for the matching destination with library-managed flags |
-| `static PendingIntent getForegroundService(Context, int, Intent, int, boolean)` | 26 | Partial | — | TokiTarget creates tokens for the matching destination with library-managed flags |
-| `static PendingIntent getService(Context, int, Intent, int, boolean)` | — | Partial | — | TokiTarget creates tokens for the matching destination with library-managed flags |
-| `static void send(PendingIntent, Context, int, Intent, PendingIntent.OnFinished, Handler) throws PendingIntent.CanceledException` | — | Interop | — | Available through the platform or AndroidX types |
-| `static void send(PendingIntent, Context, int, Intent, PendingIntent.OnFinished, Handler, String, Bundle) throws PendingIntent.CanceledException` | — | Interop | — | Available through the platform or AndroidX types |
-| `static void send(PendingIntent, int, PendingIntent.OnFinished, Handler) throws PendingIntent.CanceledException` | — | Interop | — | Available through the platform or AndroidX types |
+| `PendingIntentCompat` | — | Implemented | — | TokiTarget wraps or resolves an Android token |
+| `static PendingIntent getActivities(Context, int, Intent[], int, Bundle, boolean)` | — | Partial | — | TokiTarget creates tokens with typed reuse and lifetime options, and can look up existing tokens |
+| `static PendingIntent getActivities(Context, int, Intent[], int, boolean)` | — | Partial | — | TokiTarget creates tokens with typed reuse and lifetime options, and can look up existing tokens |
+| `static PendingIntent getActivity(Context, int, Intent, int, Bundle, boolean)` | — | Partial | — | TokiTarget creates tokens with typed reuse and lifetime options, and can look up existing tokens |
+| `static PendingIntent getActivity(Context, int, Intent, int, boolean)` | — | Partial | — | TokiTarget creates tokens with typed reuse and lifetime options, and can look up existing tokens |
+| `static PendingIntent getBroadcast(Context, int, Intent, int, boolean)` | — | Partial | — | TokiTarget creates tokens with typed reuse and lifetime options, and can look up existing tokens |
+| `static PendingIntent getForegroundService(Context, int, Intent, int, boolean)` | 26 | Partial | — | TokiTarget creates tokens with typed reuse and lifetime options, and can look up existing tokens |
+| `static PendingIntent getService(Context, int, Intent, int, boolean)` | — | Partial | — | TokiTarget creates tokens with typed reuse and lifetime options, and can look up existing tokens |
+| `static void send(PendingIntent, Context, int, Intent, PendingIntent.OnFinished, Handler) throws PendingIntent.CanceledException` | — | Implemented | — | PendingIntent.sendTokiPendingIntent with typed submission and completion |
+| `static void send(PendingIntent, Context, int, Intent, PendingIntent.OnFinished, Handler, String, Bundle) throws PendingIntent.CanceledException` | — | Implemented | — | PendingIntent.sendTokiPendingIntent with typed submission and completion |
+| `static void send(PendingIntent, int, PendingIntent.OnFinished, Handler) throws PendingIntent.CanceledException` | — | Implemented | — | PendingIntent.sendTokiPendingIntent with typed submission and completion |
 
 ## androidx.core.app.Person
 
@@ -912,7 +912,7 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 
 | Declaration | Device annotation | Coverage | Work | Notes |
 | --- | --- | --- | --- | --- |
-| `Person` | — | Interop | — | Available through the platform or AndroidX types |
+| `Person` | — | Implemented | — | TokiPerson and its Android conversions |
 | `boolean equals(Object)` | — | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `static Person fromBundle(Bundle)` | — | Implemented | — | TokiPerson supports the AndroidX bundle format |
 | `IconCompat getIcon()` | — | Implemented | — | TokiPerson fields |
@@ -922,7 +922,7 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 | `int hashCode()` | — | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `boolean isBot()` | — | Implemented | — | TokiPerson fields |
 | `boolean isImportant()` | — | Implemented | — | TokiPerson fields |
-| `Person.Builder toBuilder()` | — | Interop | — | Available through the platform or AndroidX types |
+| `Person.Builder toBuilder()` | — | Implemented | — | TokiPerson converts to an editable AndroidX or framework builder |
 | `Bundle toBundle()` | — | Implemented | — | TokiPerson supports the AndroidX bundle format |
 
 ## androidx.core.app.Person.Builder
@@ -931,8 +931,8 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 
 | Declaration | Device annotation | Coverage | Work | Notes |
 | --- | --- | --- | --- | --- |
-| `Person.Builder` | — | Interop | — | Available through the platform or AndroidX types |
-| `Person.Builder()` | — | Interop | — | Available through the platform or AndroidX types |
+| `Person.Builder` | — | Implemented | — | TokiPerson and its Android conversions |
+| `Person.Builder()` | — | Implemented | — | TokiPerson and its Android conversions |
 | `Person build()` | — | Implemented | — | TokiPerson constructor |
 | `Person.Builder setBot(boolean)` | — | Implemented | — | TokiPerson constructor |
 | `Person.Builder setIcon(IconCompat)` | — | Implemented | — | TokiPerson constructor |
@@ -947,7 +947,7 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 
 | Declaration | Device annotation | Coverage | Work | Notes |
 | --- | --- | --- | --- | --- |
-| `RemoteInput` | — | Interop | [P2 · L](README.md#replies) | Native action or input type |
+| `RemoteInput` | — | Implemented | — | TokiAction or TokiTextInput and its Android conversions |
 | `static final int EDIT_CHOICES_BEFORE_SENDING_AUTO` | — | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `static final int EDIT_CHOICES_BEFORE_SENDING_DISABLED` | — | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `static final int EDIT_CHOICES_BEFORE_SENDING_ENABLED` | — | Reference | — | SDK constant, deprecated member or object infrastructure |
@@ -956,7 +956,7 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 | `static final int SOURCE_CHOICE` | — | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `static final int SOURCE_FREE_FORM_INPUT` | — | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `static void addDataResultToIntent(RemoteInput, Intent, Map<String, Uri>)` | — | Implemented | — | TokiInputResult and Intent reply extensions |
-| `static void addResultsToIntent(RemoteInput[], Intent, Bundle)` | — | Partial | [P2 · L](README.md#replies) | Typed reply text by result key |
+| `static void addResultsToIntent(RemoteInput[], Intent, Bundle)` | — | Implemented | — | Intent.getTokiTextResults and addTokiInputResults support multiple keys |
 | `boolean getAllowFreeFormInput()` | — | Implemented | — | TokiTextInput options and AndroidX conversion |
 | `Set<String> getAllowedDataTypes()` | — | Implemented | — | TokiTextInput options and AndroidX conversion |
 | `CharSequence[] getChoices()` | — | Implemented | — | TokiTextInput options and AndroidX conversion |
@@ -965,7 +965,7 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 | `Bundle getExtras()` | — | Implemented | — | TokiTextInput options and AndroidX conversion |
 | `CharSequence getLabel()` | — | Implemented | — | TokiTextInput options and AndroidX conversion |
 | `String getResultKey()` | — | Implemented | — | TokiTextInput options and AndroidX conversion |
-| `static Bundle getResultsFromIntent(Intent)` | — | Partial | [P2 · L](README.md#replies) | Typed reply text by result key |
+| `static Bundle getResultsFromIntent(Intent)` | — | Implemented | — | Intent.getTokiTextResults and addTokiInputResults support multiple keys |
 | `static int getResultsSource(Intent)` | — | Implemented | — | TokiInputResult and Intent reply extensions |
 | `boolean isDataOnly()` | — | Implemented | — | TokiTextInput options and AndroidX conversion |
 | `static void setResultsSource(Intent, int)` | — | Implemented | — | TokiInputResult and Intent reply extensions |
@@ -976,8 +976,8 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 
 | Declaration | Device annotation | Coverage | Work | Notes |
 | --- | --- | --- | --- | --- |
-| `RemoteInput.Builder` | — | Interop | [P2 · L](README.md#replies) | Native action or input type |
-| `RemoteInput.Builder(String)` | — | Interop | [P2 · L](README.md#replies) | Native action or input type |
+| `RemoteInput.Builder` | — | Implemented | — | TokiAction or TokiTextInput and its Android conversions |
+| `RemoteInput.Builder(String)` | — | Implemented | — | TokiTextInput constructor and Android conversions |
 | `RemoteInput.Builder addExtras(Bundle)` | — | Implemented | — | TokiTextInput.toAndroidRemoteInputCompat |
 | `RemoteInput build()` | — | Implemented | — | TokiTextInput.toAndroidRemoteInputCompat |
 | `Bundle getExtras()` | — | Implemented | — | TokiTextInput.toAndroidRemoteInputCompat |

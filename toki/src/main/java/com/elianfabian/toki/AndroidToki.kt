@@ -7,29 +7,35 @@ import android.app.NotificationManager
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
+import android.service.notification.StatusBarNotification
 import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationChannelGroupCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.elianfabian.toki.Toki.ActiveNotifications
+import com.elianfabian.toki.Toki.AppNotificationImportance
 import com.elianfabian.toki.Toki.BlockReason
 import com.elianfabian.toki.Toki.BubblePreference
+import com.elianfabian.toki.Toki.BubbleSettings
 import com.elianfabian.toki.Toki.ChannelCatalog
 import com.elianfabian.toki.Toki.PostResult
-import com.elianfabian.toki.Toki.BubbleSettings
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
 import kotlin.time.Duration.Companion.milliseconds
 
 internal object AndroidToki : Toki {
+	private val activeNotificationRecheckDelays = listOf(250.milliseconds, 750.milliseconds, 2_000.milliseconds)
+
 	private val app: Context
 		get() = TokiInitializer.appContext
 
@@ -38,27 +44,50 @@ internal object AndroidToki : Toki {
 
 	private val activeNotificationsRevision = MutableStateFlow(0L)
 
-	@OptIn(ExperimentalCoroutinesApi::class)
+	private val notificationQueue = NotificationQueue(
+		publish = { key, notification ->
+			postNative(tag = key, id = DEFAULT_NOTIFICATION_ID, notification = notification.buildValidatedNotification())
+		},
+	)
+
 	override val activeNotifications: Flow<ActiveNotifications>
-		get() = if (Build.VERSION.SDK_INT < 23) {
-			flowOf(ActiveNotifications.Unsupported)
-		}
-		else {
-			activeNotificationsRevision.transformLatest {
-				emit(getActiveNotifications())
-				// Android can still be processing a post or cancellation.
-				delay(250.milliseconds)
-				emit(getActiveNotifications())
-			}.flowOn(Dispatchers.IO)
+		get() {
+			if (Build.VERSION.SDK_INT < 23) {
+				return flowOf(ActiveNotifications.Unsupported)
+			}
+			return channelFlow {
+				activeNotificationsRevision.collectLatest {
+					send(getActiveNotifications())
+					// A queued post or cancellation can still be pending after the first recheck.
+					for (recheckDelay in activeNotificationRecheckDelays) {
+						delay(recheckDelay)
+						send(getActiveNotifications())
+					}
+				}
+			}.filter { it != ActiveNotifications.TemporarilyUnavailable }.flowOn(Dispatchers.IO)
 		}
 
 	internal fun invalidateActiveNotifications() {
 		activeNotificationsRevision.update { it + 1 }
 	}
 
+	override val blockStateChanges: Flow<TokiBlockStateChange>
+		get() = if (Build.VERSION.SDK_INT >= 28) {
+			notificationBlockStateChanges(app)
+		}
+		else {
+			emptyFlow()
+		}
+
 	override fun post(key: String, notification: TokiNotification, id: Int): PostResult {
 		requireValidKey(key)
 		return postNative(tag = key, id = id, notification = notification.toAndroidNotification())
+	}
+
+	override fun enqueue(key: String, notification: TokiNotification) {
+		requireValidKey(key)
+		validateNotification(notification)
+		notificationQueue.enqueue(key = key, notification = notification)
 	}
 
 	@SuppressLint("MissingPermission") // Android evaluates posting eligibility, including platform exemptions.
@@ -69,13 +98,16 @@ internal object AndroidToki : Toki {
 	}
 
 	override fun getBlockReason(channelId: String, conversationId: String?): BlockReason? {
-		require(channelId.isNotBlank()) { "Channel ID must not be blank" }
-		require(conversationId == null || conversationId.isNotBlank()) { "Conversation ID must not be blank" }
-		if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(app, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-		) {
+		require(channelId.isNotBlank()) {
+			"Channel ID must not be blank"
+		}
+		require(conversationId == null || conversationId.isNotBlank()) {
+			"Conversation ID must not be blank"
+		}
+		if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(app, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
 			return BlockReason.PermissionRequired
 		}
-		if (!NotificationManagerCompat.from(app).areNotificationsEnabled()) {
+		if (!areNotificationsEnabled()) {
 			return BlockReason.AppBlocked
 		}
 		if (Build.VERSION.SDK_INT >= 26) {
@@ -84,11 +116,15 @@ internal object AndroidToki : Toki {
 			}
 			else {
 				manager.getNotificationChannel(channelId)
-			} ?: return BlockReason.ChannelMissing
+			}
+			if (channel == null) {
+				return BlockReason.ChannelMissing
+			}
 			if (channel.importance == NotificationManager.IMPORTANCE_NONE) {
 				return BlockReason.ChannelBlocked
 			}
-			if (Build.VERSION.SDK_INT >= 28 && channel.group?.let(manager::getNotificationChannelGroup)?.isBlocked == true
+			if (Build.VERSION.SDK_INT >= 28 &&
+				channel.group?.let { groupId -> manager.getNotificationChannelGroup(groupId) }?.isBlocked == true
 			) {
 				return BlockReason.GroupBlocked
 			}
@@ -100,11 +136,41 @@ internal object AndroidToki : Toki {
 		if (Build.VERSION.SDK_INT < 23) {
 			return ActiveNotifications.Unsupported
 		}
+		val active = readAndroidActiveNotifications() ?: return ActiveNotifications.TemporarilyUnavailable
 		return ActiveNotifications.Available(
-			entries = manager.activeNotifications.mapNotNull { entry ->
-				if (includeDelegated || entry.packageName == app.packageName) entry.toTokiStatusBarNotification() else null
+			entries = active.mapNotNull { entry ->
+				if (includeDelegated || entry.packageName == app.packageName) {
+					entry.toTokiStatusBarNotification()
+				}
+				else {
+					null
+				}
 			},
 		)
+	}
+
+	@RequiresApi(23)
+	private fun readAndroidActiveNotifications(): Array<StatusBarNotification>? {
+		// API 23 can receive a null ParceledListSlice while the active list changes.
+		repeat(2) {
+			try {
+				return manager.activeNotifications
+			}
+			catch (failure: NullPointerException) {
+				if (!isMarshmallowActiveNotificationsFailure(failure)) {
+					throw failure
+				}
+			}
+		}
+		return null
+	}
+
+	private fun isMarshmallowActiveNotificationsFailure(failure: NullPointerException): Boolean {
+		val origin = failure.stackTrace.firstOrNull()
+		return Build.VERSION.SDK_INT == 23 &&
+			origin?.className == "android.app.NotificationManager" &&
+			origin.methodName == "getActiveNotifications" &&
+			failure.message?.contains("ParceledListSlice") == true
 	}
 
 	override fun cancel(key: String) {
@@ -113,13 +179,43 @@ internal object AndroidToki : Toki {
 	}
 
 	override fun cancelNative(tag: String?, id: Int) {
-		manager.cancel(tag, id)
+		// enqueue() uses a non-null tag and the default ID. Untagged entries and other IDs
+		// bypass the queue to preserve pending publications for the default ID.
+		if (tag != null && id == DEFAULT_NOTIFICATION_ID) {
+			notificationQueue.cancel(key = tag) { manager.cancel(tag, id) }
+		}
+		else {
+			manager.cancel(tag, id)
+		}
 		invalidateActiveNotifications()
+	}
+
+	override fun cancelAll() {
+		notificationQueue.cancelAll { manager.cancelAll() }
+		invalidateActiveNotifications()
+	}
+
+	override fun deleteUnlistedChannels(retainedChannelIds: Set<String>) {
+		val retained = retainedChannelIds.toSet()
+		require(retained.none { it.isBlank() }) {
+			"Retained channel IDs must not be blank"
+		}
+		if (Build.VERSION.SDK_INT < 26) {
+			return
+		}
+		try {
+			NotificationManagerCompat.from(app).deleteUnlistedNotificationChannels(retained)
+		}
+		finally {
+			invalidateActiveNotifications()
+		}
 	}
 
 	override fun registerChannel(channel: TokiChannel) {
 		validateChannel(channel)
-		if (Build.VERSION.SDK_INT >= 26) manager.createNotificationChannel(channel.toAndroidNotificationChannel())
+		if (Build.VERSION.SDK_INT >= 26) {
+			manager.createNotificationChannel(channel.toAndroidNotificationChannel())
+		}
 	}
 
 	override fun registerChannelGroup(group: TokiChannelGroup) {
@@ -135,36 +231,56 @@ internal object AndroidToki : Toki {
 
 	override fun registerChannels(channels: List<TokiChannel>, groups: List<TokiChannelGroup>) {
 		if (Build.VERSION.SDK_INT < 26) {
-			channels.forEach(::validateChannel)
+			channels.forEach { channel ->
+				validateChannel(channel)
+			}
 			return
 		}
 		val nativeChannels = channels.map { it.toAndroidNotificationChannel() }
 		val nativeGroups = groups.map { it.toAndroidNotificationChannelGroup() }
 		validateBatchGroupReferences(channels.mapNotNull { it.groupId }, groups.map { it.id })
-		if (nativeGroups.isNotEmpty()) manager.createNotificationChannelGroups(nativeGroups)
-		if (nativeChannels.isNotEmpty()) manager.createNotificationChannels(nativeChannels)
+		if (nativeGroups.isNotEmpty()) {
+			manager.createNotificationChannelGroups(nativeGroups)
+		}
+		if (nativeChannels.isNotEmpty()) {
+			manager.createNotificationChannels(nativeChannels)
+		}
 	}
 
 	override fun registerChannelsCompat(channels: List<NotificationChannelCompat>, groups: List<NotificationChannelGroupCompat>) {
-		channels.forEach(::validateChannel)
-		groups.forEach(::validateChannelGroup)
-		if (Build.VERSION.SDK_INT < 26) return
+		channels.forEach { channel ->
+			validateChannel(channel)
+		}
+		groups.forEach { channelGroup ->
+			validateChannelGroup(channelGroup)
+		}
+		if (Build.VERSION.SDK_INT < 26) {
+			return
+		}
 		validateBatchGroupReferences(channels.mapNotNull { it.group }, groups.map { it.id })
 		val compat = NotificationManagerCompat.from(app)
-		if (groups.isNotEmpty()) compat.createNotificationChannelGroupsCompat(groups)
-		if (channels.isNotEmpty()) compat.createNotificationChannelsCompat(channels)
+		if (groups.isNotEmpty()) {
+			compat.createNotificationChannelGroupsCompat(groups)
+		}
+		if (channels.isNotEmpty()) {
+			compat.createNotificationChannelsCompat(channels)
+		}
 	}
 
 	@RequiresApi(26)
 	private fun validateBatchGroupReferences(referenced: List<String>, provided: List<String>) {
 		val existingRequired = referenced.toSet() - provided.toSet()
-		if (existingRequired.isEmpty()) return
+		if (existingRequired.isEmpty()) {
+			return
+		}
 		val missing = existingRequired - manager.notificationChannelGroups.map { it.id }.toSet()
 		require(missing.isEmpty()) { "Channel groups are missing: ${missing.joinToString()}" }
 	}
 
 	override fun channelCatalog(): ChannelCatalog {
-		if (Build.VERSION.SDK_INT < 26) return ChannelCatalog.Unsupported
+		if (Build.VERSION.SDK_INT < 26) {
+			return ChannelCatalog.Unsupported
+		}
 		val channels = manager.notificationChannels.map { TokiRegisteredChannel(native = it) }
 		val channelsByGroup = channels.groupBy { it.groupId }
 		return ChannelCatalog.Available(
@@ -178,24 +294,40 @@ internal object AndroidToki : Toki {
 	override fun findConversationChannel(parentChannelId: String, conversationId: String): TokiRegisteredChannel? {
 		require(parentChannelId.isNotBlank()) { "Parent channel ID must not be blank" }
 		require(conversationId.isNotBlank()) { "Conversation ID must not be blank" }
-		if (Build.VERSION.SDK_INT < 30) return null
-		return manager.getNotificationChannel(parentChannelId, conversationId)?.let(::TokiRegisteredChannel)
+		if (Build.VERSION.SDK_INT < 30) {
+			return null
+		}
+		return manager.getNotificationChannel(parentChannelId, conversationId)?.let { TokiRegisteredChannel(native = it) }
 	}
 
 	override fun findChannel(channelId: String): TokiRegisteredChannel? {
 		require(channelId.isNotBlank()) { "Channel ID must not be blank" }
-		if (Build.VERSION.SDK_INT < 26) return null
+		if (Build.VERSION.SDK_INT < 26) {
+			return null
+		}
 		return manager.getNotificationChannel(channelId)?.let { TokiRegisteredChannel(native = it) }
 	}
 
 	override fun findChannelGroup(groupId: String): TokiRegisteredChannelGroup? {
 		require(groupId.isNotBlank()) { "Channel group ID must not be blank" }
-		if (Build.VERSION.SDK_INT < 26) return null
-		val group = if (Build.VERSION.SDK_INT >= 28) manager.getNotificationChannelGroup(groupId)
-		else manager.notificationChannelGroups.firstOrNull { it.id == groupId }
-		if (group == null) return null
-		val channels = if (Build.VERSION.SDK_INT >= 28) group.channels
-		else manager.notificationChannels.filter { it.group == groupId }
+		if (Build.VERSION.SDK_INT < 26) {
+			return null
+		}
+		val group = if (Build.VERSION.SDK_INT >= 28) {
+			manager.getNotificationChannelGroup(groupId)
+		}
+		else {
+			manager.notificationChannelGroups.firstOrNull { it.id == groupId }
+		}
+		if (group == null) {
+			return null
+		}
+		val channels = if (Build.VERSION.SDK_INT >= 28) {
+			group.channels
+		}
+		else {
+			manager.notificationChannels.filter { it.group == groupId }
+		}
 		return TokiRegisteredChannelGroup(native = group, channels = channels.map { TokiRegisteredChannel(native = it) })
 	}
 
@@ -216,7 +348,9 @@ internal object AndroidToki : Toki {
 	}
 
 	override fun getBubbleSettings(): BubbleSettings? {
-		if (Build.VERSION.SDK_INT < 31) return null
+		if (Build.VERSION.SDK_INT < 31) {
+			return null
+		}
 		return BubbleSettings(
 			enabled = manager.areBubblesEnabled(),
 			preference = when (manager.bubblePreference) {
@@ -228,7 +362,29 @@ internal object AndroidToki : Toki {
 		)
 	}
 
-	override fun canUseFullScreenIntent(): Boolean = NotificationManagerCompat.from(app).canUseFullScreenIntent()
+	override fun canUseFullScreen(): Boolean = NotificationManagerCompat.from(app).canUseFullScreenIntent()
 
 	override fun canPostPromotedNotifications(): Boolean = NotificationManagerCompat.from(app).canPostPromotedNotifications()
+
+	override fun areNotificationsEnabled(): Boolean = NotificationManagerCompat.from(app).areNotificationsEnabled()
+
+	override fun getAppNotificationImportance(): AppNotificationImportance {
+		return when (NotificationManagerCompat.from(app).importance) {
+			NotificationManager.IMPORTANCE_NONE -> AppNotificationImportance.None
+			NotificationManager.IMPORTANCE_MIN -> AppNotificationImportance.Min
+			NotificationManager.IMPORTANCE_LOW -> AppNotificationImportance.Low
+			NotificationManager.IMPORTANCE_DEFAULT -> AppNotificationImportance.Default
+			NotificationManager.IMPORTANCE_HIGH -> AppNotificationImportance.High
+			NotificationManager.IMPORTANCE_MAX -> AppNotificationImportance.Max
+			NotificationManager.IMPORTANCE_UNSPECIFIED -> AppNotificationImportance.Unspecified
+			else -> AppNotificationImportance.Unknown
+		}
+	}
+
+	override fun areNotificationsPaused(): Boolean? {
+		return if (Build.VERSION.SDK_INT >= 29) {
+			manager.areNotificationsPaused()
+		}
+		else null
+	}
 }
