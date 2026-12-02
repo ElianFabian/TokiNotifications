@@ -20,6 +20,13 @@ import com.elianfabian.toki.Toki.ChannelCatalog
 import com.elianfabian.toki.TokiChannel
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.elianfabian.toki.Toki
 import com.elianfabian.toki.Toki.BlockReason
 import com.elianfabian.toki.TokiBigPictureStyle
@@ -60,6 +67,11 @@ internal class PlaygroundViewModel(
 	internal val channelLookup = channelLookupState.asStateFlow()
 	private val composerStatus = MutableStateFlow<String?>(null)
 	internal val composerFeedback = composerStatus.asStateFlow()
+	private val animationStatusState = MutableStateFlow<String?>(null)
+	internal val animationStatus = animationStatusState.asStateFlow()
+	private val animationRunningState = MutableStateFlow(false)
+	internal val animationRunning = animationRunningState.asStateFlow()
+	private var animationJob: Job? = null
 
 	init {
 		notificationWorker.execute {
@@ -325,6 +337,64 @@ internal class PlaygroundViewModel(
 
 	internal fun selectChat(chat: String) {
 		savedState[CHAT] = chat
+	}
+
+	internal fun runMessageAnimation(mode: MessageAnimationMode) {
+		if (animationJob?.isActive == true) {
+			return
+		}
+		animationRunningState.value = true
+		animationJob = viewModelScope.launch {
+			try {
+				animationStatusState.value = "Preparing A and B…"
+				val trial = MessageAnimationTrial(timestamp = System.currentTimeMillis())
+				val blockReason = withContext(Dispatchers.IO) {
+					toki.getBlockReason(trial.initial.channelId)
+				}
+				if (blockReason != null) {
+					animationStatusState.value = blockReason.message()
+					return@launch
+				}
+				withContext(Dispatchers.IO) { toki.cancel(key = MESSAGE_ANIMATION_KEY) }
+				delay(400L)
+				withContext(Dispatchers.IO) { toki.post(key = MESSAGE_ANIMATION_KEY, notification = trial.initial) }
+				animationStatusState.value = "Open and expand Message animation now."
+				delay(MESSAGE_ANIMATION_DELAY_MS)
+				val submitted = withContext(Dispatchers.IO) {
+					val update = trial.update(toki = toki, mode = mode)
+					if (update == null) {
+						false
+					}
+					else {
+						toki.post(key = MESSAGE_ANIMATION_KEY, notification = update) == Toki.PostResult.Submitted
+					}
+				}
+				animationStatusState.value = if (submitted) {
+					"Message C submitted · ${mode.label}"
+				}
+				else {
+					"The original notification is unavailable. Start a new test."
+				}
+			}
+			finally {
+				animationRunningState.value = false
+			}
+		}
+	}
+
+	internal fun cancelMessageAnimation() {
+		val previous = animationJob
+		animationRunningState.value = true
+		animationStatusState.value = null
+		animationJob = viewModelScope.launch {
+			try {
+				previous?.cancelAndJoin()
+				withContext(Dispatchers.IO) { toki.cancel(key = MESSAGE_ANIMATION_KEY) }
+			}
+			finally {
+				animationRunningState.value = false
+			}
+		}
 	}
 
 	internal fun postReminder() {

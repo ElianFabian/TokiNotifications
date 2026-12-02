@@ -31,7 +31,7 @@ import com.elianfabian.toki.extensions.openAppBubbleSettings
 import com.elianfabian.toki.extensions.openAppNotificationSettings
 import com.elianfabian.toki.extensions.openChannelNotificationSettings
 
-private enum class Page { Playground, Composer, Inspector }
+private enum class Page { Playground, Composer, Inspector, MessageAnimation }
 
 public class MainActivity : ComponentActivity() {
 	private val model: PlaygroundViewModel by viewModels {
@@ -58,7 +58,13 @@ public class MainActivity : ComponentActivity() {
 			val selectedChat by model.selectedChat.collectAsStateWithLifecycle()
 			val events by model.events.collectAsStateWithLifecycle(initialValue = "")
 			var page by rememberSaveable { mutableStateOf(Page.Playground) }
-			BackHandler(page != Page.Playground) { page = Page.Playground }
+			val backToPlayground = {
+				if (page == Page.MessageAnimation) {
+					model.cancelMessageAnimation()
+				}
+				page = Page.Playground
+			}
+			BackHandler(page != Page.Playground, onBack = backToPlayground)
 			SampleTheme {
 				if (page == Page.Composer) {
 					val feedback by model.composerFeedback.collectAsStateWithLifecycle()
@@ -100,6 +106,17 @@ public class MainActivity : ComponentActivity() {
 						onBack = { page = Page.Playground },
 					)
 				}
+				else if (page == Page.MessageAnimation) {
+					val status by model.animationStatus.collectAsStateWithLifecycle()
+					val running by model.animationRunning.collectAsStateWithLifecycle()
+					MessageAnimationScreen(
+						running = running,
+						status = status,
+						onRun = model::runMessageAnimation,
+						onClear = model::cancelMessageAnimation,
+						onBack = backToPlayground,
+					)
+				}
 				else {
 					PlaygroundScreen(
 						selectedChat = selectedChat,
@@ -120,6 +137,12 @@ public class MainActivity : ComponentActivity() {
 						onPostBubble = model::postChatBubble,
 						onPostGroup = model::postGroupDemo,
 						onCancelGroup = model::cancelGroupDemo,
+						onCompareMessageAnimations = if (Build.VERSION.SDK_INT >= 24) {
+							{ page = Page.MessageAnimation }
+						}
+						else {
+							null
+						},
 					)
 				}
 			}

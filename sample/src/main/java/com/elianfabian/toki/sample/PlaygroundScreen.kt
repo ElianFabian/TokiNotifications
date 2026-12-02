@@ -83,12 +83,16 @@ internal fun PlaygroundScreen(
 	onPostBubble: () -> Unit = {},
 	onPostGroup: () -> Unit = {},
 	onCancelGroup: () -> Unit = {},
+	onCompareMessageAnimations: (() -> Unit)? = null,
 ) {
 	Screen("Notification playground") {
 		if (needsPermission) {
 			Button(onClick = onRequestPermission) { Text("Enable notifications") }
 		}
 		Button(onClick = onCompose) { Text("Build a notification") }
+		if (onCompareMessageAnimations != null) {
+			OutlinedButton(onClick = onCompareMessageAnimations) { Text("Compare message animations") }
+		}
 		Card(modifier = Modifier.fillMaxWidth()) {
 			Column(
 				modifier = Modifier.padding(16.dp),
@@ -119,6 +123,27 @@ internal fun PlaygroundScreen(
 		if (events.isNotEmpty()) {
 			TextButton(onClick = onClear) { Text("Clear event history") }
 		}
+	}
+}
+
+@Composable
+internal fun MessageAnimationScreen(
+	running: Boolean,
+	status: String?,
+	onRun: (MessageAnimationMode) -> Unit,
+	onClear: () -> Unit,
+	onBack: () -> Unit,
+) {
+	Screen("Message animation") {
+		Text("Choose a test, then open the notification shade and expand Message animation. Message C arrives six seconds after A and B.")
+		MessageAnimationMode.entries.forEach { mode ->
+			OutlinedButton(enabled = !running, onClick = { onRun(mode) }) { Text(mode.label) }
+		}
+		if (status != null) {
+			Text(status)
+		}
+		TextButton(onClick = onClear) { Text("Clear test notification") }
+		TextButton(onClick = onBack) { Text("Back to playground") }
 	}
 }
 

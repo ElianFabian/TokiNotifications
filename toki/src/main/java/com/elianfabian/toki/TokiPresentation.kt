@@ -151,3 +151,15 @@ public data class TokiMessagingStyle(
 		require(!user.name.isNullOrEmpty()) { "The local participant must have a name" }
 	}
 }
+
+/**
+ * Returns a copy with the current [TokiMessagingStyle.messages] replaced by the result of [transform].
+ * The historic messages and the rest of the style are preserved.
+ * Publish the updated notification under the same key and keep earlier messages' data stable
+ * so Android can animate newly added messages when it updates the notification.
+ */
+public fun TokiMessagingStyle.updateMessages(
+	transform: (List<TokiMessage>) -> List<TokiMessage>,
+): TokiMessagingStyle {
+	return copy(messages = transform(messages).toList())
+}

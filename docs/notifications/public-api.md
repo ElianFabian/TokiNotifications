@@ -293,6 +293,26 @@ On API 30+, use `shortcutBubble = TokiShortcutBubble(shortcutId = shortcutId)` t
 
 Set `TokiMessage.attachment` to a `TokiMessageAttachment(mimeType = "image/png", uri = imageUri)` and supply fallback text. The system needs read access to the URI. Use `historicMessages` for earlier context and `TokiMessage.extras` for app metadata such as a message ID. The native messaging template supports attachments from API 24 and history from API 26. The exact presentation depends on the device and MIME type. [Message attachments](https://developer.android.com/reference/androidx/core/app/NotificationCompat.MessagingStyle.Message#setData(java.lang.String,android.net.Uri)).
 
+### Updating chat messages
+
+Call `updateMessages` on the chat's `TokiMessagingStyle` to replace the current message list. It returns a copy with the same participant, conversation title, grouping and historic messages. For example, with the original `notice` and an incoming message from Ada:
+
+```kotlin
+import com.elianfabian.toki.getMessagingStyle
+import com.elianfabian.toki.updateMessages
+
+val style = checkNotNull(notice.getMessagingStyle())
+val incoming = TokiMessage(text = newText, timestamp = receivedAtMillis, sender = ada)
+val updatedStyle = style.updateMessages { messages -> messages + incoming }
+
+toki.post(
+    key = "chat/ada",
+    notification = notice.copy(text = incoming.text, style = updatedStyle),
+)
+```
+
+Post with the same key and ID as the original notification. Keep the text, senders and timestamps of earlier messages stable so Android can reuse their rows and animate the incoming message. The visible transition depends on System UI. For consecutive updates, carry forward the returned style or supply the complete ordered list from the chat history. [Recorded comparison and sample](research.md#recorded-app-comparison).
+
 Call `getMessagingStyle()` on a `TokiNotification` to access its configured messaging style, or on an Android `Notification` to extract the messages, history, attachments and extras from the snapshot. An absent style returns null. A native message with a missing text value is read as empty text. Use `toAndroidMessagingStyleCompat(context)` to pass a Toki style to an AndroidX builder. [Sample message and attachment](../../sample/src/main/java/com/elianfabian/toki/sample/SampleNotifications.kt).
 
 Use `toAndroidMessagingStyle(context)` and `toTokiMessagingStyle(context)` with a framework builder on API 24+. API 24–25 carry the current messages. Historical messages and message extras are available from API 26. Full Android person metadata and explicit grouping are available from API 28. [Framework messaging style](https://developer.android.com/reference/android/app/Notification.MessagingStyle).
