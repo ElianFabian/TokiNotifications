@@ -31,10 +31,14 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.update
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TimeSource
 
 internal object AndroidToki : Toki {
-	private val activeNotificationRecheckDelays = listOf(250.milliseconds, 750.milliseconds, 2_000.milliseconds)
+	private val firstActiveNotificationRecheckDelay = 250.milliseconds
+	private val laterActiveNotificationRecheckDelays = listOf(750.milliseconds, 2_000.milliseconds)
+	private val marshmallowRecoveryDelay = 50.milliseconds
 
 	private val app: Context
 		get() = TokiInitializer.appContext
@@ -45,8 +49,8 @@ internal object AndroidToki : Toki {
 	private val activeNotificationsRevision = MutableStateFlow(0L)
 
 	private val notificationQueue = NotificationQueue(
-		publish = { key, notification ->
-			postNative(tag = key, id = DEFAULT_NOTIFICATION_ID, notification = notification.buildValidatedNotification())
+		publish = { key, id, notification ->
+			postNative(tag = key, id = id, notification = notification.buildValidatedNotification())
 		},
 	)
 
@@ -57,9 +61,22 @@ internal object AndroidToki : Toki {
 			}
 			return channelFlow {
 				activeNotificationsRevision.collectLatest {
+					val initial = getActiveNotifications()
+					val firstRecheckDelay = if (initial == ActiveNotifications.TemporarilyUnavailable) {
+						// Only the known Android 6.0 failure produces TemporarilyUnavailable.
+						val recoveryStarted = TimeSource.Monotonic.markNow()
+						delay(marshmallowRecoveryDelay)
+						send(readActiveNotifications(includeDelegated = false, attempts = 1))
+						(firstActiveNotificationRecheckDelay - recoveryStarted.elapsedNow()).coerceAtLeast(Duration.ZERO)
+					}
+					else {
+						send(initial)
+						firstActiveNotificationRecheckDelay
+					}
+					delay(firstRecheckDelay)
 					send(getActiveNotifications())
 					// A queued post or cancellation can still be pending after the first recheck.
-					for (recheckDelay in activeNotificationRecheckDelays) {
+					for (recheckDelay in laterActiveNotificationRecheckDelays) {
 						delay(recheckDelay)
 						send(getActiveNotifications())
 					}
@@ -88,6 +105,15 @@ internal object AndroidToki : Toki {
 		requireValidKey(key)
 		validateNotification(notification)
 		notificationQueue.enqueue(key = key, notification = notification)
+	}
+
+	override fun enqueueAll(entries: List<Toki.Post>) {
+		val batch = entries.toList()
+		batch.forEach {
+			requireValidKey(it.key)
+			validateNotification(it.notification)
+		}
+		notificationQueue.enqueueAll(entries = batch)
 	}
 
 	@SuppressLint("MissingPermission") // Android evaluates posting eligibility, including platform exemptions.
@@ -133,10 +159,14 @@ internal object AndroidToki : Toki {
 	}
 
 	override fun getActiveNotifications(includeDelegated: Boolean): ActiveNotifications {
+		return readActiveNotifications(includeDelegated, attempts = 2)
+	}
+
+	private fun readActiveNotifications(includeDelegated: Boolean, attempts: Int): ActiveNotifications {
 		if (Build.VERSION.SDK_INT < 23) {
 			return ActiveNotifications.Unsupported
 		}
-		val active = readAndroidActiveNotifications() ?: return ActiveNotifications.TemporarilyUnavailable
+		val active = readAndroidActiveNotifications(attempts) ?: return ActiveNotifications.TemporarilyUnavailable
 		return ActiveNotifications.Available(
 			entries = active.mapNotNull { entry ->
 				if (includeDelegated || entry.packageName == app.packageName) {
@@ -150,9 +180,9 @@ internal object AndroidToki : Toki {
 	}
 
 	@RequiresApi(23)
-	private fun readAndroidActiveNotifications(): Array<StatusBarNotification>? {
+	private fun readAndroidActiveNotifications(attempts: Int): Array<StatusBarNotification>? {
 		// API 23 can receive a null ParceledListSlice while the active list changes.
-		repeat(2) {
+		repeat(attempts) {
 			try {
 				return manager.activeNotifications
 			}
@@ -179,10 +209,8 @@ internal object AndroidToki : Toki {
 	}
 
 	override fun cancelNative(tag: String?, id: Int) {
-		// enqueue() uses a non-null tag and the default ID. Untagged entries and other IDs
-		// bypass the queue to preserve pending publications for the default ID.
-		if (tag != null && id == DEFAULT_NOTIFICATION_ID) {
-			notificationQueue.cancel(key = tag) { manager.cancel(tag, id) }
+		if (tag != null) {
+			notificationQueue.cancel(key = tag, id = id) { manager.cancel(tag, id) }
 		}
 		else {
 			manager.cancel(tag, id)

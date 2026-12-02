@@ -29,9 +29,17 @@ public interface Toki {
 
 	/**
 	 * Queues a publication with [key] and the default ID. The latest pending request for a key
-	 * replaces the previous one. Returning means the request was queued.
+	 * replaces the previous one. A dedicated thread submits queued requests at least 350 ms apart.
+	 * Returning means the request was queued.
 	 */
 	public fun enqueue(key: String, notification: TokiNotification)
+
+	/**
+	 * Validates every entry, then queues the batch as one operation. Pending requests with the
+	 * same key and ID retain their position and use the latest notification. The queue submits
+	 * individual entries at least 350 ms apart.
+	 */
+	public fun enqueueAll(entries: List<Post>)
 
 	/** Submit using the exact Android tag and ID. A null tag addresses an untagged entry. */
 	public fun postNative(tag: String?, id: Int, notification: Notification): PostResult
@@ -55,10 +63,10 @@ public interface Toki {
 		}
 	}
 
-	/** Removes any pending publication for [key] and cancels its entry with the default ID. */
+	/** Removes the pending publication for [key] with the default ID and cancels that entry. */
 	public fun cancel(key: String)
 
-	/** Cancels this app's entry by its Android tag and ID. Pass null for an untagged entry. */
+	/** Removes the matching pending publication and cancels this app's entry. Pass null for an untagged entry. */
 	public fun cancelNative(tag: String?, id: Int)
 
 	/** Clears pending publications and cancels this app's notifications. Android applies its usual cancellation rules. */

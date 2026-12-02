@@ -166,7 +166,90 @@ Eight boots produced 3,840 prepared trials and 504 double failures. All of the f
 
 Median time from the second failure to confirmed absence was 50.64 ms. The 95th percentile was 87.26 ms. The result meets the 500-case acceptance criterion on this emulator under the tested workload. The exceptions observed at both checkpoints show why the two reads complement each other.
 
-The 50 ms follow-up is currently exercised by the benchmark. Before adding it to the production flow, cover both a successful early snapshot that still contains cancelled entries and a new revision that arrives while the early read is pending. The 250 ms check should remain anchored to the second failure.
+The production flow makes one extra framework read after 50 ms when the initial read and its immediate retry both encounter the Android 6.0 exception. The 250 ms check is measured from the end of the failed retry. It still runs after a valid early snapshot because Android may be applying the cancellation. A new revision cancels the checks scheduled for the previous revision.
+
+## Queued progress updates
+
+The opt-in latency benchmark compares four back-to-back progress updates to one or four previously posted notification keys. Each scenario uses the same content and keys for `post()` and `enqueue()`. Trial order alternates, each trial waits 750 ms after the initial entries become queryable, and cleanup is followed by 2.5 s of cooldown.
+
+With the debug app and its test APK installed, use the app's package and instrumentation runner for this profile:
+
+```sh
+adb shell am instrument -w \
+  -e class com.elianfabian.toki.sample.ActiveNotificationLatencyTest \
+  -e tokiLatency true -e tokiIterations 16 -e tokiSetupMs 750 \
+  -e tokiTrialCooldownMs 2500 -e tokiPollMs 25 -e tokiQueueFinalProgress 80 \
+  -e tokiScenarios PostProgressBurst,EnqueueProgressBurst,PostProgressBatch4,EnqueueProgressBatch4 \
+  com.elianfabian.toki.sample.test/androidx.test.runner.AndroidJUnitRunner
+adb exec-out run-as com.elianfabian.toki.sample cat files/toki-active-latency.csv
+```
+
+Confirmation requires the title marker for the final revision on every target in Android's active list within five seconds after submission returns. Latency runs from the start of submission to the first matching read, with a 25 ms polling interval. Toki can intentionally replace intermediate queued updates. The benchmark only measures visibility in the active list.
+
+On API 21 and 22, run the debug app on a dedicated test emulator. Enable `com.elianfabian.toki.sample.LatencyNotificationListener` for the installed package, grant it notification access, and pass `-e tokiLegacyListener true`. The listener provides an active list on these versions. API 23 and newer query the publisher's active list through Toki. [Android notification listener](https://developer.android.com/reference/android/service/notification/NotificationListenerService#getActiveNotifications())
+
+The 80% profile exercises updates while work is still in progress. A separate 100% control exercises completion, which the AOSP rate check exempts when deciding whether to shed an update. [AOSP notification rate check](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/services/core/java/com/android/server/notification/NotificationManagerService.java#8680)
+
+### Physical devices
+
+The Pixel 8 Pro (API 37.1) reached 100% in all 16 measured trials for each scenario. With one key, the median was 87 ms for `post()` and 48 ms for `enqueue()`. With four keys, it was 140 ms and 1,502 ms respectively. The notification service still logged shedding during direct four-key bursts, even though every trial reached its completion marker.
+
+The 80% profile used the same workload on the Pixel 8 Pro and a Realme RMX2001 (API 30). Median latency includes only trials that reached the marker. All trials completed setup.
+
+| Device | Keys per trial | `post()` | `enqueue()` |
+| --- | --- | --- | --- |
+| Pixel 8 Pro (API 37.1) | 1 | 16/16, median 80 ms, max 97 ms | 16/16, median 41 ms, max 430 ms |
+| Pixel 8 Pro (API 37.1) | 4 | 0/16 within five seconds | 16/16, median 1,497 ms, max 1,512 ms |
+| Realme RMX2001 (API 30) | 1 | 16/16, median 37 ms, max 42 ms | 16/16, median 391 ms, max 399 ms |
+| Realme RMX2001 (API 30) | 4 | 16/16, median 123 ms, max 138 ms | 16/16, median 1,461 ms, max 1,472 ms |
+
+The four-key result requires every key in the trial to show the final marker. On the Pixel, the notification service logged shedding during direct four-key bursts in the 80% profile. Direct bursts reached the marker for every key on the Realme. The queue spaces publications from the same Toki instance by 350 ms and can publish more than one revision of a key if another revision arrives after its first publication. The two devices also run different Android versions, so the benchmark cannot isolate the cause of the difference.
+
+### Emulators
+
+The emulator profile uses the same workload and 16 measured trials per scenario, plus one warm-up. Each cell shows the number of trials that reached the 80% marker and the median latency of those trials. The four-key cases require all four keys to reach the marker. Times depend on the emulator image, host load and AVD configuration.
+
+| API | 1 key, `post()` | 1 key, `enqueue()` | 4 keys, `post()` | 4 keys, `enqueue()` |
+| --- | --- | --- | --- | --- |
+| 21 | 16/16 (35 ms) | 16/16 (41 ms) | 16/16 (64 ms) | 16/16 (1,095 ms) |
+| 22 | 16/16 (20 ms) | 16/16 (32 ms) | 16/16 (65 ms) | 16/16 (1,085 ms) |
+| 23 | 16/16 (16 ms) | 16/16 (29 ms) | 16/16 (63 ms) | 16/16 (1,093 ms) |
+| 24 | 16/16 (36 ms) | 16/16 (29 ms) | 16/16 (84 ms) | 16/16 (1,438 ms) |
+| 25 | 16/16 (32 ms) | 16/16 (32 ms) | 2/16 (88 ms) | 16/16 (1,117 ms) |
+| 26 | 16/16 (49 ms) | 16/16 (32 ms) | 9/16 (176 ms) | 16/16 (1,440 ms) |
+| 27 | 16/16 (41 ms) | 16/16 (34 ms) | 4/16 (88 ms) | 16/16 (1,397 ms) |
+| 28 | 16/16 (7 ms) | 16/16 (32 ms) | 16/16 (33 ms) | 16/16 (1,300 ms) |
+| 29 | 16/16 (13 ms) | 16/16 (85 ms) | 16/16 (60 ms) | 16/16 (1,297 ms) |
+| 30 | 16/16 (23 ms) | 16/16 (41 ms) | 16/16 (89 ms) | 16/16 (1,213 ms) |
+| 31 | 16/16 (57 ms) | 16/16 (39 ms) | 3/16 (153 ms) | 16/16 (1,320 ms) |
+| 32 | 16/16 (56 ms) | 16/16 (37 ms) | 0/16 | 16/16 (1,143 ms) |
+| 33 | 16/16 (59 ms) | 16/16 (48 ms) | 16/16 (212 ms) | 16/16 (1,152 ms) |
+| 34 | 16/16 (9 ms) | 16/16 (372 ms) | 16/16 (31 ms) | 16/16 (1,432 ms) |
+| 35 | 16/16 (30 ms) | 16/16 (60 ms) | 1/16 (3,630 ms) | 15/16 (1,086 ms) |
+| 36.0 | 16/16 (21 ms) | 16/16 (49 ms) | 0/16 | 16/16 (1,436 ms) |
+| 36.1 | 16/16 (26 ms) | 16/16 (44 ms) | 0/16 | 16/16 (1,422 ms) |
+| 37.0 | 16/16 (72 ms) | 16/16 (40 ms) | 0/16 | 16/16 (1,321 ms) |
+| 37.1 | 16/16 (42 ms) | 16/16 (32 ms) | 0/16 | 16/16 (1,324 ms) |
+
+Across the 19 emulator images, both methods confirmed 304/304 one-key trials. With four keys, `enqueue()` confirmed 303/304 and `post()` confirmed 163/304. The four-key queue medians ranged from 1.09 to 1.44 seconds. Android logged shedding in some direct bursts, including API 33, where every measured final update still became visible.
+
+One four-key `enqueue()` trial timed out on API 35. The observer completed 19 reads and spent 1.48 seconds inside those reads. The host was under memory pressure and the notification service log contained no shedding entry for that queued trial. A second run with more memory available confirmed 16/16 four-key trials with `enqueue()` (median 1.42 seconds) and 0/16 with `post()`. The second run is separate from the totals and leaves the original timeout unexplained.
+
+### API 35 timeout investigation
+
+Run the four-key queue scenario on one API 35 emulator at a time. Use the same progress revisions, 750 ms after setup, 2.5 seconds of cooldown and a 25 ms polling interval. The 500-trial profile uses five blocks of 100 measured trials, with one warm-up per block. Repeat the command above with `-e tokiIterations 100 -e tokiScenarios EnqueueProgressBatch4 -e tokiDiagnoseTimeouts true` and export the CSV after each block.
+
+The CSV records the longest active-list read and the longest interval between reads. At five seconds, a timeout captures the title of each active entry and leaves the entries in place for up to another ten seconds. A later sighting and the final snapshot help distinguish late visibility from a revision that stays missing throughout the window. Neither outcome alone establishes that Android rejected a publication. Compare the rows against the notification service's rate-limit log and Toki's publication errors.
+
+For a control, run a separate block with `-e tokiMainThreadDelayMs 2000` or `-e tokiMainThreadDelayMs 5000`. These profiles insert a known pause on the app's main thread just before calling `enqueue()`. They test the effect of main-thread scheduling on the deadline.
+
+On one API 35 Google Play emulator, all 500 four-key trials reached the 80% marker within five seconds. The median was 1.418 s, the 95th percentile was 1.455 s, the 99th percentile was 1.667 s and the maximum was 2.468 s. The longest single active-list read was 446 ms and the longest interval between reads was 207 ms. There were no setup timeouts, read errors or logged rate-limit drops for the benchmark package during these blocks. The earlier timeout remains unexplained.
+
+With the original main-looper queue, the two-second pause confirmed 8/8 trials with a median of 3.08 s. The five-second pause confirmed 0/8 within the deadline. All eight became visible between 6.07 and 6.10 s without resubmitting. The observer completed 187–192 reads in each of those eight trials. The original timeout had only 19 reads, so a pause limited to the main looper did not reproduce its observation pattern. [Android Handler scheduling](https://developer.android.com/reference/android/os/Handler#postAtTime(java.lang.Runnable,%20long))
+
+An isolated prototype replaced the main-looper handler with a lazily started `HandlerThread` and kept the 350 ms publication interval. It confirmed 16/16 trials without an injected pause (median 1.53 s) and 16/16 with the main thread paused for five seconds (median 1.44 s, maximum 1.96 s). The paused profile waited for the main thread to enter the test callback before submitting updates. The production queue now uses this scheduling.
+
+The production build confirmed 16/16 trials without the pause (median 1.22 s) and 16/16 with the five-second pause (median 1.43 s, maximum 1.93 s). The API 21 and 35 unit tests cover coalescing, the 350 ms interval, cancellation during a publication, and clearing pending entries for multiple keys.
 
 ## Changes by Android version
 

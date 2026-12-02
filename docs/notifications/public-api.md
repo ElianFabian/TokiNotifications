@@ -23,6 +23,7 @@ toki.getBlockReason(downloads.id)?.let(::showPostingProblem)
 | --- | --- |
 | `post(key, spec, id = 1)` | Validate the key and content, build and submit to Android. Reuse the key and ID to update. `Submitted` means the call to the manager returned. |
 | `enqueue(key, notification)` | Schedule a publication using the default ID (1). Pending requests with the same key are replaced by the latest request. |
+| `enqueueAll(entries)` | Validate the keys and notification content of a list of `Toki.Post` entries, then add the full batch to the publication queue. The queue submits entries individually. |
 | `postAll(entries)` | Validate keys and notification content, build the full list, then submit `Toki.Post` entries in order. Results use the same `Submitted` contract as a single post. |
 | `postAllNative(entries)` | Submit `Toki.NativePost` entries in order with their exact Android tag and ID, including null tags. |
 | `spec.toAndroidNotification()` | Build a native notification using the supplied channel ID. The result can be passed to a service or an external publisher, even when ordinary notifications are blocked. |
@@ -35,7 +36,7 @@ toki.getBlockReason(downloads.id)?.let(::showPostingProblem)
 | `registerChannelsCompat(channels, groups)` | Register AndroidX channel and group models in the same order, preserving advanced configuration. |
 | `getActiveNotifications()` | On API 23+, return `Available(entries)` with the app's current `TokiStatusBarNotification` entries, including posts created outside Toki. After two failed reads for the known Android 6.0 framework error, return `TemporarilyUnavailable`. API 21–22 return `Unsupported`. |
 | `getActiveNotifications(includeDelegated = true)` | Return the full framework snapshot. Since API 29 this can also include notifications posted on behalf of another package. Use `systemKey` to distinguish entries across packages and users. |
-| `activeNotifications` | Collect this app's active notifications on API 23+. Toki rereads the list after its posting, cancellation and channel deletion calls and when the app returns to the foreground. API 21–22 emit `Unsupported`. |
+| `activeNotifications` | Collect this app's active notifications on API 23+. Toki rereads the list after its posting, cancellation and channel deletion calls and when the app returns to the foreground. On API 23, two consecutive reads that fail with the known framework exception trigger an additional check after 50 ms. API 21–22 emit `Unsupported`. |
 | `blockStateChanges` | Collect Android's app, channel and group block or unblock events on API 28+. The flow registers a receiver during collection and completes without events on earlier devices. Use the channel and block-reason queries for the initial state. |
 | `notification.toTokiNotificationSnapshot(context)` | Read the content and presentation of an Android notification, including a notification received through a listener. The snapshot reports Android's actual grouping, visibility and timeout values. |
 | `channelCatalog()` | On API 26+, return `TokiRegisteredChannel` and `TokiRegisteredChannelGroup` snapshots indexed by ID, including those registered outside Toki. Earlier devices return `Unsupported`. |
@@ -62,9 +63,20 @@ toki.enqueue(key = "map/42", notification = progress50)
 toki.enqueue(key = "map/42", notification = progress80)
 ```
 
-The process-local queue submits the first request as soon as the main looper can run it and waits at least 350 ms between queued publications across keys. Replacing a pending request preserves its position. `enqueue()` returns once the request is queued. Android may still drop updates, and Toki logs publication exceptions. [Chromium's notification scheduler](https://chromium.googlesource.com/chromium/src/+/cf573f2ef2ac45673c7033d559c8953282e94781/components/browser_ui/notifications/android/java/src/org/chromium/components/browser_ui/notifications/ThrottlingNotificationScheduler.java), [Android's notification update guidance](https://developer.android.com/develop/ui/compose/notifications/create-notification#update-notification).
+The process-local queue starts its dedicated publication thread on the first enqueue and waits at least 350 ms between queued publications. Pending requests are matched by key and ID. Each replacement preserves the request's position. `enqueue()` and `enqueueAll()` return once the requests are queued. Android may still drop updates, and Toki logs publication exceptions. [Chromium's notification scheduler](https://chromium.googlesource.com/chromium/src/+/cf573f2ef2ac45673c7033d559c8953282e94781/components/browser_ui/notifications/android/java/src/org/chromium/components/browser_ui/notifications/ThrottlingNotificationScheduler.java), [Android's notification update guidance](https://developer.android.com/develop/ui/compose/notifications/create-notification#update-notification).
 
-Use the queue for updates whose intermediate states can be skipped. Direct posts bypass its pacing and leave existing requests in the queue. Send the final state through the same queue so an older pending request cannot overwrite it. `cancelNative(tag, id)` also removes the pending request when the tag matches and the ID is 1. Pending requests are lost on process death.
+Use the same `Toki.Post` list with `enqueueAll()` to pace updates to several notifications:
+
+```kotlin
+toki.enqueueAll(
+    entries = listOf(
+        Toki.Post(key = "offline-map/42", notification = mapProgress),
+        Toki.Post(key = "album/17", notification = albumProgress),
+    ),
+)
+```
+
+Use the queue for updates whose intermediate states can be skipped. Direct posts bypass its pacing and leave existing requests in the queue. Send the final state through the same queue so an older pending request cannot overwrite it. `cancel(key)` removes the pending request for the default ID. `cancelNative(tag, id)` removes the request for the exact tag and ID. `cancelAll()` clears the entire queue. Pending requests are lost on process death.
 
 ### Notification content
 
@@ -83,6 +95,8 @@ On API 23+, `TokiCarOptions` sets the Android Auto color, large icon or unread c
 `TokiCallStyle` uses `TokiCallActions.Incoming`, `Ongoing` or `Screening` to define the buttons for the current call state. The app supplies the caller and target intents. AndroidX creates a compatible call notification below API 31. Telecom registration, foreground execution and posting permissions remain the responsibility of the app and Android. [CallStyle notifications](https://developer.android.com/develop/ui/compose/notifications/call-style).
 
 On API 26+, `toAndroidNotificationChannel()` and `toAndroidNotificationChannelGroup()` convert Toki declarations into framework objects without registering them. On catalog entries the same extensions return the original framework snapshots, including platform-specific settings.
+
+Registered channel and group properties read from that framework object. Editing the object returned by a conversion is therefore visible through the corresponding Toki getters. Fetch the catalog again to read changes made in system settings. Vibration arrays are copied on read. A registered group's member list is captured when the group is read.
 
 Use the `Compat` variants to convert channel and group declarations to AndroidX types. A native vibration effect uses its fallback pattern or default vibration in the AndroidX conversion. To inspect an Android channel or group directly, use `toTokiRegisteredChannel()` or `toTokiRegisteredChannelGroup()`. These snapshots can create AndroidX builders with the editable fields. A converted builder can be edited before registration, and the device retains control of user settings. [AndroidX channel builder](https://developer.android.com/reference/androidx/core/app/NotificationChannelCompat.Builder)
 

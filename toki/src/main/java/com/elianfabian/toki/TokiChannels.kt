@@ -1,5 +1,6 @@
 package com.elianfabian.toki
 
+import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationChannelGroup
@@ -63,173 +64,164 @@ public data class TokiChannelGroup(
 }
 
 /** Channel settings read from Android, including changes made in system settings. */
-public class TokiRegisteredChannel {
-	internal val native: NotificationChannel
+@SuppressLint("NewApi") // Instances require API 26. Newer getters check their own API levels.
+public class TokiRegisteredChannel @RequiresApi(26) internal constructor(
+	internal val native: NotificationChannel,
+) {
 	public val id: String
+		get() = native.id
 	public val name: CharSequence
+		get() = native.name
 	public val description: String?
+		get() = native.description
 	public val groupId: String?
+		get() = native.group
 	public val importance: Int
+		get() = native.importance
 
 	/** App-defined importance before user changes. Null below API 36.1. */
 	public val originalImportance: Int?
-	public val sound: Uri?
-	public val audioAttributes: AudioAttributes?
-	public val vibrationEnabled: Boolean
-	private val storedVibrationPattern: LongArray?
-
-	/** Returns a copy of the pattern in milliseconds. */
-	public val vibrationPattern: LongArray? get() = storedVibrationPattern?.copyOf()
-
-	/** The vibration effect reported by Android on API 35+. */
-	public val vibrationEffect: VibrationEffect?
-	public val lightsEnabled: Boolean
-
-	@get:ColorInt
-	public val lightColor: Int
-	public val canShowBadge: Boolean
-	public val canBypassDnd: Boolean
-
-	/** The framework visibility value, including the unspecified setting. */
-	public val lockscreenVisibility: Int
-
-	/** Android's channel bubble setting. Null below API 29. */
-	public val canBubble: Boolean?
-
-	/** Whether the user set an importance, available on API 29+. */
-	public val hasUserSetImportance: Boolean?
-
-	/** Whether the user set a sound, available on API 30+. */
-	public val hasUserSetSound: Boolean?
-	public val conversationId: String?
-	public val parentChannelId: String?
-
-	/** The priority conversation setting on API 30+. */
-	public val isImportantConversation: Boolean?
-
-	/** Whether Android considers this a conversation channel, available on API 31+. */
-	public val isConversation: Boolean?
-
-	/** Whether the conversation was demoted, available on API 31+. */
-	public val isDemoted: Boolean?
-
-	/** The framework blockable flag on API 33+. */
-	public val isBlockable: Boolean?
-
-	@RequiresApi(26)
-	internal constructor(native: NotificationChannel) {
-		this.native = native
-		id = native.id
-		name = native.name
-		description = native.description
-		groupId = native.group
-		importance = native.importance
-		originalImportance = if (Build.VERSION.SDK_INT >= 36 && Build.VERSION.SDK_INT_FULL >= Build.VERSION_CODES_FULL.BAKLAVA_1) {
+		get() = if (Build.VERSION.SDK_INT >= 36 && Build.VERSION.SDK_INT_FULL >= Build.VERSION_CODES_FULL.BAKLAVA_1) {
 			native.originalImportance
 		}
 		else {
 			null
 		}
-		sound = native.sound
-		audioAttributes = native.audioAttributes
-		vibrationEnabled = native.shouldVibrate()
-		storedVibrationPattern = native.vibrationPattern?.copyOf()
-		vibrationEffect = if (Build.VERSION.SDK_INT >= 35) {
+	public val sound: Uri?
+		get() = native.sound
+	public val audioAttributes: AudioAttributes?
+		get() = native.audioAttributes
+	public val vibrationEnabled: Boolean
+		get() = native.shouldVibrate()
+
+	/** Returns a copy of the pattern in milliseconds. */
+	public val vibrationPattern: LongArray? get() = native.vibrationPattern?.copyOf()
+
+	/** The vibration effect reported by Android on API 35+. */
+	public val vibrationEffect: VibrationEffect?
+		get() = if (Build.VERSION.SDK_INT >= 35) {
 			native.vibrationEffect
 		}
 		else {
 			null
 		}
-		lightsEnabled = native.shouldShowLights()
-		lightColor = native.lightColor
-		canShowBadge = native.canShowBadge()
-		canBypassDnd = native.canBypassDnd()
-		lockscreenVisibility = native.lockscreenVisibility
-		canBubble = if (Build.VERSION.SDK_INT >= 29) {
+	public val lightsEnabled: Boolean
+		get() = native.shouldShowLights()
+
+	@get:ColorInt
+	public val lightColor: Int
+		get() = native.lightColor
+	public val canShowBadge: Boolean
+		get() = native.canShowBadge()
+	public val canBypassDnd: Boolean
+		get() = native.canBypassDnd()
+
+	/** The framework visibility value, including the unspecified setting. */
+	public val lockscreenVisibility: Int
+		get() = native.lockscreenVisibility
+
+	/** Android's channel bubble setting. Null below API 29. */
+	public val canBubble: Boolean?
+		get() = if (Build.VERSION.SDK_INT >= 29) {
 			native.canBubble()
 		}
 		else {
 			null
 		}
-		hasUserSetImportance = if (Build.VERSION.SDK_INT >= 29) {
+
+	/** Whether the user set an importance, available on API 29+. */
+	public val hasUserSetImportance: Boolean?
+		get() = if (Build.VERSION.SDK_INT >= 29) {
 			native.hasUserSetImportance()
 		}
 		else {
 			null
 		}
-		hasUserSetSound = if (Build.VERSION.SDK_INT >= 30) {
+
+	/** Whether the user set a sound, available on API 30+. */
+	public val hasUserSetSound: Boolean?
+		get() = if (Build.VERSION.SDK_INT >= 30) {
 			native.hasUserSetSound()
 		}
 		else {
 			null
 		}
-		conversationId = if (Build.VERSION.SDK_INT >= 30) {
+	public val conversationId: String?
+		get() = if (Build.VERSION.SDK_INT >= 30) {
 			native.conversationId
 		}
 		else {
 			null
 		}
-		parentChannelId = if (Build.VERSION.SDK_INT >= 30) {
+	public val parentChannelId: String?
+		get() = if (Build.VERSION.SDK_INT >= 30) {
 			native.parentChannelId
 		}
 		else {
 			null
 		}
-		isImportantConversation = if (Build.VERSION.SDK_INT >= 30) {
+
+	/** The priority conversation setting on API 30+. */
+	public val isImportantConversation: Boolean?
+		get() = if (Build.VERSION.SDK_INT >= 30) {
 			native.isImportantConversation
 		}
 		else {
 			null
 		}
-		isConversation = if (Build.VERSION.SDK_INT >= 31) {
+
+	/** Whether Android considers this a conversation channel, available on API 31+. */
+	public val isConversation: Boolean?
+		get() = if (Build.VERSION.SDK_INT >= 31) {
 			native.isConversation
 		}
 		else {
 			null
 		}
-		isDemoted = if (Build.VERSION.SDK_INT >= 31) {
+
+	/** Whether the conversation was demoted, available on API 31+. */
+	public val isDemoted: Boolean?
+		get() = if (Build.VERSION.SDK_INT >= 31) {
 			native.isDemoted
 		}
 		else {
 			null
 		}
-		isBlockable = if (Build.VERSION.SDK_INT >= 33) {
+
+	/** The framework blockable flag on API 33+. */
+	public val isBlockable: Boolean?
+		get() = if (Build.VERSION.SDK_INT >= 33) {
 			native.isBlockable
 		}
 		else {
 			null
 		}
-	}
 }
 
 /** Group settings read from Android. Block status is available starting on API 28. */
-public class TokiRegisteredChannelGroup {
-	internal val native: NotificationChannelGroup
+@SuppressLint("NewApi") // Instances require API 26. Newer getters check their own API levels.
+public class TokiRegisteredChannelGroup @RequiresApi(26) internal constructor(
+	internal val native: NotificationChannelGroup,
+	public val channels: List<TokiRegisteredChannel>,
+) {
 	public val id: String
+		get() = native.id
 	public val name: CharSequence
+		get() = native.name
 	public val description: String?
-	public val isBlocked: Boolean?
-	public val channels: List<TokiRegisteredChannel>
-
-	@RequiresApi(26)
-	internal constructor(native: NotificationChannelGroup, channels: List<TokiRegisteredChannel>) {
-		this.native = native
-		id = native.id
-		name = native.name
-		description = if (Build.VERSION.SDK_INT >= 28) {
+		get() = if (Build.VERSION.SDK_INT >= 28) {
 			native.description
 		}
 		else {
 			null
 		}
-		isBlocked = if (Build.VERSION.SDK_INT >= 28) {
+	public val isBlocked: Boolean?
+		get() = if (Build.VERSION.SDK_INT >= 28) {
 			native.isBlocked
 		}
 		else {
 			null
 		}
-		this.channels = channels
-	}
 }
 
 @RequiresApi(26)
