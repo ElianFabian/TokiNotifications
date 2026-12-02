@@ -5,7 +5,7 @@ log=$(mktemp)
 trap 'rm -f -- "$log"' EXIT
 
 run_tests() {
-    bash gradlew "$1" --console=plain 2>&1 | tee "$log"
+    bash gradlew "$@" --console=plain 2>&1 | tee "$log"
 }
 
 report_crash() {
@@ -18,7 +18,7 @@ report_crash() {
 }
 
 run_suite() {
-    if run_tests "$1"; then
+    if run_tests "$@"; then
         return 0
     fi
 
@@ -27,7 +27,7 @@ run_suite() {
        grep -q 'Instrumentation run failed due to Process crashed' "$log" &&
        ! grep -Eq 'Starting [1-9][0-9]* tests on ' "$log"; then
         echo "Instrumentation exited before running any tests. Retrying once."
-        if run_tests "$1"; then
+        if run_tests "$@"; then
             return 0
         fi
         report_crash
@@ -35,8 +35,16 @@ run_suite() {
     return 1
 }
 
-run_suite :sample:connectedDebugAndroidTest
 api_level=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
+sample_args=()
+if [[ $api_level -eq 35 ]]; then
+    sample_args+=(-Pandroid.testInstrumentationRunnerArguments.tokiMessageAnimation=StableTimestamps)
+fi
+run_suite :sample:connectedDebugAndroidTest "${sample_args[@]}"
+if [[ $api_level -eq 35 ]]; then
+    bash gradlew :sample:installDebug --console=plain
+    python3 .github/scripts/check-notification-cold-start.py
+fi
 if [[ $api_level -ge 27 ]]; then
     run_suite :toki-listener:connectedDebugAndroidTest
 fi

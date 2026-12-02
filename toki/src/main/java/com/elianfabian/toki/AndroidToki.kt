@@ -50,7 +50,7 @@ internal object AndroidToki : Toki {
 
 	private val notificationQueue = NotificationQueue(
 		publish = { key, id, notification ->
-			postNative(tag = key, id = id, notification = notification.buildValidatedNotification())
+			submitNative(tag = key, id = id, notification = notification.buildValidatedNotification())
 		},
 	)
 
@@ -98,7 +98,9 @@ internal object AndroidToki : Toki {
 
 	override fun post(key: String, notification: TokiNotification, id: Int): PostResult {
 		requireValidKey(key)
-		return postNative(tag = key, id = id, notification = notification.toAndroidNotification())
+		return notificationQueue.publishImmediately(key = key, id = id) {
+			submitNative(tag = key, id = id, notification = notification.toAndroidNotification())
+		}
 	}
 
 	override fun enqueue(key: String, notification: TokiNotification) {
@@ -116,8 +118,17 @@ internal object AndroidToki : Toki {
 		notificationQueue.enqueueAll(entries = batch)
 	}
 
-	@SuppressLint("MissingPermission") // Android evaluates posting eligibility, including platform exemptions.
 	override fun postNative(tag: String?, id: Int, notification: Notification): PostResult {
+		if (tag == null) {
+			return submitNative(tag = null, id = id, notification = notification)
+		}
+		return notificationQueue.publishImmediately(key = tag, id = id) {
+			submitNative(tag = tag, id = id, notification = notification)
+		}
+	}
+
+	@SuppressLint("MissingPermission") // Android evaluates posting eligibility, including platform exemptions.
+	private fun submitNative(tag: String?, id: Int, notification: Notification): PostResult {
 		manager.notify(tag, id, notification)
 		invalidateActiveNotifications()
 		return PostResult.Submitted

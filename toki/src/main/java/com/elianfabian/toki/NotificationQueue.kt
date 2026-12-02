@@ -14,7 +14,7 @@ internal class NotificationQueue(
 		Handler(worker.looper)
 	}
 
-	// Serialize Android publication with cancellation so an in-flight post finishes first.
+	// Serialize publication and cancellation so an in-flight queued post finishes first.
 	private val lock = Any()
 	private val pending = linkedMapOf<NotificationIdentity, TokiNotification>()
 	private var nextPublicationAt = 0L
@@ -33,6 +33,14 @@ internal class NotificationQueue(
 				pending[NotificationIdentity(key = it.key, id = it.id)] = it.notification
 			}
 			schedule()
+		}
+	}
+
+	fun <Result> publishImmediately(key: String, id: Int, publishNow: () -> Result): Result {
+		synchronized(lock) {
+			val result = publishNow()
+			pending.remove(NotificationIdentity(key = key, id = id))
+			return result
 		}
 	}
 

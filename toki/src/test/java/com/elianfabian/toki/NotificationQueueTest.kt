@@ -97,6 +97,18 @@ public class NotificationQueueTest {
 
 		toki.enqueueAll(
 			entries = listOf(
+				Toki.Post(key = "download", id = 2, notification = notification(title = "Stale progress")),
+				Toki.Post(key = "download", id = 3, notification = notification(title = "Other pending ID")),
+			)
+		)
+		toki.post(key = "download", id = 2, notification = notification(title = "Finished"))
+		worker.idleFor(Duration.ofMillis(350))
+		assertEquals("Finished", manager.getNotification("download", 2).extras.getCharSequence(Notification.EXTRA_TITLE))
+		assertEquals("Other pending ID", manager.getNotification("download", 3).extras.getCharSequence(Notification.EXTRA_TITLE))
+		toki.cancelNative(tag = "download", id = 2)
+
+		toki.enqueueAll(
+			entries = listOf(
 				Toki.Post(key = "download", id = 2, notification = notification(title = "Cancelled")),
 				Toki.Post(key = "download", id = 3, notification = notification(title = "Other Android ID")),
 			)
@@ -126,6 +138,37 @@ public class NotificationQueueTest {
 		toki.enqueue(key = "download", notification = notification(title = "Restarted"))
 		worker.idle()
 		assertEquals("Restarted", manager.getNotification("download", DEFAULT_NOTIFICATION_ID).extras.getCharSequence(Notification.EXTRA_TITLE))
+	}
+
+	@Test
+	public fun finishesAnInFlightQueuedPublicationBeforePostingImmediately() {
+		val events = ConcurrentLinkedQueue<String>()
+		val publicationStarted = CountDownLatch(1)
+		val finishPublication = CountDownLatch(1)
+		val directStarted = CountDownLatch(1)
+		val directFinished = CountDownLatch(1)
+		val queue = NotificationQueue(publish = { _, _, _ ->
+			publicationStarted.countDown()
+			check(finishPublication.await(5, TimeUnit.SECONDS))
+			events.add("queued")
+		})
+
+		queue.enqueue(key = "download", notification = notification(title = "Progress"))
+		try {
+			assertTrue(publicationStarted.await(5, TimeUnit.SECONDS))
+			thread(name = "Toki direct publication test") {
+				directStarted.countDown()
+				queue.publishImmediately(key = "download", id = DEFAULT_NOTIFICATION_ID) { events.add("direct") }
+				directFinished.countDown()
+			}
+			assertTrue(directStarted.await(5, TimeUnit.SECONDS))
+			assertFalse(directFinished.await(100, TimeUnit.MILLISECONDS))
+		}
+		finally {
+			finishPublication.countDown()
+		}
+		assertTrue(directFinished.await(5, TimeUnit.SECONDS))
+		assertEquals(listOf("queued", "direct"), events.toList())
 	}
 
 	@Test

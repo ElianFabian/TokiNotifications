@@ -76,7 +76,7 @@ toki.enqueueAll(
 )
 ```
 
-Use the queue for updates whose intermediate states can be skipped. Direct posts bypass its pacing and leave existing requests in the queue. Send the final state through the same queue so an older pending request cannot overwrite it. `cancel(key)` removes the pending request for the default ID. `cancelNative(tag, id)` removes the request for the exact tag and ID. `cancelAll()` clears the entire queue. Pending requests are lost on process death.
+Use the queue for updates whose intermediate states can be skipped. A direct post bypasses pacing, waits for an in-flight queued submission to finish and supersedes pending requests for its exact tag and ID when the Android call returns successfully. Requests for other identities keep their positions. `cancel(key)` removes the pending request for the default ID. `cancelNative(tag, id)` removes the request for the exact tag and ID. `cancelAll()` clears the entire queue. Pending requests are lost on process death.
 
 ### Notification content
 

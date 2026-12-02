@@ -24,7 +24,7 @@ public interface Toki {
 	public val blockStateChanges: Flow<TokiBlockStateChange>
 
 
-	/** Publishes [notification] with [key] as its Android tag. [id] defaults to 1. */
+	/** Publishes [notification] with [key] as its Android tag. A successful call replaces any pending publication for that tag and [id]. */
 	public fun post(key: String, notification: TokiNotification, id: Int = DEFAULT_NOTIFICATION_ID): PostResult
 
 	/**
@@ -41,7 +41,7 @@ public interface Toki {
 	 */
 	public fun enqueueAll(entries: List<Post>)
 
-	/** Submit using the exact Android tag and ID. A null tag addresses an untagged entry. */
+	/** Submits using the exact Android tag and ID and replaces a matching pending publication. A null tag addresses an untagged entry. */
 	public fun postNative(tag: String?, id: Int, notification: Notification): PostResult
 
 	/** Validates and builds all entries before submitting them in list order. */
