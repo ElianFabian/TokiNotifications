@@ -360,21 +360,10 @@ internal class PlaygroundViewModel(
 				withContext(Dispatchers.IO) { toki.post(key = MESSAGE_ANIMATION_KEY, notification = trial.initial) }
 				animationStatusState.value = "Open and expand Message animation now."
 				delay(MESSAGE_ANIMATION_DELAY_MS)
-				val submitted = withContext(Dispatchers.IO) {
-					val update = trial.update(toki = toki, mode = mode)
-					if (update == null) {
-						false
-					}
-					else {
-						toki.post(key = MESSAGE_ANIMATION_KEY, notification = update) == Toki.PostResult.Submitted
-					}
+				withContext(Dispatchers.IO) {
+					trial.postUpdate(toki = toki, mode = mode)
 				}
-				animationStatusState.value = if (submitted) {
-					"Message C submitted · ${mode.label}"
-				}
-				else {
-					"The original notification is unavailable. Start a new test."
-				}
+				animationStatusState.value = "Message C submitted · ${mode.label}"
 			}
 			finally {
 				animationRunningState.value = false

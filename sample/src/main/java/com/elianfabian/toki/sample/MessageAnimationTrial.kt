@@ -6,7 +6,6 @@ import com.elianfabian.toki.TokiMessagingStyle
 import com.elianfabian.toki.TokiNotification
 import com.elianfabian.toki.TokiPerson
 import com.elianfabian.toki.getMessagingStyle
-import com.elianfabian.toki.updateMessages
 
 internal const val MESSAGE_ANIMATION_KEY = "demo/message-animation"
 internal const val MESSAGE_ANIMATION_DELAY_MS = 6_000L
@@ -37,20 +36,22 @@ internal class MessageAnimationTrial(timestamp: Long) {
 		onlyAlertOnce = true,
 	)
 
-	fun update(toki: Toki, mode: MessageAnimationMode): TokiNotification? {
-		val active = toki.getActiveNotifications() as? Toki.ActiveNotifications.Available ?: return null
-		val entry = active.entries.firstOrNull { it.tag == MESSAGE_ANIMATION_KEY && it.id == 1 } ?: return null
-		val recovered = entry.notification.getMessagingStyle() ?: return null
-		if (recovered.messages.map { it.timestamp } != initialStyle.messages.map { it.timestamp }) {
-			return null
-		}
-		val style = when (mode) {
-			MessageAnimationMode.RecoverStyle -> recovered
-			MessageAnimationMode.StableTimestamps -> initialStyle
-			MessageAnimationMode.ChangedTimestamps -> initialStyle.updateMessages { messages ->
-				messages.map { it.copy(timestamp = it.timestamp + 1_000L) }
+	fun postUpdate(toki: Toki, mode: MessageAnimationMode): Toki.PostResult {
+		return toki.post(key = MESSAGE_ANIMATION_KEY) { active ->
+			val style = when (mode) {
+				MessageAnimationMode.RecoverStyle -> {
+					val recovered = active?.notification?.getMessagingStyle()?.takeIf { style ->
+						style.messages.map { it.timestamp } == initialStyle.messages.map { it.timestamp }
+					}
+					recovered ?: initialStyle
+				}
+
+				MessageAnimationMode.StableTimestamps -> initialStyle
+				MessageAnimationMode.ChangedTimestamps -> initialStyle.copy(
+					messages = initialStyle.messages.map { it.copy(timestamp = it.timestamp + 1_000L) },
+				)
 			}
+			initial.copy(text = incoming.text, style = style.copy(messages = style.messages + incoming))
 		}
-		return initial.copy(text = incoming.text, style = style.updateMessages { it + incoming })
 	}
 }

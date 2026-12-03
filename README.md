@@ -58,7 +58,7 @@ On API 26+, choose **Registered by Android** to post through Toki using a channe
 
 From the playground, **Post bubble for Ada** creates a conversation notification with a shortcut. Look for the bubble button in the notification shade when Android allows bubbles. **Post a group with summary** sends two chat notifications and routes group alerts to their summary.
 
-On API 24+, open **Compare message animations** to try adding a message with `TokiMessagingStyle.updateMessages`. Select a variant and expand the sample notification within six seconds. [Messaging update example](docs/notifications/public-api.md#updating-chat-messages).
+On API 24+, open **Compare message animations** to try adding a message with the `post` callback. Select a variant and expand the sample notification within six seconds. [Messaging update example](docs/notifications/public-api.md#updating-chat-messages).
 
 1. Select **Ada** and post a chat. Repeat for **Sam**. Select Ada again and post an update. Only Ada's message number changes.
 2. Open the shade. Tap a chat to open its detail screen. Use **Reply** on API 24+ or **Mark read** to send a service command.

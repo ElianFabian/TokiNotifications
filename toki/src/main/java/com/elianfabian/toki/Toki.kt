@@ -28,6 +28,23 @@ public interface Toki {
 	public fun post(key: String, notification: TokiNotification, id: Int = DEFAULT_NOTIFICATION_ID): PostResult
 
 	/**
+	 * Reads this app's active notifications, then calls [createNotification] once with the entry for
+	 * [key] and [id]. The callback receives null when the entry is absent or the snapshot is
+	 * unavailable, including on API 21–22. The result is submitted with the same tag and ID.
+	 * Separate calls can observe the same entry while Android is processing an earlier post.
+	 */
+	public fun post(
+		key: String,
+		id: Int = DEFAULT_NOTIFICATION_ID,
+		createNotification: (TokiStatusBarNotification?) -> TokiNotification,
+	): PostResult {
+		requireValidKey(key)
+		val snapshot = getActiveNotifications() as? ActiveNotifications.Available
+		val current = snapshot?.entries?.firstOrNull { it.tag == key && it.id == id }
+		return post(key = key, notification = createNotification(current), id = id)
+	}
+
+	/**
 	 * Queues a publication with [key] and the default ID. The latest pending request for a key
 	 * replaces the previous one. A dedicated thread submits queued requests at least 350 ms apart.
 	 * Returning means the request was queued.

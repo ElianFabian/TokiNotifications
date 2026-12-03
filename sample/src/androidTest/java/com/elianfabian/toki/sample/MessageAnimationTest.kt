@@ -40,9 +40,8 @@ public class MessageAnimationTest {
 			Log.i("TokiMessageAnimation", "Baseline ready: $mode")
 			SystemClock.sleep(waitMs)
 
-			val next = checkNotNull(trial.update(toki = toki, mode = mode))
 			Log.i("TokiMessageAnimation", "Submitting C: $mode")
-			assertEquals(Toki.PostResult.Submitted, toki.post(key = MESSAGE_ANIMATION_KEY, notification = next))
+			assertEquals(Toki.PostResult.Submitted, trial.postUpdate(toki = toki, mode = mode))
 			val finalStyle = waitForStyle(toki = toki, count = 3)
 			val previous = finalStyle.messages.take(2)
 			assertEquals(baseline.messages.map { it.text.toString() }, previous.map { it.text.toString() })

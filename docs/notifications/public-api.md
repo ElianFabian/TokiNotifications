@@ -22,6 +22,7 @@ toki.getBlockReason(downloads.id)?.let(::showPostingProblem)
 | Operation | Contract |
 | --- | --- |
 | `post(key, spec, id = 1)` | Validate the key and content, build and submit to Android. Reuse the key and ID to update. `Submitted` means the call to the manager returned. |
+| `post(key, id = 1) { active -> … }` | Read the entry for the exact tag and ID, then submit the notification returned by the callback. The callback runs once and receives null when the entry or snapshot is unavailable. |
 | `enqueue(key, notification)` | Schedule a publication using the default ID (1). Pending requests with the same key are replaced by the latest request. |
 | `enqueueAll(entries)` | Validate the keys and notification content of a list of `Toki.Post` entries, then add the full batch to the publication queue. The queue submits entries individually. |
 | `postAll(entries)` | Validate keys and notification content, build the full list, then submit `Toki.Post` entries in order. Results use the same `Submitted` contract as a single post. |
@@ -295,23 +296,20 @@ Set `TokiMessage.attachment` to a `TokiMessageAttachment(mimeType = "image/png",
 
 ### Updating chat messages
 
-Call `updateMessages` on the chat's `TokiMessagingStyle` to replace the current message list. It returns a copy with the same participant, conversation title, grouping and historic messages. For example, with the original `notice` and an incoming message from Ada:
+Use the `post` overload with a callback when the next notification can reuse content that is already active. The callback receives the current entry for the same tag and ID, or null when the entry or snapshot is unavailable. In this example `notice` supplies the notification settings and `initialStyle` supplies the conversation when there is no readable messaging style.
 
 ```kotlin
 import com.elianfabian.toki.getMessagingStyle
-import com.elianfabian.toki.updateMessages
 
-val style = checkNotNull(notice.getMessagingStyle())
 val incoming = TokiMessage(text = newText, timestamp = receivedAtMillis, sender = ada)
-val updatedStyle = style.updateMessages { messages -> messages + incoming }
 
-toki.post(
-    key = "chat/ada",
-    notification = notice.copy(text = incoming.text, style = updatedStyle),
-)
+toki.post(key = "chat/ada") { active ->
+    val style = active?.notification?.getMessagingStyle() ?: initialStyle
+    notice.copy(text = incoming.text, style = style.copy(messages = style.messages + incoming))
+}
 ```
 
-Post with the same key and ID as the original notification. Keep the text, senders and timestamps of earlier messages stable so Android can reuse their rows and animate the incoming message. The visible transition depends on System UI. For consecutive updates, carry forward the returned style or supply the complete ordered list from the chat history. [Recorded comparison and sample](research.md#recorded-app-comparison).
+Keep the text, senders and timestamps of earlier messages stable so Android can reuse their rows and animate the incoming message. The visible transition depends on System UI. This overload reuses the active snapshot, which can still show an earlier version while Android processes a post. For messages arriving in bursts, build the complete ordered list from the app's chat history. [Recorded comparison and sample](research.md#recorded-app-comparison).
 
 Call `getMessagingStyle()` on a `TokiNotification` to access its configured messaging style, or on an Android `Notification` to extract the messages, history, attachments and extras from the snapshot. An absent style returns null. A native message with a missing text value is read as empty text. Use `toAndroidMessagingStyleCompat(context)` to pass a Toki style to an AndroidX builder. [Sample message and attachment](../../sample/src/main/java/com/elianfabian/toki/sample/SampleNotifications.kt).
 

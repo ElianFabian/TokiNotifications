@@ -332,7 +332,7 @@ The API 34 Google APIs emulator showed the same behavior with all animation scal
 
 On the API 37.1 emulator, the recovered-style test verified the final content. Its screen recording was black, and the next instrumentation process crashed before reaching the baseline. This run could only verify the final content of the recovered-style variant.
 
-For this update, build `TokiMessagingStyle` from the app's message history or use `updateMessages` to transform a style's current messages. Publish under the same notification key and keep the existing messages' content, senders and timestamps. [Updating chat messages](public-api.md#updating-chat-messages).
+For this update, build `TokiMessagingStyle` from the app's message history or recover the active style inside the `post` callback and copy it with the updated messages. Publish under the same notification key and keep the existing messages' content, senders and timestamps. [Updating chat messages](public-api.md#updating-chat-messages).
 
 ## Events, navigation and direct reply
 

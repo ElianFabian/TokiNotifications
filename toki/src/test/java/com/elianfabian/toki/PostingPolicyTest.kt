@@ -927,6 +927,12 @@ public class PostingPolicyTest {
 		shadow.failuresRemaining = 2
 		assertEquals(ActiveNotifications.TemporarilyUnavailable, toki.getActiveNotifications())
 
+		shadow.failuresRemaining = 2
+		assertEquals(PostResult.Submitted, toki.post(key = key) { active ->
+			assertNull(active)
+			TokiNotification(channelId = "chat", smallIcon = android.R.drawable.ic_dialog_info, title = "Fallback")
+		})
+
 		shadow.failUnexpectedly = true
 		assertThrows(NullPointerException::class.java) { toki.getActiveNotifications() }
 	}
@@ -1317,6 +1323,50 @@ public class PostingPolicyTest {
 		assertThrows(IllegalArgumentException::class.java) {
 			draft.copy(actions = listOf(action.copy(inputs = listOf(text)))).toAndroidNotification()
 		}
+	}
+
+	@Test
+	@Config(sdk = [21, 23, 35])
+	public fun postFactoryUsesTheExactActiveIdentityAndRunsOnce() {
+		toki.registerChannel(TokiChannel(id = "chat", name = "Chat"))
+		val key = "conversation"
+		val spec = TokiNotification(channelId = "chat", smallIcon = android.R.drawable.ic_dialog_info, title = "Original")
+		toki.post(key = key, notification = spec.copy(title = "Other ID"))
+		toki.post(key = "other", notification = spec.copy(title = "Other tag"), id = 7)
+
+		var calls = 0
+		assertThrows(IllegalArgumentException::class.java) {
+			toki.post(key = " ") {
+				calls++
+				spec
+			}
+		}
+		assertEquals(0, calls)
+
+		assertEquals(PostResult.Submitted, toki.post(key = key, id = 7) { active ->
+			calls++
+			assertNull(active)
+			spec
+		})
+		assertEquals(1, calls)
+
+		assertEquals(PostResult.Submitted, toki.post(key = key, id = 7) { active ->
+			calls++
+			if (Build.VERSION.SDK_INT >= 23) {
+				assertEquals(key, active?.tag)
+				assertEquals(7, active?.id)
+				assertEquals("Original", active?.notification?.extras?.getCharSequence(NotificationCompat.EXTRA_TITLE))
+			}
+			else {
+				assertNull(active)
+			}
+			spec.copy(title = "Updated")
+		})
+		assertEquals(2, calls)
+		val notifications = shadowOf(manager)
+		assertEquals("Updated", notifications.getNotification(key, 7).extras.getCharSequence(NotificationCompat.EXTRA_TITLE))
+		assertEquals("Other ID", notifications.getNotification(key, 1).extras.getCharSequence(NotificationCompat.EXTRA_TITLE))
+		assertEquals("Other tag", notifications.getNotification("other", 7).extras.getCharSequence(NotificationCompat.EXTRA_TITLE))
 	}
 
 	@Test
