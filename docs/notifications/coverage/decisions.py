@@ -33,7 +33,7 @@ WORK = {
     "delegation": Work("Delegated publishing", "L", "P3",
                        "Model the package explicitly for delegated post and cancellation and test authorization."),
     "listener": Work("Listener and ranking integration", "L", "P3",
-                     "The optional toki-listener module exposes live active notifications. Ranking and assistant operations remain available through Android."),
+                     "The optional toki-listener module exposes live active notifications with rank, importance and interruption-filter status. Advanced ranking metadata and assistant operations remain available through Android."),
     "zen": Work("Do Not Disturb and automatic rules", "L", "P3",
                 "Policy access, interruption filters, automatic rules and target SDK behavior form one integration."),
     "foreground": Work("Foreground-service notifications", "L", "P3",
@@ -58,6 +58,10 @@ mark("NotificationManager", "notify/2 notify/3", "Implemented", "Toki.post / pos
 mark("NotificationManager", "notify/1", "Implemented", "Toki.postAll and postAllNative submit entries in order")
 mark("NotificationManager", "cancel/1 cancel/2", "Implemented", "Toki.cancel / cancelNative. Use a null native tag for an untagged entry")
 mark("NotificationManager", "getActiveNotifications", "Implemented", "Toki.getActiveNotifications, with opt-in delegated entries")
+mark("NotificationListenerService", "getCurrentRanking onNotificationRankingUpdate", "Implemented", "TokiNotificationListener.rankedNotifications", "listener")
+mark("NotificationListenerService.Ranking", "getRank getImportance matchesInterruptionFilter", "Implemented", "TokiNotificationRanking", "listener")
+mark("NotificationListenerService.RankingMap", "getRanking", "Implemented", "Toki joins ranking to active notifications by their system key", "listener")
+mark("NotificationListenerService.RankingMap", "getOrderedKeys", "Partial", "Toki emits active notifications sorted by their Android rank", "listener")
 mark("NotificationManager", "areNotificationsEnabled", "Implemented", "Toki.areNotificationsEnabled")
 mark("NotificationManager", "getNotificationChannel/2 getNotificationChannelCompat/2", "Implemented", "Toki.findConversationChannel returns a Toki snapshot")
 mark("NotificationManager", "getNotificationChannel/1 getNotificationChannelCompat/1", "Implemented",

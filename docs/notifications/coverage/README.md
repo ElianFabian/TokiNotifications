@@ -10,15 +10,15 @@ Use **tracked direct or partial** to follow Toki's API coverage. The tracked den
 
 | Surface | Direct (all entries) | Direct or partial (all entries) | Tracked entries | Tracked direct | Tracked direct or partial |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Platform | 38.9% | 40.3% | 565 | 96.5% | 100.0% |
+| Platform | 39.3% | 40.8% | 572 | 96.3% | 100.0% |
 | AndroidX | 63.5% | 66.1% | 473 | 96.2% | 100.0% |
-| Total | 47.2% | 49.0% | 1,038 | 96.3% | 100.0% |
+| Total | 47.5% | 49.4% | 1,045 | 96.3% | 100.0% |
 
 ### Inventory counts
 
 | Surface | Types | Entries | Implemented | Partial | Interop | Pending | External | Reference |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Platform | 66 | 1401 | 545 | 20 | 0 | 0 | 274 | 562 |
+| Platform | 66 | 1401 | 551 | 21 | 0 | 0 | 267 | 562 |
 | AndroidX | 40 | 716 | 455 | 18 | 0 | 0 | 13 | 230 |
 
 Counts include types, declared members and historical SDK entries. Framework and AndroidX rows can describe the same capability.
@@ -109,7 +109,7 @@ Model the package explicitly for delegated post and cancellation and test author
 
 **P3 · L** · 73 platform entries · 1 AndroidX entries
 
-The optional toki-listener module exposes live active notifications. Ranking and assistant operations remain available through Android.
+The optional toki-listener module exposes live active notifications with rank, importance and interruption-filter status. Advanced ranking metadata and assistant operations remain available through Android.
 
 <a id="zen"></a>
 ### Do Not Disturb and automatic rules

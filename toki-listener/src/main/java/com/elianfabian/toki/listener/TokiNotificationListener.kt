@@ -22,6 +22,13 @@ public interface TokiNotificationListener {
 	 */
 	public val activeNotifications: StateFlow<List<TokiStatusBarNotification>?>
 
+	/**
+	 * The active notifications in Android's ranking order. Entries without ranking follow in
+	 * active-list order. Updates when Android changes the ranking of existing notifications.
+	 * Null while the list is unavailable and empty when there are no active entries.
+	 */
+	public val rankedNotifications: StateFlow<List<TokiRankedNotification>?>
+
 	public enum class Status {
 		/** The user must grant notification access in system Settings. */
 		AccessRequired,

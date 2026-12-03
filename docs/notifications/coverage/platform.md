@@ -1648,7 +1648,7 @@ Public and protected declarations in the Android SDK notification families, incl
 | `StatusBarNotification[] getActiveNotifications(String[])` | 21 | External | [P3 · L](README.md#listener) | Opt-in listener or assistant service |
 | `final int getCurrentInterruptionFilter()` | 21 | External | [P3 · L](README.md#listener) | Opt-in listener or assistant service |
 | `final int getCurrentListenerHints()` | 21 | External | [P3 · L](README.md#listener) | Opt-in listener or assistant service |
-| `NotificationListenerService.RankingMap getCurrentRanking()` | 21 | External | [P3 · L](README.md#listener) | Opt-in listener or assistant service |
+| `NotificationListenerService.RankingMap getCurrentRanking()` | 21 | Implemented | [P3 · L](README.md#listener) | TokiNotificationListener.rankedNotifications |
 | `final List<NotificationChannelGroup> getNotificationChannelGroups(String, UserHandle)` | 26 | External | [P3 · L](README.md#listener) | Opt-in listener or assistant service |
 | `final List<NotificationChannel> getNotificationChannels(String, UserHandle)` | 26 | External | [P3 · L](README.md#listener) | Opt-in listener or assistant service |
 | `final StatusBarNotification[] getSnoozedNotifications()` | 26 | External | [P3 · L](README.md#listener) | Opt-in listener or assistant service |
@@ -1663,7 +1663,7 @@ Public and protected declarations in the Android SDK notification families, incl
 | `void onNotificationChannelModified(String, UserHandle, NotificationChannel, int)` | 26 | External | [P3 · L](README.md#listener) | Opt-in listener or assistant service |
 | `void onNotificationPosted(StatusBarNotification)` | 18 | External | [P3 · L](README.md#listener) | Used by the optional toki-listener module |
 | `void onNotificationPosted(StatusBarNotification, NotificationListenerService.RankingMap)` | 21 | External | [P3 · L](README.md#listener) | Opt-in listener or assistant service |
-| `void onNotificationRankingUpdate(NotificationListenerService.RankingMap)` | 21 | External | [P3 · L](README.md#listener) | Opt-in listener or assistant service |
+| `void onNotificationRankingUpdate(NotificationListenerService.RankingMap)` | 21 | Implemented | [P3 · L](README.md#listener) | TokiNotificationListener.rankedNotifications |
 | `void onNotificationRemoved(StatusBarNotification)` | 18 | External | [P3 · L](README.md#listener) | Used by the optional toki-listener module |
 | `void onNotificationRemoved(StatusBarNotification, NotificationListenerService.RankingMap)` | 21 | External | [P3 · L](README.md#listener) | Opt-in listener or assistant service |
 | `void onNotificationRemoved(StatusBarNotification, NotificationListenerService.RankingMap, int)` | 26 | External | [P3 · L](README.md#listener) | Opt-in listener or assistant service |
@@ -1694,13 +1694,13 @@ Public and protected declarations in the Android SDK notification families, incl
 | `boolean equals(Object)` | — | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `NotificationChannel getChannel()` | 26 | External | [P3 · L](README.md#listener) | Opt-in listener or assistant service |
 | `pm.ShortcutInfo getConversationShortcutInfo()` | 31 | External | [P3 · L](README.md#listener) | Opt-in listener or assistant service |
-| `int getImportance()` | 24 | External | [P3 · L](README.md#listener) | Opt-in listener or assistant service |
+| `int getImportance()` | 24 | Implemented | [P3 · L](README.md#listener) | TokiNotificationRanking |
 | `CharSequence getImportanceExplanation()` | 24 | External | [P3 · L](README.md#listener) | Opt-in listener or assistant service |
 | `String getKey()` | 21 | External | [P3 · L](README.md#listener) | Opt-in listener or assistant service |
 | `long getLastAudiblyAlertedMillis()` | 29 | External | [P3 · L](README.md#listener) | Opt-in listener or assistant service |
 | `int getLockscreenVisibilityOverride()` | 31 | External | [P3 · L](README.md#listener) | Opt-in listener or assistant service |
 | `String getOverrideGroupKey()` | 24 | External | [P3 · L](README.md#listener) | Opt-in listener or assistant service |
-| `int getRank()` | 21 | External | [P3 · L](README.md#listener) | Opt-in listener or assistant service |
+| `int getRank()` | 21 | Implemented | [P3 · L](README.md#listener) | TokiNotificationRanking |
 | `List<Notification.Action> getSmartActions()` | 29 | External | [P3 · L](README.md#listener) | Opt-in listener or assistant service |
 | `List<CharSequence> getSmartReplies()` | 29 | External | [P3 · L](README.md#listener) | Opt-in listener or assistant service |
 | `String getSummarization()` | 36.1 | External | [P3 · L](README.md#listener) | Opt-in listener or assistant service |
@@ -1709,7 +1709,7 @@ Public and protected declarations in the Android SDK notification families, incl
 | `boolean isAmbient()` | 21 | External | [P3 · L](README.md#listener) | Opt-in listener or assistant service |
 | `boolean isConversation()` | 31 | External | [P3 · L](README.md#listener) | Opt-in listener or assistant service |
 | `boolean isSuspended()` | 28 | External | [P3 · L](README.md#listener) | Opt-in listener or assistant service |
-| `boolean matchesInterruptionFilter()` | 21 | External | [P3 · L](README.md#listener) | Opt-in listener or assistant service |
+| `boolean matchesInterruptionFilter()` | 21 | Implemented | [P3 · L](README.md#listener) | TokiNotificationRanking |
 
 ## android.service.notification.NotificationListenerService.RankingMap
 
@@ -1721,8 +1721,8 @@ Public and protected declarations in the Android SDK notification families, incl
 | `static final Parcelable.Creator<NotificationListenerService.RankingMap> CREATOR` | 21 | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `int describeContents()` | — | Reference | — | SDK constant, deprecated member or object infrastructure |
 | `boolean equals(Object)` | — | Reference | — | SDK constant, deprecated member or object infrastructure |
-| `String[] getOrderedKeys()` | 21 | External | [P3 · L](README.md#listener) | Opt-in listener or assistant service |
-| `boolean getRanking(String, NotificationListenerService.Ranking)` | 21 | External | [P3 · L](README.md#listener) | Opt-in listener or assistant service |
+| `String[] getOrderedKeys()` | 21 | Partial | [P3 · L](README.md#listener) | Toki emits active notifications sorted by their Android rank |
+| `boolean getRanking(String, NotificationListenerService.Ranking)` | 21 | Implemented | [P3 · L](README.md#listener) | Toki joins ranking to active notifications by their system key |
 | `void writeToParcel(Parcel, int)` | — | Reference | — | SDK constant, deprecated member or object infrastructure |
 
 ## android.service.notification.StatusBarNotification

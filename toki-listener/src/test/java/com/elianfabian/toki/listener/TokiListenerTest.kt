@@ -29,7 +29,7 @@ import org.robolectric.shadow.api.Shadow
 import org.robolectric.shadows.ShadowNotificationListenerService
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [21, 24, 35], shadows = [ListenerSnapshotShadow::class])
+@Config(sdk = [21, 24, 35], shadows = [ListenerSnapshotShadow::class, ListenerRankingMapShadow::class, ListenerRankingShadow::class])
 public class TokiListenerTest {
 	@Test
 	public fun connectionLoadsAndUpdatesTheListUntilAccessIsRevoked() {
@@ -43,6 +43,7 @@ public class TokiListenerTest {
 		TokiListenerInitializer().create(app)
 		assertEquals(Status.AccessRequired, listener.status.value)
 		assertNull(listener.activeNotifications.value)
+		assertNull(listener.rankedNotifications.value)
 		assertEquals(0, platform.reads)
 
 		setAccess(app, granted = true)
@@ -72,6 +73,7 @@ public class TokiListenerTest {
 		service.onNotificationRemoved(other)
 		shadowOf(Looper.getMainLooper()).idle()
 		assertEquals(emptyList<String>(), currentKeys(listener))
+		assertEquals(emptyList<TokiRankedNotification>(), listener.rankedNotifications.value)
 		assertEquals(emptyList<String>(), runBlocking { listener.activeNotifications.first()?.map { it.systemKey } })
 
 		platform.entries = null
@@ -101,7 +103,83 @@ public class TokiListenerTest {
 		shadowOf(Looper.getMainLooper()).idle()
 		assertEquals(Status.AccessRequired, listener.status.value)
 		assertNull(listener.activeNotifications.value)
+		assertNull(listener.rankedNotifications.value)
 		assertNull(runBlocking { listener.activeNotifications.first() })
+	}
+
+	@Test
+	public fun rankingUpdatesReorderEntriesAndKeepMissingRanksAtTheEnd() {
+		val app = RuntimeEnvironment.getApplication()
+		setAccess(app, granted = true)
+		TokiListenerInitializer().create(app)
+		val listener = Toki.getInstance().notificationListener
+		val controller = Robolectric.buildService(TokiListenerService::class.java).create()
+		try {
+			val service = controller.get()
+			val platform = Shadow.extract<ListenerSnapshotShadow>(service)
+			val first = entry(packageName = app.packageName, id = 1, title = "First")
+			val second = entry(packageName = "example.other", id = 1, title = "Second")
+			val missing = entry(packageName = app.packageName, id = 2, title = "No ranking")
+			val removed = entry(packageName = app.packageName, id = 3, title = "Removed")
+			platform.entries = arrayOf(missing, first, second)
+			platform.ranking = rankingMap(
+				first.key to RankingValue(rank = 0, importance = NotificationManager.IMPORTANCE_HIGH, matchesFilter = true),
+				second.key to RankingValue(rank = 1, importance = NotificationManager.IMPORTANCE_LOW, matchesFilter = false),
+			)
+			service.onListenerConnected()
+			shadowOf(Looper.getMainLooper()).idle()
+
+			val initial = checkNotNull(listener.rankedNotifications.value)
+			assertEquals(listOf(first.key, second.key, missing.key), initial.map { it.notification.systemKey })
+			assertEquals(0, initial[0].ranking?.rank)
+			assertEquals(true, initial[0].ranking?.matchesInterruptionFilter)
+			assertEquals(importanceFromApi24(TokiNotificationImportance.High), initial[0].ranking?.importance)
+			assertNull(initial[2].ranking)
+
+			val update = rankingMap(
+				second.key to RankingValue(rank = 0, importance = NotificationManager.IMPORTANCE_UNSPECIFIED, matchesFilter = true),
+				removed.key to RankingValue(rank = 1, importance = NotificationManager.IMPORTANCE_DEFAULT, matchesFilter = true),
+				first.key to RankingValue(rank = 2, importance = Int.MAX_VALUE, matchesFilter = false),
+			)
+			platform.ranking = update
+			service.onNotificationRankingUpdate(update)
+			shadowOf(Looper.getMainLooper()).idle()
+
+			val updated = checkNotNull(listener.rankedNotifications.value)
+			assertEquals(listOf(second.key, first.key, missing.key), updated.map { it.notification.systemKey })
+			assertEquals(0, updated[0].ranking?.rank)
+			assertEquals(importanceFromApi24(TokiNotificationImportance.Unspecified), updated[0].ranking?.importance)
+			assertEquals(2, updated[1].ranking?.rank)
+			assertEquals(false, updated[1].ranking?.matchesInterruptionFilter)
+			assertEquals(importanceFromApi24(TokiNotificationImportance.Unknown), updated[1].ranking?.importance)
+			assertNull(updated[2].ranking)
+			assertEquals(listOf(missing.key, first.key, second.key), currentKeys(listener))
+			assertEquals(1, platform.reads)
+
+			setAccess(app, granted = false)
+			notificationListenerStore.refreshAccess(granted = false)
+			service.onNotificationRankingUpdate(update)
+			shadowOf(Looper.getMainLooper()).idle()
+			assertNull(listener.rankedNotifications.value)
+		}
+		finally {
+			controller.destroy()
+		}
+	}
+
+	private fun importanceFromApi24(importance: TokiNotificationImportance): TokiNotificationImportance? {
+		return if (Build.VERSION.SDK_INT >= 24) {
+			importance
+		}
+		else {
+			null
+		}
+	}
+
+	private fun rankingMap(vararg values: Pair<String, RankingValue>): NotificationListenerService.RankingMap {
+		val map = Shadow.newInstanceOf(NotificationListenerService.RankingMap::class.java)
+		Shadow.extract<ListenerRankingMapShadow>(map).rankings = mapOf(*values)
+		return map
 	}
 
 	private fun currentKeys(listener: TokiNotificationListener): List<String> =
@@ -139,6 +217,7 @@ public class TokiListenerTest {
 @Implements(NotificationListenerService::class)
 public class ListenerSnapshotShadow : ShadowNotificationListenerService() {
 	public var entries: Array<StatusBarNotification>? = null
+	public var ranking: NotificationListenerService.RankingMap? = null
 	public var reads: Int = 0
 		private set
 
@@ -147,4 +226,39 @@ public class ListenerSnapshotShadow : ShadowNotificationListenerService() {
 		reads++
 		return entries
 	}
+
+	@Implementation
+	override fun getCurrentRanking(): NotificationListenerService.RankingMap? = ranking
+}
+
+public data class RankingValue(
+	public val rank: Int,
+	public val importance: Int,
+	public val matchesFilter: Boolean,
+)
+
+@Implements(NotificationListenerService.RankingMap::class)
+public class ListenerRankingMapShadow {
+	public var rankings: Map<String, RankingValue> = emptyMap()
+
+	@Implementation
+	protected fun getRanking(key: String, outRanking: NotificationListenerService.Ranking): Boolean {
+		val ranking = rankings[key] ?: return false
+		Shadow.extract<ListenerRankingShadow>(outRanking).ranking = ranking
+		return true
+	}
+}
+
+@Implements(NotificationListenerService.Ranking::class)
+public class ListenerRankingShadow {
+	public lateinit var ranking: RankingValue
+
+	@Implementation
+	protected fun getRank(): Int = ranking.rank
+
+	@Implementation(minSdk = 24)
+	protected fun getImportance(): Int = ranking.importance
+
+	@Implementation
+	protected fun matchesInterruptionFilter(): Boolean = ranking.matchesFilter
 }

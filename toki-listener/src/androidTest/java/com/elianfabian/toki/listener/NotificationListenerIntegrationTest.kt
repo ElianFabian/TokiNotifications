@@ -66,6 +66,13 @@ public class NotificationListenerIntegrationTest {
 				awaitEntries(step = "Post delivery") { entries ->
 					entries?.any { it.packageName == app.packageName && it.tag == key } == true
 				}
+				val ranked = withTimeoutOrNull(20_000) {
+					listener.rankedNotifications.first { entries ->
+						entries?.any { it.notification.packageName == app.packageName && it.notification.tag == key && it.ranking != null } == true
+					}
+				}
+				val published = checkNotNull(ranked?.firstOrNull { it.notification.packageName == app.packageName && it.notification.tag == key })
+				assertEquals(TokiNotificationImportance.Default, checkNotNull(published.ranking).importance)
 				toki.cancel(key = key)
 				awaitEntries(step = "Cancellation delivery") { entries ->
 					entries?.none { it.packageName == app.packageName && it.tag == key } == true
@@ -73,6 +80,10 @@ public class NotificationListenerIntegrationTest {
 				setListenerAccess(component = component, grant = false)
 				awaitStatus(expected = Status.AccessRequired)
 				awaitEntries(step = "Read after revoking access") { it == null }
+				assertEquals(true, withTimeoutOrNull(20_000) {
+					listener.rankedNotifications.first { it == null }
+					true
+				})
 			}
 		}
 		finally {

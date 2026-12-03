@@ -137,11 +137,14 @@ import com.elianfabian.toki.listener.notificationListener
 val listener = Toki.getInstance().notificationListener
 val status = listener.status
 val liveNotifications = listener.activeNotifications
+val rankedNotifications = listener.rankedNotifications
 ```
 
 The dependency declares the service in the app's manifest. Android binds it after the user grants **notification access** in Settings. `status` is a `StateFlow` with `AccessRequired`, `Disconnected`, and `Connected`. Use it to decide when to show the action to grant access. `activeNotifications` is a separate `StateFlow` that holds the latest list. Its value is `null` while the list is unavailable and empty when Android returns no active entries.
 
 The listener can receive notifications from other apps. Filter the entries' `packageName` if the screen only needs notifications owned by your app. Android may limit which entries the service can see based on device or profile policy. The service supports API 21 and later where Android allows notification listeners. [NotificationListenerService](https://developer.android.com/reference/android/service/notification/NotificationListenerService)
+
+`rankedNotifications` emits the active entries paired with Android's ranking in rank order. It updates when Android changes the ranking of existing notifications. An entry without ranking remains in the list after the ranked entries. The rank and interruption-filter match are available from API 21, and importance becomes available from API 24. A null list means the listener has no current snapshot. [Notification ranking](https://developer.android.com/reference/android/service/notification/NotificationListenerService.Ranking)
 
 When the state is `AccessRequired`, explain why the feature needs access and open Settings in response to a user action. The user must enable access for the app there. This is separate from the permission to post notifications.
 

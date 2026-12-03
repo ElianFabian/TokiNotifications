@@ -1,5 +1,6 @@
 package com.elianfabian.toki.listener
 
+import android.service.notification.NotificationListenerService.RankingMap
 import androidx.annotation.MainThread
 import com.elianfabian.toki.TokiStatusBarNotification
 import com.elianfabian.toki.listener.TokiNotificationListener.Status
@@ -18,6 +19,7 @@ internal class NotificationListenerStore : TokiNotificationListener {
 	private data class Snapshot(
 		val status: Status,
 		val entries: List<TokiStatusBarNotification>? = null,
+		val rankedEntries: List<TokiRankedNotification>? = null,
 	)
 
 	private val current = MutableStateFlow(Snapshot(status = Status.Disconnected))
@@ -27,6 +29,8 @@ internal class NotificationListenerStore : TokiNotificationListener {
 		current.map { it.status }.stateIn(scope, SharingStarted.Eagerly, initialValue = current.value.status)
 	override val activeNotifications: StateFlow<List<TokiStatusBarNotification>?> =
 		current.map { it.entries }.stateIn(scope, SharingStarted.Eagerly, initialValue = null)
+	override val rankedNotifications: StateFlow<List<TokiRankedNotification>?> =
+		current.map { it.rankedEntries }.stateIn(scope, SharingStarted.Eagerly, initialValue = null)
 
 	val canReadNotifications: Boolean
 		get() = current.value.status != Status.AccessRequired
@@ -42,8 +46,15 @@ internal class NotificationListenerStore : TokiNotificationListener {
 	}
 
 	@MainThread
-	fun publish(entries: List<TokiStatusBarNotification>) {
-		current.value = Snapshot(status = Status.Connected, entries = entries)
+	fun publish(entries: List<TokiStatusBarNotification>, ranking: RankingMap?) {
+		current.value = Snapshot(status = Status.Connected, entries = entries, rankedEntries = ranking.rankNotifications(entries))
+	}
+
+	@MainThread
+	fun updateRanking(ranking: RankingMap?) {
+		val snapshot = current.value
+		val entries = snapshot.entries ?: return
+		current.value = snapshot.copy(rankedEntries = ranking.rankNotifications(entries))
 	}
 
 	@MainThread

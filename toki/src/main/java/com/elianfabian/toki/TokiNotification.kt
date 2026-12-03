@@ -31,7 +31,10 @@ public data class TokiChannel(
 	public val sound: TokiChannelSound? = null,
 	public val vibration: TokiChannelVibration? = null,
 	public val lightsEnabled: Boolean? = null,
-	@ColorInt public val lightColor: Int? = null,
+
+	@get:ColorInt
+	public val lightColor: Int? = null,
+
 	public val showBadge: Boolean? = null,
 	/** Requires Do Not Disturb policy access when registering. */
 	public val bypassDnd: Boolean? = null,
@@ -243,8 +246,15 @@ public enum class TokiSemanticAction(internal val value: Int) {
 	ThumbsUp(value = NotificationCompat.Action.SEMANTIC_ACTION_THUMBS_UP),
 	ThumbsDown(value = NotificationCompat.Action.SEMANTIC_ACTION_THUMBS_DOWN),
 	Call(value = NotificationCompat.Action.SEMANTIC_ACTION_CALL),
+
+	// The constants are inlined and the framework receives them only on API 37+.
+	@SuppressLint("InlinedApi")
 	Play(value = Notification.Action.SEMANTIC_ACTION_PLAY),
+
+	@SuppressLint("InlinedApi")
 	Pause(value = Notification.Action.SEMANTIC_ACTION_PAUSE),
+
+	@SuppressLint("InlinedApi")
 	Stop(value = Notification.Action.SEMANTIC_ACTION_STOP),
 }
 

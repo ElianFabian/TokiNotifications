@@ -11,6 +11,11 @@ internal class TokiListenerService : NotificationListenerService() {
 	private var connected = false
 	private var destroyed = false
 	private val refresh = Runnable { publishSnapshot() }
+	private val refreshRanking = Runnable {
+		if (connected && notificationListenerStore.canReadNotifications) {
+			notificationListenerStore.updateRanking(currentRanking)
+		}
+	}
 
 	override fun onListenerConnected() {
 		main.post {
@@ -30,6 +35,11 @@ internal class TokiListenerService : NotificationListenerService() {
 		scheduleRefresh()
 	}
 
+	override fun onNotificationRankingUpdate(rankingMap: RankingMap) {
+		main.removeCallbacks(refreshRanking)
+		main.post(refreshRanking)
+	}
+
 	override fun onListenerDisconnected() {
 		main.post {
 			if (!destroyed) {
@@ -47,6 +57,7 @@ internal class TokiListenerService : NotificationListenerService() {
 
 	private fun scheduleRefresh() {
 		main.removeCallbacks(refresh)
+		main.removeCallbacks(refreshRanking)
 		main.post(refresh)
 	}
 
@@ -66,13 +77,14 @@ internal class TokiListenerService : NotificationListenerService() {
 			notificationListenerStore.disconnect(granted = hasNotificationListenerAccess(this))
 		}
 		else {
-			notificationListenerStore.publish(entries = entries.map { it.toTokiStatusBarNotification() })
+			notificationListenerStore.publish(entries = entries.map { it.toTokiStatusBarNotification() }, ranking = currentRanking)
 		}
 	}
 
 	private fun disconnect() {
 		connected = false
 		main.removeCallbacks(refresh)
+		main.removeCallbacks(refreshRanking)
 		notificationListenerStore.disconnect(granted = hasNotificationListenerAccess(this))
 	}
 }
