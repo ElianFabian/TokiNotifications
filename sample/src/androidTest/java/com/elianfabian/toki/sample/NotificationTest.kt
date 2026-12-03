@@ -75,13 +75,6 @@ import com.elianfabian.toki.getTokiProgressStyle
 import com.elianfabian.toki.getTokiShortCriticalText
 import com.elianfabian.toki.getTokiWearableOptions
 import com.elianfabian.toki.isPromotionRequested
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.receiveAsFlow
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -625,46 +618,42 @@ public class NotificationTest {
 	}
 
 	@Test
-	public fun activeNotificationsFlowTracksPostsUpdatesAndCancellation() {
-		runBlocking {
-			if (Build.VERSION.SDK_INT < 23) {
-				assertEquals(ActiveNotifications.Unsupported, toki.activeNotifications.first())
-				return@runBlocking
-			}
+	public fun activeNotificationQueriesReflectPostsUpdatesAndCancellation() {
+		if (Build.VERSION.SDK_INT < 23) {
+			assertEquals(ActiveNotifications.Unsupported, toki.getActiveNotifications())
+			return
+		}
 
-			val key = "active-flow-test"
-			val notice = reminderNotice().copy(title = "Initial title")
-			val snapshots = Channel<ActiveNotifications>(capacity = Channel.UNLIMITED)
-			val collector = launch { toki.activeNotifications.collect { snapshots.send(it) } }
-			val results = snapshots.receiveAsFlow()
-			fun title(snapshot: ActiveNotifications.Available): String? {
-				return snapshot.entries.firstOrNull { it.tag == key }?.notification?.extras
-					?.getCharSequence(NotificationCompat.EXTRA_TITLE)?.toString()
-			}
+		val key = "active-query-test"
+		val notice = reminderNotice().copy(title = "Initial title")
 
-			suspend fun awaitTitle(expected: String?, step: String) {
-				val snapshot = withTimeoutOrNull(5_000) {
-					results.first { it is ActiveNotifications.Available && title(it) == expected }
+		fun awaitTitle(expected: String?, step: String) {
+			eventually(description = { "$step: expected '$expected' in the active notifications" }) {
+				val snapshot = toki.getActiveNotifications() as? ActiveNotifications.Available ?: return@eventually false
+				val entry = snapshot.entries.firstOrNull { it.tag == key }
+				if (expected == null) {
+					entry == null
 				}
-				val currentTitle = (toki.getActiveNotifications() as? ActiveNotifications.Available)?.let { title(it) }
-				assertNotNull("$step: expected '$expected' in the flow, Android reports '$currentTitle'", snapshot)
+				else {
+					entry?.notification?.extras?.getCharSequence(NotificationCompat.EXTRA_TITLE)?.toString() == expected
+				}
 			}
-			try {
-				awaitTitle(expected = null, step = "Initial snapshot")
-				assertEquals(PostResult.Submitted, toki.post(key = key, notification = notice))
-				awaitTitle(expected = "Initial title", step = "Post")
-				val updated = notice.copy(title = "Updated title")
-				assertEquals(PostResult.Submitted, toki.post(key = key, notification = updated))
-				awaitTitle(expected = "Updated title", step = "Update")
-				// Android 11 can return an enqueued update before the notification assistant's posting delay finishes.
-				delay(500)
-				toki.cancel(key = key)
-				awaitTitle(expected = null, step = "Cancellation")
-			}
-			finally {
-				collector.cancel()
-				toki.cancel(key = key)
-			}
+		}
+
+		try {
+			awaitTitle(expected = null, step = "Initial snapshot")
+			assertEquals(PostResult.Submitted, toki.post(key = key, notification = notice))
+			awaitTitle(expected = "Initial title", step = "Post")
+			val updated = notice.copy(title = "Updated title")
+			assertEquals(PostResult.Submitted, toki.post(key = key, notification = updated))
+			awaitTitle(expected = "Updated title", step = "Update")
+			// Android 11 can return an enqueued update before the notification assistant's posting delay finishes.
+			SystemClock.sleep(500)
+			toki.cancel(key = key)
+			awaitTitle(expected = null, step = "Cancellation")
+		}
+		finally {
+			toki.cancel(key = key)
 		}
 	}
 

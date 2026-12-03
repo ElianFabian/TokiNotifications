@@ -12,7 +12,7 @@ The API 23 emulator intermittently threw a `NullPointerException` from `Notifica
 
 The Marshmallow service reads the list size before locking the list, then uses that size to iterate under the lock. A cancellation between those steps can make the saved bound too large. In the API 23 recovery benchmark, every client failure was preceded by a Binder error from `system_server`. The service threw `IndexOutOfBoundsException` from the list access in `getAppActiveNotifications()`. Android 7.0 reads the iteration bound under the lock. [Android 6.0.1 service source](https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/android-6.0.1_r1/services/core/java/com/android/server/notification/NotificationManagerService.java#L1183), [Android 7.0 service source](https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/android-7.0.0_r1/services/core/java/com/android/server/notification/NotificationManagerService.java#L1385).
 
-Toki retries once for this specific API 23 exception. If both attempts fail, a direct query returns `TemporarilyUnavailable` and the flow skips the failed snapshot.
+Toki retries once for this specific API 23 exception. If both attempts fail, the query returns `TemporarilyUnavailable`.
 
 The Android 9 client still dereferences the result directly. Android 10 checks for null and returns an empty array in that case. [Android 9 client source](https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/android-9.0.0_r1/core/java/android/app/NotificationManager.java), [Android 10 client source](https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/android-10.0.0_r1/core/java/android/app/NotificationManager.java#L1851).
 
@@ -166,7 +166,7 @@ Eight boots produced 3,840 prepared trials and 504 double failures. All of the f
 
 Median time from the second failure to confirmed absence was 50.64 ms. The 95th percentile was 87.26 ms. The result meets the 500-case acceptance criterion on this emulator under the tested workload. The exceptions observed at both checkpoints show why the two reads complement each other.
 
-The production flow makes one extra framework read after 50 ms when the initial read and its immediate retry both encounter the Android 6.0 exception. The 250 ms check is measured from the end of the failed retry. It still runs after a valid early snapshot because Android may be applying the cancellation. A new revision cancels the checks scheduled for the previous revision.
+The former core flow used an extra framework read after 50 ms when both initial reads hit the Android 6.0 exception. It also checked again 250 ms after the failed retry, even after a valid early snapshot, because Android could still be applying the cancellation. A new revision canceled earlier checks. The core now exposes a one-shot query with the original immediate retry. See [active notification queries](public-api.md#active-notifications) for why the flow was removed.
 
 ## Queued progress updates
 

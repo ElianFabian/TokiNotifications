@@ -37,7 +37,6 @@ toki.getBlockReason(downloads.id)?.let(::showPostingProblem)
 | `registerChannelsCompat(channels, groups)` | Register AndroidX channel and group models in the same order, preserving advanced configuration. |
 | `getActiveNotifications()` | On API 23+, return `Available(entries)` with the app's current `TokiStatusBarNotification` entries, including posts created outside Toki. After two failed reads for the known Android 6.0 framework error, return `TemporarilyUnavailable`. API 21–22 return `Unsupported`. |
 | `getActiveNotifications(includeDelegated = true)` | Return the full framework snapshot. Since API 29 this can also include notifications posted on behalf of another package. Use `systemKey` to distinguish entries across packages and users. |
-| `activeNotifications` | Collect this app's active notifications on API 23+. Toki rereads the list after its posting, cancellation and channel deletion calls and when the app returns to the foreground. On API 23, two consecutive reads that fail with the known framework exception trigger an additional check after 50 ms. API 21–22 emit `Unsupported`. |
 | `blockStateChanges` | Collect Android's app, channel and group block or unblock events on API 28+. The flow registers a receiver during collection and completes without events on earlier devices. Use the channel and block-reason queries for the initial state. |
 | `notification.toTokiNotificationSnapshot(context)` | Read the content and presentation of an Android notification, including a notification received through a listener. The snapshot reports Android's actual grouping, visibility and timeout values. |
 | `channelCatalog()` | On API 26+, return `TokiRegisteredChannel` and `TokiRegisteredChannelGroup` snapshots indexed by ID, including those registered outside Toki. Earlier devices return `Unsupported`. |
@@ -107,6 +106,8 @@ Registered channels expose sound and audio attributes, vibration pattern and eff
 
 Use `TokiChannelSound(uri = null)` to create a silent channel. A `TokiChannelVibration.Effect` uses its optional fallback pattern or default vibration on API 26–34. Android controls whether a channel can bypass Do Not Disturb or change its lock-screen visibility. To create a conversation-specific channel, register its parent first and set `conversation = TokiChannelConversation(parentChannelId = messages.id, shortcutId = shortcutId)`. Android links the shortcut on API 30+.
 
+### Active notifications
+
 Each active entry exposes its owner and posting package, user, `tag` and `id`, posting time, grouping and dismissal flags. Its `notification` property contains the Android notification. Call `entry.toAndroidStatusBarNotification()` to access the full platform snapshot. To locate an entry, filter the snapshot by tag and ID.
 
 ```kotlin
@@ -118,7 +119,7 @@ val notification = entry?.notification
 
 An active entry exposes the owning package's `uid` on API 29+. `overrideGroupKey` and `isGroup` are available on API 24+. `isAppGroup` reports app-requested grouping on API 30+. These properties return null below their supported API levels. [StatusBarNotification](https://developer.android.com/reference/android/service/notification/StatusBarNotification).
 
-Collect `toki.activeNotifications` to keep a screen updated without notification listener access. Each emission comes from Android's active notification query. Toki rechecks over a short period after a refresh because Android can still be applying a change. Dismissals, expirations and direct framework calls appear on the next read. In Compose, use `collectAsStateWithLifecycle` to collect while the screen is visible.
+The former core `toki.activeNotifications` flow refreshed in response to known signals. Android provides no general notification-removal callback for the owning app without notification listener access, so user dismissals, expirations, snoozes, and direct framework calls could leave the flow stale. The sample inspector calls `getActiveNotifications()` on demand and once per second while its screen is collecting state. Use the optional listener for callbacks from Android.
 
 ### Live notification listener
 
@@ -267,7 +268,7 @@ Create participants with `TokiPerson`. The local participant needs a name. A mes
 
 Bubbles and people share `TokiIcon`. The supported sources are drawable resources, bitmaps, encoded image bytes and content or file URIs. `Bitmap` and `ContentUri` accept `adaptive = true`. Pass `TokiIcon.Tint(color = color)` for a fixed tint or `TokiIcon.Tint(colors = colors, mode = mode)` for a stateful tint and blend mode.
 
-Use `TokiIcon.fromAndroidXIcon(icon = existingIcon)` to keep an existing `IconCompat`, or `TokiIcon.fromAndroidIcon(icon = frameworkIcon, context = context)` to import a framework icon using AndroidX's conversion rules. `fromAndroidIcon` and `toAndroidIcon(context)` are available on API 23+. `toAndroidIconCompat(context)` works with AndroidX shortcuts. A shortcut's resource icon must belong to the app publishing the shortcut. For adaptive URI icons, callers must give the rendering context access to the image. Toki resolves these URIs when building native messaging or bubbles on API 28–29, where the platform needs an adaptive bitmap. Icon bundles use AndroidX's format and can be read with `TokiIcon.fromBundle(bundle)`.
+Use `TokiIcon.fromAndroidIcon(icon = existingIcon)` to import an existing `IconCompat`. Convert framework icons first with `IconCompat.createFromIcon(context, frameworkIcon)`. `toAndroidIcon(context)` produces a framework icon on API 23+. `toAndroidIconCompat(context)` works with AndroidX shortcuts. A shortcut's resource icon must belong to the app publishing the shortcut. For adaptive URI icons, callers must give the rendering context access to the image. Toki resolves these URIs when building native messaging or bubbles on API 28–29, where the platform needs an adaptive bitmap. Icon bundles use AndroidX's format and can be read with `TokiIcon.fromBundle(bundle)`.
 
 ```kotlin
 val localPerson = TokiPerson(name = "You")

@@ -56,10 +56,6 @@ import com.elianfabian.toki.Toki.ActiveNotifications
 import com.elianfabian.toki.Toki.BlockReason
 import com.elianfabian.toki.Toki.ChannelCatalog
 import com.elianfabian.toki.Toki.PostResult
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
@@ -644,31 +640,18 @@ public class PostingPolicyTest {
 
 	@Test
 	@Config(sdk = [23, 26, 35])
-	public fun cancelAllRefreshesTheActiveListIncludingNativePosts() {
-		runBlocking {
-			val channelId = "messages"
-			toki.registerChannel(TokiChannel(id = channelId, name = "Messages"))
-			val spec = TokiNotification(channelId = channelId, smallIcon = android.R.drawable.ic_dialog_info, title = "Message")
-			toki.post(key = "toki-message", notification = spec)
-			manager.notify(73, spec.toAndroidNotification())
-			withTimeout(5_000) {
-				var initialReads = 0
-				toki.activeNotifications.first { state ->
-					val entries = (state as ActiveNotifications.Available).entries
-					if (initialReads == 2) {
-						entries.isEmpty()
-					}
-					else {
-						assertEquals(setOf("toki-message", null), entries.map { it.tag }.toSet())
-						initialReads++
-						if (initialReads == 2) {
-							toki.cancelAll()
-						}
-						false
-					}
-				}
-			}
-		}
+	public fun cancelAllClearsActiveNotificationsIncludingNativePosts() {
+		val channelId = "messages"
+		toki.registerChannel(TokiChannel(id = channelId, name = "Messages"))
+		val spec = TokiNotification(channelId = channelId, smallIcon = android.R.drawable.ic_dialog_info, title = "Message")
+		toki.post(key = "toki-message", notification = spec)
+		manager.notify(73, spec.toAndroidNotification())
+
+		val initial = toki.getActiveNotifications() as ActiveNotifications.Available
+		assertEquals(setOf("toki-message", null), initial.entries.map { it.tag }.toSet())
+		toki.cancelAll()
+		val afterCancellation = toki.getActiveNotifications() as ActiveNotifications.Available
+		assertEquals(emptyList<TokiStatusBarNotification>(), afterCancellation.entries)
 	}
 
 	@Test
@@ -921,11 +904,8 @@ public class PostingPolicyTest {
 		assertEquals(key, (toki.getActiveNotifications() as ActiveNotifications.Available).entries.single().tag)
 
 		shadow.failuresRemaining = 2
-		val observed = runBlocking { withTimeout(5_000) { toki.activeNotifications.first() } }
-		assertEquals(key, (observed as ActiveNotifications.Available).entries.single().tag)
-
-		shadow.failuresRemaining = 2
 		assertEquals(ActiveNotifications.TemporarilyUnavailable, toki.getActiveNotifications())
+		assertEquals(key, (toki.getActiveNotifications() as ActiveNotifications.Available).entries.single().tag)
 
 		shadow.failuresRemaining = 2
 		assertEquals(PostResult.Submitted, toki.post(key = key) { active ->
@@ -935,114 +915,6 @@ public class PostingPolicyTest {
 
 		shadow.failUnexpectedly = true
 		assertThrows(NullPointerException::class.java) { toki.getActiveNotifications() }
-	}
-
-	@Test
-	@Config(sdk = [23], shadows = [MarshmallowActiveNotificationsManager::class])
-	public fun activeNotificationsRecheckAfterAnEarlyReadStillShowsTheCancelledEntry() {
-		val key = "marshmallow-early-read"
-		toki.post(
-			key = key,
-			notification = TokiNotification(channelId = "chat", smallIcon = android.R.drawable.ic_dialog_info, title = "Observed"),
-		)
-		val shadow = Shadow.extract<MarshmallowActiveNotificationsManager>(manager)
-		shadow.failuresRemaining = 2
-		shadow.afterSuccessfulRead = {
-			shadow.afterSuccessfulRead = null
-			manager.cancel(key, DEFAULT_NOTIFICATION_ID)
-		}
-
-		runBlocking {
-			val snapshots = Channel<ActiveNotifications>(capacity = Channel.UNLIMITED)
-			val collector = launch { toki.activeNotifications.collect { snapshots.send(it) } }
-			try {
-				val early = withTimeout(5_000) { snapshots.receive() } as ActiveNotifications.Available
-				assertEquals(key, early.entries.single().tag)
-				// The early and 250 ms reads are closer together than the normal later checks.
-				val rechecked = withTimeout(650) { snapshots.receive() } as ActiveNotifications.Available
-				assertEquals(emptyList<TokiStatusBarNotification>(), rechecked.entries)
-			}
-			finally {
-				collector.cancel()
-			}
-		}
-	}
-
-	@Test
-	@Config(sdk = [23], shadows = [MarshmallowActiveNotificationsManager::class])
-	public fun activeNotificationsResumeWithTheLatestRevisionAfterTwoFrameworkFailures() {
-		val key = "marshmallow-latest-revision"
-		val initial = TokiNotification(
-			channelId = "chat",
-			smallIcon = android.R.drawable.ic_dialog_info,
-			title = "Initial",
-		)
-		toki.post(key = key, notification = initial)
-		val shadow = Shadow.extract<MarshmallowActiveNotificationsManager>(manager)
-
-		runBlocking {
-			val snapshots = Channel<ActiveNotifications>(capacity = Channel.UNLIMITED)
-			val collector = launch { toki.activeNotifications.collect { snapshots.send(it) } }
-			try {
-				withTimeout(5_000) {
-					val first = snapshots.receive() as ActiveNotifications.Available
-					assertEquals("Initial", first.entries.single().notification.extras.getCharSequence(Notification.EXTRA_TITLE))
-
-					shadow.failuresRemaining = 2
-					shadow.afterLastTransientFailure = {
-						toki.post(key = key, notification = initial.copy(title = "Latest"))
-					}
-					toki.post(key = key, notification = initial.copy(title = "Intermediate"))
-
-					val recoveredTitle = snapshots.receiveAsFlow()
-						.map { snapshot -> (snapshot as ActiveNotifications.Available).entries.single().notification.extras.getCharSequence(Notification.EXTRA_TITLE) }
-						.first { title -> title != "Initial" }
-					assertEquals("Latest", recoveredTitle)
-					assertEquals(0, shadow.failuresRemaining)
-				}
-			}
-			finally {
-				collector.cancel()
-			}
-		}
-	}
-
-	@Test
-	@Config(sdk = [21, 23, 35], shadows = [DelayedActiveNotificationsManager::class])
-	public fun activeNotificationsFlowReadsInitialStateAndRefreshesAfterPostingAndCancellation() {
-		runBlocking {
-			if (Build.VERSION.SDK_INT < 23) {
-				assertEquals(ActiveNotifications.Unsupported, toki.activeNotifications.first())
-				return@runBlocking
-			}
-
-			val channelId = "active-notifications"
-			val key = "observed"
-			toki.registerChannel(TokiChannel(id = channelId, name = "Active notifications"))
-			val snapshots = Channel<ActiveNotifications>(capacity = Channel.UNLIMITED)
-			val collector = launch { toki.activeNotifications.collect { snapshots.send(it) } }
-			val results = snapshots.receiveAsFlow()
-			try {
-				withTimeout(5_000) {
-					val initial = results.first() as ActiveNotifications.Available
-					assertEquals(emptyList<TokiStatusBarNotification>(), initial.entries)
-					toki.post(
-						key = key,
-						notification = TokiNotification(
-							channelId = channelId,
-							smallIcon = android.R.drawable.ic_dialog_info,
-							title = "Observed notification",
-						),
-					)
-					results.first { it is ActiveNotifications.Available && it.entries.any { entry -> entry.tag == key } }
-					toki.cancel(key)
-					results.first { it is ActiveNotifications.Available && it.entries.isEmpty() }
-				}
-			}
-			finally {
-				collector.cancel()
-			}
-		}
 	}
 
 	@Test
@@ -2045,7 +1917,7 @@ public class PostingPolicyTest {
 	public fun wrappedAndroidXIconRetainsItsConfiguration() {
 		val original = IconCompat.createWithContentUri("content://example.test/avatar").setTint(0xFF00FF00.toInt())
 
-		assertSame(original, TokiIcon.fromAndroidXIcon(icon = original).toAndroidIconCompat(app))
+		assertSame(original, TokiIcon.fromAndroidIcon(icon = original).toAndroidIconCompat(app))
 	}
 
 	@Test
@@ -2127,7 +1999,7 @@ public class PostingPolicyTest {
 		assertEquals(true, person.isImportant)
 		assertEquals(android.R.drawable.ic_dialog_info, person.icon?.resId)
 		assertEquals("android", person.icon?.resPackage)
-		val imported = TokiIcon.fromAndroidIcon(icon = requireNotNull(person.icon), context = app).toAndroidIcon(app)
+		val imported = requireNotNull(person.icon).toTokiIcon(app).toAndroidIcon(app)
 		assertEquals(Icon.TYPE_RESOURCE, imported.type)
 		assertEquals(android.R.drawable.ic_dialog_info, imported.resId)
 	}
@@ -2638,28 +2510,11 @@ public class PostingPolicyTest {
 	}
 }
 
-/** Models a platform post that becomes queryable after the first two reads. */
-@Implements(NotificationManager::class)
-public class DelayedActiveNotificationsManager : ShadowNotificationManager() {
-	private var readsWithActiveNotifications = 0
-
-	@Implementation(minSdk = 23)
-	public override fun getActiveNotifications(): Array<StatusBarNotification> {
-		val notifications = super.getActiveNotifications()
-		if (notifications.isNotEmpty() && ++readsWithActiveNotifications <= 2) {
-			return emptyArray()
-		}
-		return notifications
-	}
-}
-
 /** Models the Android 6.0 framework exception observed in the instrumentation benchmark. */
 @Implements(NotificationManager::class)
 public class MarshmallowActiveNotificationsManager : ShadowNotificationManager() {
 	public var failuresRemaining: Int = 0
 	public var failUnexpectedly: Boolean = false
-	public var afterLastTransientFailure: (() -> Unit)? = null
-	public var afterSuccessfulRead: (() -> Unit)? = null
 
 	@Implementation(minSdk = 23)
 	public override fun getActiveNotifications(): Array<StatusBarNotification> {
@@ -2668,16 +2523,11 @@ public class MarshmallowActiveNotificationsManager : ShadowNotificationManager()
 		}
 		if (failuresRemaining > 0) {
 			failuresRemaining--
-			if (failuresRemaining == 0) {
-				afterLastTransientFailure?.invoke()
-			}
 			throw NullPointerException("Attempt to invoke ParceledListSlice.getList() on a null object reference").apply {
 				stackTrace = arrayOf(StackTraceElement("android.app.NotificationManager", "getActiveNotifications", "NotificationManager.java", 683))
 			}
 		}
-		val snapshot = super.getActiveNotifications()
-		afterSuccessfulRead?.invoke()
-		return snapshot
+		return super.getActiveNotifications()
 	}
 }
 

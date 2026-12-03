@@ -29,7 +29,6 @@ tasks.withType<Test>().configureEach {
 dependencies {
 	api("androidx.core:core:1.17.0")
 	api("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1")
-	implementation("androidx.lifecycle:lifecycle-process:2.8.7")
 	// Bridges framework MediaSession tokens into AndroidX notification styles on API 21+.
 	implementation("androidx.media:media:1.7.1")
 	implementation("androidx.startup:startup-runtime:1.2.0")

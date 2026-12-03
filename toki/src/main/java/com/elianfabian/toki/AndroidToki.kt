@@ -20,33 +20,15 @@ import com.elianfabian.toki.Toki.BubblePreference
 import com.elianfabian.toki.Toki.BubbleSettings
 import com.elianfabian.toki.Toki.ChannelCatalog
 import com.elianfabian.toki.Toki.PostResult
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.channelFlow
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.update
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.TimeSource
 
 internal object AndroidToki : Toki {
-	private val firstActiveNotificationRecheckDelay = 250.milliseconds
-	private val laterActiveNotificationRecheckDelays = listOf(750.milliseconds, 2_000.milliseconds)
-	private val marshmallowRecoveryDelay = 50.milliseconds
-
 	private val app: Context
 		get() = TokiInitializer.appContext
 
 	private val manager: NotificationManager
 		get() = app.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-
-	private val activeNotificationsRevision = MutableStateFlow(0L)
 
 	private val notificationQueue = NotificationQueue(
 		publish = { key, id, notification ->
@@ -54,40 +36,6 @@ internal object AndroidToki : Toki {
 			submitNative(tag = key, id = id, notification = bound.buildValidatedNotification())
 		},
 	)
-
-	override val activeNotifications: Flow<ActiveNotifications>
-		get() {
-			if (Build.VERSION.SDK_INT < 23) {
-				return flowOf(ActiveNotifications.Unsupported)
-			}
-			return channelFlow {
-				activeNotificationsRevision.collectLatest {
-					val initial = getActiveNotifications()
-					val firstRecheckDelay = if (initial == ActiveNotifications.TemporarilyUnavailable) {
-						// Only the known Android 6.0 failure produces TemporarilyUnavailable.
-						val recoveryStarted = TimeSource.Monotonic.markNow()
-						delay(marshmallowRecoveryDelay)
-						send(readActiveNotifications(includeDelegated = false, attempts = 1))
-						(firstActiveNotificationRecheckDelay - recoveryStarted.elapsedNow()).coerceAtLeast(Duration.ZERO)
-					}
-					else {
-						send(initial)
-						firstActiveNotificationRecheckDelay
-					}
-					delay(firstRecheckDelay)
-					send(getActiveNotifications())
-					// A queued post or cancellation can still be pending after the first recheck.
-					for (recheckDelay in laterActiveNotificationRecheckDelays) {
-						delay(recheckDelay)
-						send(getActiveNotifications())
-					}
-				}
-			}.filter { it != ActiveNotifications.TemporarilyUnavailable }.flowOn(Dispatchers.IO)
-		}
-
-	internal fun invalidateActiveNotifications() {
-		activeNotificationsRevision.update { it + 1 }
-	}
 
 	override val blockStateChanges: Flow<TokiBlockStateChange>
 		get() = if (Build.VERSION.SDK_INT >= 28) {
@@ -131,7 +79,6 @@ internal object AndroidToki : Toki {
 	@SuppressLint("MissingPermission") // Android evaluates posting eligibility, including platform exemptions.
 	private fun submitNative(tag: String?, id: Int, notification: Notification): PostResult {
 		manager.notify(tag, id, notification)
-		invalidateActiveNotifications()
 		return PostResult.Submitted
 	}
 
@@ -171,14 +118,10 @@ internal object AndroidToki : Toki {
 	}
 
 	override fun getActiveNotifications(includeDelegated: Boolean): ActiveNotifications {
-		return readActiveNotifications(includeDelegated, attempts = 2)
-	}
-
-	private fun readActiveNotifications(includeDelegated: Boolean, attempts: Int): ActiveNotifications {
 		if (Build.VERSION.SDK_INT < 23) {
 			return ActiveNotifications.Unsupported
 		}
-		val active = readAndroidActiveNotifications(attempts) ?: return ActiveNotifications.TemporarilyUnavailable
+		val active = readAndroidActiveNotifications() ?: return ActiveNotifications.TemporarilyUnavailable
 		return ActiveNotifications.Available(
 			entries = active.mapNotNull { entry ->
 				if (includeDelegated || entry.packageName == app.packageName) {
@@ -192,9 +135,9 @@ internal object AndroidToki : Toki {
 	}
 
 	@RequiresApi(23)
-	private fun readAndroidActiveNotifications(attempts: Int): Array<StatusBarNotification>? {
+	private fun readAndroidActiveNotifications(): Array<StatusBarNotification>? {
 		// API 23 can receive a null ParceledListSlice while the active list changes.
-		repeat(attempts) {
+		repeat(2) {
 			try {
 				return manager.activeNotifications
 			}
@@ -227,12 +170,10 @@ internal object AndroidToki : Toki {
 		else {
 			manager.cancel(tag, id)
 		}
-		invalidateActiveNotifications()
 	}
 
 	override fun cancelAll() {
 		notificationQueue.cancelAll { manager.cancelAll() }
-		invalidateActiveNotifications()
 	}
 
 	override fun deleteUnlistedChannels(retainedChannelIds: Set<String>) {
@@ -243,12 +184,7 @@ internal object AndroidToki : Toki {
 		if (Build.VERSION.SDK_INT < 26) {
 			return
 		}
-		try {
-			NotificationManagerCompat.from(app).deleteUnlistedNotificationChannels(retained)
-		}
-		finally {
-			invalidateActiveNotifications()
-		}
+		NotificationManagerCompat.from(app).deleteUnlistedNotificationChannels(retained)
 	}
 
 	override fun registerChannel(channel: TokiChannel) {
@@ -375,7 +311,6 @@ internal object AndroidToki : Toki {
 		require(channelId.isNotBlank()) { "Channel ID must not be blank" }
 		if (Build.VERSION.SDK_INT >= 26) {
 			manager.deleteNotificationChannel(channelId)
-			invalidateActiveNotifications()
 		}
 	}
 
@@ -383,7 +318,6 @@ internal object AndroidToki : Toki {
 		require(groupId.isNotBlank()) { "Channel group ID must not be blank" }
 		if (Build.VERSION.SDK_INT >= 26) {
 			manager.deleteNotificationChannelGroup(groupId)
-			invalidateActiveNotifications()
 		}
 	}
 

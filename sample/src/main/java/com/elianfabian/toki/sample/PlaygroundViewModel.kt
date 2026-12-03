@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.update
 import com.elianfabian.toki.Toki.ActiveNotifications
 import com.elianfabian.toki.Toki.ChannelCatalog
@@ -60,10 +61,20 @@ internal class PlaygroundViewModel(
 		inspectorState,
 		channelFlow {
 			inspectorRefresh.collectLatest {
-				toki.activeNotifications.collect { send(it) }
+				if (Build.VERSION.SDK_INT < 23) {
+					send(null)
+					return@collectLatest
+				}
+				while (true) {
+					val active = toki.getActiveNotifications()
+					if (active != ActiveNotifications.TemporarilyUnavailable) {
+						send(active.toRows())
+					}
+					delay(1.seconds)
+				}
 			}
-		},
-	) { state, active -> state?.copy(active = active.toRows()) }
+		}.flowOn(Dispatchers.IO),
+	) { state, active -> state?.copy(active = active) }
 	private val channelLookupState = MutableStateFlow<ChannelLookup?>(null)
 	internal val channelLookup = channelLookupState.asStateFlow()
 	private val composerStatus = MutableStateFlow<String?>(null)
@@ -91,7 +102,6 @@ internal class PlaygroundViewModel(
 	}
 
 	internal fun refreshInspector() {
-		inspectorRefresh.update { it + 1 }
 		notificationWorker.execute { readInspector() }
 	}
 
@@ -318,6 +328,7 @@ internal class PlaygroundViewModel(
 				canPostPromotedNotifications = toki.canPostPromotedNotifications(),
 			),
 		)
+		inspectorRefresh.update { it + 1 }
 	}
 
 	private fun ActiveNotifications.toRows(): List<ActiveRow>? {

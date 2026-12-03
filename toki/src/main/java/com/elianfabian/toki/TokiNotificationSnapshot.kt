@@ -26,6 +26,7 @@ public class TokiNotificationSnapshot internal constructor(notification: Notific
 	public val fullScreenIntent: PendingIntent? = notification.fullScreenIntent
 	public val projectedOpen: PendingIntent? = notification.getTokiProjectedOpen()
 	public val bridgedMetadata: TokiBridgedNotificationMetadata? = notification.getTokiBridgedNotificationMetadata(context)
+
 	@get:ColorInt
 	public val color: Int = NotificationCompat.getColor(notification)
 	public val channelId: String? = NotificationCompat.getChannelId(notification)
@@ -108,7 +109,7 @@ public class TokiNotificationSnapshot internal constructor(notification: Notific
 
 	/** Null below API 23, where a notification only exposes a small icon resource ID. */
 	public val smallIcon: TokiIcon? = if (Build.VERSION.SDK_INT >= 23) {
-		notification.smallIcon?.let { TokiIcon.fromAndroidIcon(icon = it, context = context) }
+		notification.smallIcon?.let { it.toTokiIcon(context) }
 	}
 	else {
 		null
@@ -116,7 +117,7 @@ public class TokiNotificationSnapshot internal constructor(notification: Notific
 
 	@Suppress("DEPRECATION")
 	public val largeIcon: TokiIcon? = if (Build.VERSION.SDK_INT >= 23) {
-		notification.getLargeIcon()?.let { TokiIcon.fromAndroidIcon(icon = it, context = context) }
+		notification.getLargeIcon()?.let { it.toTokiIcon(context) }
 	}
 	else {
 		notification.largeIcon?.let { TokiIcon.Bitmap(bitmap = it) }

@@ -48,7 +48,7 @@ private fun TokiPerson.toAndroidPersonCompatBuilder(icon: IconCompat?): Person.B
 public fun Person.toTokiPerson(): TokiPerson {
 	return TokiPerson(
 		name = name,
-		icon = icon?.let { TokiIcon.fromAndroidXIcon(icon = it) },
+		icon = icon?.let { TokiIcon.fromAndroidIcon(icon = it) },
 		uri = uri,
 		key = key,
 		isBot = isBot,
@@ -78,7 +78,7 @@ public fun TokiPerson.toAndroidPersonBuilder(context: Context): android.app.Pers
 public fun android.app.Person.toTokiPerson(context: Context): TokiPerson {
 	return TokiPerson(
 		name = name,
-		icon = icon?.let { TokiIcon.fromAndroidIcon(icon = it, context = context) },
+		icon = icon?.let { it.toTokiIcon(context) },
 		uri = uri,
 		key = key,
 		isBot = isBot,

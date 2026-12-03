@@ -19,7 +19,7 @@ public class TokiActionSnapshot internal constructor(
 ) {
 	public val label: CharSequence? = action.title
 	public val pendingIntent: PendingIntent? = action.actionIntent
-	public val icon: TokiIcon? = action.iconCompat?.let { TokiIcon.fromAndroidXIcon(icon = it) }
+	public val icon: TokiIcon? = action.iconCompat?.let { TokiIcon.fromAndroidIcon(icon = it) }
 	public val semanticAction: TokiSemanticAction? = TokiSemanticAction.entries.firstOrNull { it.value == action.semanticAction }
 	public val allowGeneratedReplies: Boolean = action.allowGeneratedReplies
 	public val isContextual: Boolean = action.isContextual

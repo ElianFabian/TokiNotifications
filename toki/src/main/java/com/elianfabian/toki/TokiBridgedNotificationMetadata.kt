@@ -29,7 +29,7 @@ public fun Notification.BridgedNotificationMetadata.toTokiBridgedNotificationMet
 		originDeviceName = originDeviceName,
 		packageName = packageName,
 		channelId = channelId,
-		appIcon = TokiIcon.fromAndroidIcon(icon = appIcon, context = context),
+		appIcon = appIcon.toTokiIcon(context),
 	)
 }
 

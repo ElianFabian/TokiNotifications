@@ -41,7 +41,7 @@ public fun Notification.BubbleMetadata.toTokiBubbleSnapshot(context: Context): T
 			null
 		},
 		activity = intent,
-		icon = icon?.let { TokiIcon.fromAndroidIcon(icon = it, context = context) },
+		icon = icon?.let { it.toTokiIcon(context) },
 		desiredHeightDp = desiredHeight,
 		desiredHeightResId = desiredHeightResId,
 		autoExpand = autoExpandBubble,
@@ -67,7 +67,7 @@ public fun NotificationCompat.BubbleMetadata.toTokiBubbleSnapshot(): TokiBubbleS
 	return TokiBubbleSnapshot(
 		shortcutId = shortcutId,
 		activity = intent,
-		icon = icon?.let { TokiIcon.fromAndroidXIcon(icon = it) },
+		icon = icon?.let { TokiIcon.fromAndroidIcon(icon = it) },
 		desiredHeightDp = desiredHeight,
 		desiredHeightResId = desiredHeightResId,
 		autoExpand = autoExpandBubble,

@@ -9,14 +9,6 @@ import kotlinx.coroutines.flow.Flow
 public interface Toki {
 
 	/**
-	 * Reads this app's active notifications on collection, after changes requested through Toki,
-	 * and when the app enters the foreground. Android can apply a change after the first read.
-	 * Changes outside Toki become visible on a subsequent read. API 21–22 emit Unsupported.
-	 * Failed transient reads are skipped until a later read succeeds.
-	 */
-	public val activeNotifications: Flow<ActiveNotifications>
-
-	/**
 	 * Receives Android's app, channel and group block-state broadcasts while collected on API 28+.
 	 * There is no initial emission. Below API 28 the flow completes without emitting.
 	 * Read [channelCatalog] or [getBlockReason] for current settings.
@@ -170,6 +162,9 @@ public interface Toki {
 	}
 
 	/**
+	 * Reads the current active notifications. Android's notification listener delivers live updates
+	 * when the user has granted notification access.
+	 *
 	 * When [includeDelegated] is true, also return entries Android reports as posted by this app
 	 * on behalf of another package (API 29+). Each entry retains its owning package name.
 	 * API 23–28 return this app's entries in either mode. API 21–22 return Unsupported.

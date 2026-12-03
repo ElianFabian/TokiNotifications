@@ -3,6 +3,7 @@ package com.elianfabian.toki
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.res.ColorStateList
+import android.graphics.Bitmap.createBitmap
 import android.graphics.Canvas
 import android.graphics.PorterDuff
 import android.graphics.drawable.Drawable
@@ -74,24 +75,23 @@ public sealed interface TokiIcon {
 	}
 
 	public companion object {
-		/** Wraps an existing icon, preserving its type and tint. */
-		public fun fromAndroidXIcon(icon: IconCompat): TokiIcon = AndroidXIcon(icon = icon)
-
-		/** Imports a framework icon using AndroidX's conversion rules. */
-		@RequiresApi(23)
-		public fun fromAndroidIcon(icon: Icon, context: Context): TokiIcon =
-			fromAndroidXIcon(icon = IconCompat.createFromIcon(context, icon))
+		/** Wraps an existing AndroidX icon, preserving its type and tint. */
+		public fun fromAndroidIcon(icon: IconCompat): TokiIcon = AndroidXIcon(icon = icon)
 
 		/** Reads the AndroidX icon bundle format. Returns null for an unrecognized icon type. */
 		public fun fromBundle(bundle: Bundle): TokiIcon? {
 			return IconCompat.createFromBundle(bundle)?.let {
-				fromAndroidXIcon(icon = it)
+				fromAndroidIcon(icon = it)
 			}
 		}
 	}
 }
 
 private data class AndroidXIcon(val icon: IconCompat) : TokiIcon
+
+@RequiresApi(23)
+internal fun Icon.toTokiIcon(context: Context): TokiIcon =
+	TokiIcon.fromAndroidIcon(icon = IconCompat.createFromIcon(context, this))
 
 /** Resolves this icon for AndroidX APIs. */
 public fun TokiIcon.toAndroidIconCompat(context: Context): IconCompat {
@@ -147,7 +147,7 @@ internal fun TokiIcon.loadBitmap(context: Context): AndroidBitmap? {
 	return loadDrawable(context)?.let { drawable ->
 		val width = drawable.intrinsicWidth.coerceAtLeast(1)
 		val height = drawable.intrinsicHeight.coerceAtLeast(1)
-		val bitmap = AndroidBitmap.createBitmap(width, height, AndroidBitmap.Config.ARGB_8888)
+		val bitmap = createBitmap(width, height, AndroidBitmap.Config.ARGB_8888)
 		drawable.setBounds(0, 0, width, height)
 		drawable.draw(Canvas(bitmap))
 		bitmap

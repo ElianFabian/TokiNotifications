@@ -4,6 +4,8 @@
 
 **Pending.** Explore an optional WorkManager integration that converts a Toki notification to `ForegroundInfo` using a string key. WorkManager would own execution and its foreground service. The app would supply the worker and recover its task data. The same key must resolve to the same untagged notification ID after process recreation. See the [foreground service comparison](research.md#foreground-service-notifications-in-open-source-projects).
 
+For app-owned foreground services, let the caller choose a stable string key. Keep its assigned notification ID across service stops and process recreation, with one stored entry per distinct key. Keys have no automatic expiration. Android manages the visible notification according to the service's foreground lifecycle. Document this retention policy in the public service API's KDoc when it is implemented.
+
 ## Typed notification actions
 
 Toki now provides `TokiTarget.typedAction`, with `TokiAction.action` and `TokiAction.textInput` to present typed targets as buttons. See the [implemented API and sample](../../README.md#typed-actions-and-replies). The earlier proposals below document the alternatives considered.

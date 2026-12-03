@@ -168,8 +168,8 @@ private fun Bundle.readTokiCaller(context: Context): TokiPerson? {
 private fun Bundle.readTokiVerificationIcon(context: Context): TokiIcon? {
 	if (Build.VERSION.SDK_INT >= 23) {
 		BundleCompat.getParcelable(this, NotificationCompat.EXTRA_VERIFICATION_ICON, Icon::class.java)
-			?.let { return TokiIcon.fromAndroidIcon(icon = it, context = context) }
+			?.let { return it.toTokiIcon(context) }
 	}
 	return getBundle(NotificationCompat.EXTRA_VERIFICATION_ICON_COMPAT)?.let { IconCompat.createFromBundle(it) }
-		?.let { TokiIcon.fromAndroidXIcon(icon = it) }
+		?.let { TokiIcon.fromAndroidIcon(icon = it) }
 }

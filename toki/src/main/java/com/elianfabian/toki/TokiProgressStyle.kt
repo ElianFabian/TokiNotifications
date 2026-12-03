@@ -127,9 +127,9 @@ public fun NotificationCompat.ProgressStyle.toTokiProgressStyle(): TokiProgressS
 		value = progress.takeUnless { isProgressIndeterminate },
 		segments = progressSegments.map { TokiProgressStyle.Segment(length = it.length, color = it.color, id = it.id) },
 		points = progressPoints.map { TokiProgressStyle.Point(position = it.position, color = it.color, id = it.id) },
-		startIcon = progressStartIcon?.let { TokiIcon.fromAndroidXIcon(icon = it) },
-		endIcon = progressEndIcon?.let { TokiIcon.fromAndroidXIcon(icon = it) },
-		trackerIcon = progressTrackerIcon?.let { TokiIcon.fromAndroidXIcon(icon = it) },
+		startIcon = progressStartIcon?.let { TokiIcon.fromAndroidIcon(icon = it) },
+		endIcon = progressEndIcon?.let { TokiIcon.fromAndroidIcon(icon = it) },
+		trackerIcon = progressTrackerIcon?.let { TokiIcon.fromAndroidIcon(icon = it) },
 		styledByProgress = isStyledByProgress,
 	)
 }
@@ -169,9 +169,9 @@ private fun readProgressStyle(context: Context, notification: Notification): Tok
 				},
 			)
 		},
-		startIcon = style.progressStartIcon?.let { TokiIcon.fromAndroidIcon(icon = it, context = context) },
-		endIcon = style.progressEndIcon?.let { TokiIcon.fromAndroidIcon(icon = it, context = context) },
-		trackerIcon = style.progressTrackerIcon?.let { TokiIcon.fromAndroidIcon(icon = it, context = context) },
+		startIcon = style.progressStartIcon?.let { it.toTokiIcon(context) },
+		endIcon = style.progressEndIcon?.let { it.toTokiIcon(context) },
+		trackerIcon = style.progressTrackerIcon?.let { it.toTokiIcon(context) },
 		styledByProgress = style.isStyledByProgress,
 	)
 }
