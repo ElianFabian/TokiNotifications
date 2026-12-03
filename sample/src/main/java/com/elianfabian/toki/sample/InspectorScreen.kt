@@ -102,6 +102,7 @@ internal fun InspectorScreen(
 	onAppSettings: () -> Unit,
 	onBubbleSettings: (() -> Unit)?,
 	onAllAppsSettings: (() -> Unit)?,
+	onPromotionSettings: (() -> Unit)?,
 	onLookup: (id: String, group: Boolean) -> Unit,
 	onBack: () -> Unit,
 ) {
@@ -115,6 +116,9 @@ internal fun InspectorScreen(
 			}
 			if (onAllAppsSettings != null) {
 				TextButton(onClick = onAllAppsSettings) { Text("All apps’ notification settings") }
+			}
+			if (onPromotionSettings != null) {
+				TextButton(onClick = onPromotionSettings) { Text("Promoted notification settings") }
 			}
 		}
 		if (state == null) {
@@ -264,6 +268,7 @@ private fun InspectorPreview() {
 			onAppSettings = {},
 			onBubbleSettings = {},
 			onAllAppsSettings = {},
+			onPromotionSettings = {},
 			onLookup = { _, _ -> },
 			onBack = {},
 		)

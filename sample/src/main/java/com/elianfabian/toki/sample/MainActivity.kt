@@ -28,6 +28,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.elianfabian.toki.Toki
 import com.elianfabian.toki.extensions.openAllAppsNotificationSettings
 import com.elianfabian.toki.extensions.openAppBubbleSettings
+import com.elianfabian.toki.extensions.openAppNotificationPromotionSettings
 import com.elianfabian.toki.extensions.openAppNotificationSettings
 import com.elianfabian.toki.extensions.openChannelNotificationSettings
 
@@ -99,6 +100,12 @@ public class MainActivity : ComponentActivity() {
 						},
 						onAllAppsSettings = if (Build.VERSION.SDK_INT >= 33) {
 							::openAllAppsNotificationSettings
+						}
+						else {
+							null
+						},
+						onPromotionSettings = if (Build.VERSION.SDK_INT >= 36) {
+							::openPromotionSettings
 						}
 						else {
 							null
@@ -183,6 +190,12 @@ public class MainActivity : ComponentActivity() {
 	private fun openAllAppsNotificationSettings() {
 		if (!Toki.getInstance().openAllAppsNotificationSettings()) {
 			Toast.makeText(this, "Settings are unavailable", Toast.LENGTH_SHORT).show()
+		}
+	}
+
+	private fun openPromotionSettings() {
+		if (!Toki.getInstance().openAppNotificationPromotionSettings()) {
+			Toast.makeText(this, "Promoted notification settings are unavailable", Toast.LENGTH_SHORT).show()
 		}
 	}
 }

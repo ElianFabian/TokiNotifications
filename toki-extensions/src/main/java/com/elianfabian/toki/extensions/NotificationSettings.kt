@@ -14,18 +14,16 @@ import com.elianfabian.toki.Toki
 /** Opens this app's notification settings on API 26+. Returns whether Android accepted the launch. */
 @MainThread
 public fun Toki.openAppNotificationSettings(): Boolean {
-	return Build.VERSION.SDK_INT >= 26 && openNotificationSettings(
+	return Build.VERSION.SDK_INT >= 26 && openAppNotificationSettings(
 		action = Settings.ACTION_APP_NOTIFICATION_SETTINGS,
-		forApp = true,
 	)
 }
 
 /** Opens notification settings for a nonblank [channelId] on API 26+. Returns whether Android accepted the launch. */
 @MainThread
 public fun Toki.openChannelNotificationSettings(channelId: String): Boolean {
-	return Build.VERSION.SDK_INT >= 26 && channelId.isNotBlank() && openNotificationSettings(
+	return Build.VERSION.SDK_INT >= 26 && channelId.isNotBlank() && openAppNotificationSettings(
 		action = Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS,
-		forApp = true,
 		channelId = channelId,
 	)
 }
@@ -33,19 +31,41 @@ public fun Toki.openChannelNotificationSettings(channelId: String): Boolean {
 /** Opens this app's bubble settings on API 29+. Returns whether Android accepted the launch. */
 @MainThread
 public fun Toki.openAppBubbleSettings(): Boolean {
-	return Build.VERSION.SDK_INT >= 29 && openNotificationSettings(
+	return Build.VERSION.SDK_INT >= 29 && openAppNotificationSettings(
 		action = Settings.ACTION_APP_NOTIFICATION_BUBBLE_SETTINGS,
-		forApp = true,
 	)
 }
 
 /** Opens notification settings for all apps on API 33+. Returns whether Android accepted the launch. */
 @MainThread
 public fun Toki.openAllAppsNotificationSettings(): Boolean =
-	Build.VERSION.SDK_INT >= 33 && openNotificationSettings(action = Settings.ACTION_ALL_APPS_NOTIFICATION_SETTINGS)
+	Build.VERSION.SDK_INT >= 33 && openGlobalNotificationSettings(action = Settings.ACTION_ALL_APPS_NOTIFICATION_SETTINGS)
+
+/** Opens this app's promoted notification settings on API 36+. Returns whether Android accepted the launch. */
+@MainThread
+public fun Toki.openAppNotificationPromotionSettings(): Boolean {
+	return Build.VERSION.SDK_INT >= 36 && openAppNotificationSettings(
+		action = Settings.ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS,
+	)
+}
 
 @RequiresApi(26)
-private fun openNotificationSettings(action: String, forApp: Boolean = false, channelId: String? = null): Boolean {
+private fun openAppNotificationSettings(action: String, channelId: String? = null): Boolean {
+	return launchNotificationSettings { packageName ->
+		val intent = Intent(action).putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+		if (channelId != null) {
+			intent.putExtra(Settings.EXTRA_CHANNEL_ID, channelId)
+		}
+		intent
+	}
+}
+
+@RequiresApi(26)
+private fun openGlobalNotificationSettings(action: String): Boolean =
+	launchNotificationSettings { Intent(action) }
+
+@RequiresApi(26)
+private fun launchNotificationSettings(createIntent: (packageName: String) -> Intent): Boolean {
 	if (Looper.myLooper() != Looper.getMainLooper()) {
 		return false
 	}
@@ -54,13 +74,7 @@ private fun openNotificationSettings(action: String, forApp: Boolean = false, ch
 		return false
 	}
 
-	val intent = Intent(action)
-	if (forApp) {
-		intent.putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName)
-	}
-	if (channelId != null) {
-		intent.putExtra(Settings.EXTRA_CHANNEL_ID, channelId)
-	}
+	val intent = createIntent(activity.packageName)
 	return try {
 		activity.startActivity(intent)
 		true

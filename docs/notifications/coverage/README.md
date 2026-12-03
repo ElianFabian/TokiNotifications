@@ -10,15 +10,15 @@ Use **tracked direct or partial** to follow Toki's API coverage. The tracked den
 
 | Surface | Direct (all entries) | Direct or partial (all entries) | Tracked entries | Tracked direct | Tracked direct or partial |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Platform | 38.8% | 40.3% | 564 | 96.5% | 100.0% |
+| Platform | 38.9% | 40.3% | 565 | 96.5% | 100.0% |
 | AndroidX | 63.5% | 66.1% | 473 | 96.2% | 100.0% |
-| Total | 47.2% | 49.0% | 1,037 | 96.3% | 100.0% |
+| Total | 47.2% | 49.0% | 1,038 | 96.3% | 100.0% |
 
 ### Inventory counts
 
 | Surface | Types | Entries | Implemented | Partial | Interop | Pending | External | Reference |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Platform | 66 | 1401 | 544 | 20 | 0 | 0 | 275 | 562 |
+| Platform | 66 | 1401 | 545 | 20 | 0 | 0 | 274 | 562 |
 | AndroidX | 40 | 716 | 455 | 18 | 0 | 0 | 13 | 230 |
 
 Counts include types, declared members and historical SDK entries. Framework and AndroidX rows can describe the same capability.
@@ -74,7 +74,7 @@ The optional toki-extensions module opens app, channel, bubble and all-app notif
 
 **P2 · M** · 2 platform entries · 0 AndroidX entries
 
-Toki supports semantic styles on API 37 and the summarized content flag on API 36.1. Review remaining progress builder overloads.
+Toki supports semantic styles on API 37 and the summarized content flag on API 36.1. The optional settings extension opens the app's promotion settings from API 36.
 
 <a id="fullscreen"></a>
 ### Full-screen requests

@@ -181,6 +181,7 @@ toki.openAppNotificationSettings() // API 26+
 toki.openChannelNotificationSettings(channelId = "messages") // API 26+
 toki.openAppBubbleSettings() // API 29+
 toki.openAllAppsNotificationSettings() // API 33+
+toki.openAppNotificationPromotionSettings() // API 36+
 ```
 
 Invoke them from a user action on the main thread. They use the resumed `ComponentActivity` supplied by ActivityProvider. A return value of `true` means Android accepted the launch. The extension returns `false` when the destination is unavailable, the activity cannot launch it, or a channel ID is blank. Refresh the settings on resume when the UI needs the updated values. [Android Settings reference](https://developer.android.com/reference/android/provider/Settings)

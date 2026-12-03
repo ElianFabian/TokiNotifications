@@ -21,7 +21,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [21, 26, 29, 33])
+@Config(sdk = [21, 26, 29, 33, 35])
 public class NotificationSettingsTest {
 	private val toki = Toki.getInstance()
 
@@ -67,6 +67,8 @@ public class NotificationSettingsTest {
 				action = Settings.ACTION_ALL_APPS_NOTIFICATION_SETTINGS,
 				minimumSdk = 33,
 			)
+			assertFalse(toki.openAppNotificationPromotionSettings())
+			assertNull(shadow.nextStartedActivity)
 		}
 	}
 

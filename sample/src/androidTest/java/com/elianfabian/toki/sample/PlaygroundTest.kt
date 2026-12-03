@@ -120,6 +120,12 @@ public class PlaygroundTest {
 		else {
 			compose.onNodeWithText("All apps’ notification settings").assertDoesNotExist()
 		}
+		if (Build.VERSION.SDK_INT >= 36) {
+			assertSettingsAction("Promoted notification settings", Settings.ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS)
+		}
+		else {
+			compose.onNodeWithText("Promoted notification settings").assertDoesNotExist()
+		}
 	}
 
 	private fun assertSettingsAction(label: String, action: String) {

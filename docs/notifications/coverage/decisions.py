@@ -23,7 +23,7 @@ WORK = {
     "settings": Work("Notification settings destinations", "S", "P2",
                      "The optional toki-extensions module opens app, channel, bubble and all-app notification settings using ActivityProvider."),
     "expanded-progress": Work("Segmented progress and promotion", "M", "P2",
-                               "Toki supports semantic styles on API 37 and the summarized content flag on API 36.1. Review remaining progress builder overloads."),
+                               "Toki supports semantic styles on API 37 and the summarized content flag on API 36.1. The optional settings extension opens the app's promotion settings from API 36."),
     "fullscreen": Work("Full-screen requests", "M", "P3",
                        "Toki attaches an activity target and queries availability. The app owns the permission and settings."),
     "media": Work("Media and call notifications", "L", "P3",
@@ -315,7 +315,8 @@ mark("Settings", "ACTION_NOTIFICATION_LISTENER_SETTINGS ACTION_NOTIFICATION_LIST
 mark("NotificationListenerService", "getActiveNotifications/0 onListenerConnected onListenerDisconnected "
      "onNotificationPosted/1 onNotificationRemoved/1", "External", "Used by the optional toki-listener module", "listener")
 mark("Settings", "ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT", "External", "Full-screen authorization settings", "fullscreen")
-mark("Settings", "ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS", "External", "Promotion settings intent", "expanded-progress")
+mark("Settings", "ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS", "Implemented",
+     "Optional toki-extensions helper opens this app's promotion settings from API 36", "expanded-progress")
 
 
 def normalized_owner(name):

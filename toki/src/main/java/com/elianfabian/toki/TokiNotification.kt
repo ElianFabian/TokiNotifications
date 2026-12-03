@@ -1,5 +1,6 @@
 package com.elianfabian.toki
 
+import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.PendingIntent
 import android.content.Intent
@@ -214,12 +215,15 @@ public data class TokiAction(
 	}
 }
 
+// The constants are inlined; Android reads and applies the hints only on API 37+.
+@SuppressLint("InlinedApi")
 public enum class TokiActionEmphasis(internal val value: Int) {
 	Auto(value = Notification.Action.EMPHASIS_AUTO),
 	Primary(value = Notification.Action.EMPHASIS_PRIMARY),
 	Secondary(value = Notification.Action.EMPHASIS_SECONDARY),
 }
 
+@SuppressLint("InlinedApi")
 public enum class TokiActionStyle(internal val value: Int) {
 	Auto(value = Notification.Action.STYLE_AUTO),
 	IconAndText(value = Notification.Action.STYLE_ICON_AND_TEXT),

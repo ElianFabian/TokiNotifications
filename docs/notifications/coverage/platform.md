@@ -1502,7 +1502,7 @@ Public and protected declarations in the Android SDK notification families, incl
 | `android.provider.Settings` | 1 | Reference | — | Supporting framework declaration |
 | `static final String ACTION_ALL_APPS_NOTIFICATION_SETTINGS` | 33 | Implemented | [P2 · S](README.md#settings) | Optional toki-extensions bubble and all-app settings helpers check the Android version |
 | `static final String ACTION_APP_NOTIFICATION_BUBBLE_SETTINGS` | 29 | Implemented | [P2 · S](README.md#settings) | Optional toki-extensions bubble and all-app settings helpers check the Android version |
-| `static final String ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS` | 36 | External | [P2 · M](README.md#expanded-progress) | Promotion settings intent |
+| `static final String ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS` | 36 | Implemented | [P2 · M](README.md#expanded-progress) | Optional toki-extensions helper opens this app's promotion settings from API 36 |
 | `static final String ACTION_APP_NOTIFICATION_SETTINGS` | 26 | Implemented | [P2 · S](README.md#settings) | Optional toki-extensions app and channel settings helpers supply package and channel IDs |
 | `static final String ACTION_CHANNEL_NOTIFICATION_SETTINGS` | 26 | Implemented | [P2 · S](README.md#settings) | Optional toki-extensions app and channel settings helpers supply package and channel IDs |
 | `static final String ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT` | 34 | External | [P3 · M](README.md#fullscreen) | Full-screen authorization settings |
