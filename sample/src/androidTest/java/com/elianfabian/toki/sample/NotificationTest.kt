@@ -429,36 +429,94 @@ public class NotificationTest {
 
 	@Test
 	public fun replyAndDismissReachTheirOwnReceiverTargets() {
-		val first = app.chatNotice("Ada", 1).toAndroidNotification()
-		val second = app.chatNotice("Sam", 1).toAndroidNotification()
+		val first = app.chatNotice("Ada", 1).toAndroidNotification(key = "chat/Ada")
+		val second = app.chatNotice("Sam", 1).toAndroidNotification(key = "chat/Sam")
 		post("Sam", 2)
 		val reply = first.getTokiActions().first()
 		val input = reply.inputs.single()
-		assertEquals(chatReplyInput.choices, input.choices)
+		assertEquals(chatReplyChoices, input.choices)
+		assertTrue(reply.pendingIntent != second.getTokiActions().first().pendingIntent)
+		val update = app.chatNotice("Ada", 2)
+		val reordered = update.copy(actions = update.actions.reversed()).toAndroidNotification(key = "chat/Ada")
+		assertEquals(reply.pendingIntent, reordered.getTokiActions().last().pendingIntent)
 		assertEquals("Mark read", first.getTokiInvisibleActions().single().label)
 		val delivered = Intent()
 		delivered.addTokiInputResult(input = input, result = TokiInputResult(text = "Thanks!"))
 		delivered.setTokiInputSource(TokiInputSource.Choice)
 		ActivityScenario.launch(MainActivity::class.java).use {
 			requireNotNull(reply.pendingIntent).send(app, 0, delivered)
-			awaitEvents("Reply to Ada: Thanks! (preset choice)")
+			awaitEvents("Reply to Ada: Thanks!")
 			second.deleteIntent.send()
 			awaitEvents("Dismissed chat Sam")
 		}
 	}
 
 	@Test
+	public fun typedButtonsCheckHandlerKind() {
+		val actions = app.chatNotice("Ada", 1).actions
+		val reply = actions.first()
+		val command = actions.last()
+
+		assertEquals(reply.id, TokiAction.textInput(label = "Reply", target = reply.target).id)
+		assertEquals(command.id, TokiAction.action(label = "Mark read", target = command.target).id)
+		assertTrue(runCatching { TokiAction.action(label = "Reply", target = reply.target) }.exceptionOrNull() is IllegalArgumentException)
+		assertTrue(runCatching { TokiAction.textInput(label = "Mark read", target = command.target) }.exceptionOrNull() is IllegalArgumentException)
+	}
+
+	@Test
+	public fun sameTypedActionRoutesEachButtonAndNotificationIdIndependently() {
+		fun markRead(chat: String): TokiAction {
+			val target = TokiTarget.typedAction(
+				handler = ChatActionHandler::class,
+				action = ChatCommand.MarkAsRead(chatId = chat),
+			)
+			return TokiAction.action(label = "Mark $chat read", target = target)
+		}
+
+		val first = reminderNotice().copy(actions = listOf(markRead("Ada"), markRead("Sam")))
+			.toAndroidNotification(key = "shared", id = 1).getTokiActions()
+		val second = reminderNotice().copy(actions = listOf(markRead("Other")))
+			.toAndroidNotification(key = "shared", id = 2).getTokiActions().single()
+
+		assertEquals(3, (first + second).map { it.pendingIntent }.toSet().size)
+		ActivityScenario.launch(MainActivity::class.java).use {
+			requireNotNull(first[0].pendingIntent).send()
+			awaitEvents("Marked Ada as read")
+			requireNotNull(first[1].pendingIntent).send()
+			awaitEvents("Marked Sam as read")
+			requireNotNull(second.pendingIntent).send()
+			awaitEvents("Marked Other as read")
+		}
+	}
+
+	@Test
+	public fun textInputTargetCannotBeUsedForDismissal() {
+		val notification = app.chatNotice("Ada", 1)
+		val reply = notification.actions.first()
+
+		val failure = runCatching {
+			notification.copy(onDismiss = reply.target).toAndroidNotification(key = "chat/Ada")
+		}.exceptionOrNull()
+
+		assertTrue(failure is IllegalArgumentException)
+		assertEquals("A typed text input target requires a text input", failure?.message)
+	}
+
+	@Test
 	public fun invalidReplyDoesNotOverwriteExistingDismissalTarget() {
-		val first = app.chatNotice("Ada", 1).toAndroidNotification()
+		val first = app.chatNotice("Ada", 1).toAndroidNotification(key = "chat/Ada")
 		val ada = app.chatNotice("Ada", 1)
-		val dismiss = Intent(app, ChatReceiver::class.java).setAction("dismiss").setData(android.net.Uri.parse("toki://chat/Ada")).putExtra(CHAT, "Sam")
+		val dismiss = TokiTarget.typedAction(
+			handler = ChatActionHandler::class,
+			action = ChatCommand.Dismissed(chatId = "Sam"),
+		)
 		val action = ada.actions.first().copy(target = requireNotNull(ada.open))
 		val failure = runCatching {
 			ada.copy(
 				open = null,
-				onDismiss = TokiTarget.broadcast(dismiss),
+				onDismiss = dismiss,
 				actions = listOf(action),
-			).toAndroidNotification()
+			).toAndroidNotification(key = "chat/Ada")
 		}.exceptionOrNull()
 		assertTrue(failure is IllegalArgumentException)
 		ActivityScenario.launch(MainActivity::class.java).use {
@@ -551,7 +609,7 @@ public class NotificationTest {
 		fun ids() = (toki.getActiveNotifications() as ActiveNotifications.Available).entries
 			.filter { it.tag == key }.map { it.id }.toSet()
 
-		val native = app.chatNotice("Ada", 1).toAndroidNotification()
+		val native = app.chatNotice("Ada", 1).toAndroidNotification(key = "chat/Ada")
 		try {
 			manager.notify(key, 17, native)
 			eventually { ids() == setOf(17) }
@@ -708,7 +766,7 @@ public class NotificationTest {
 		assumeTrue(Build.VERSION.SDK_INT >= 26)
 		assertEquals(BlockReason.ChannelMissing, toki.getBlockReason("missing-channel"))
 
-		val registered = app.chatNotice("Ada", 1).toAndroidNotification()
+		val registered = app.chatNotice("Ada", 1).toAndroidNotification(key = "chat/Ada")
 		assertEquals(PostResult.Submitted, toki.postNative(tag = "chat/Ada", id = 1, notification = registered))
 	}
 

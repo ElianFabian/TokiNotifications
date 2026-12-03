@@ -50,7 +50,8 @@ internal class PlaygroundViewModel(
 ) : AndroidViewModel(app) {
 
 	internal val selectedChat = savedState.getStateFlow(CHAT, sampleChats.first())
-	internal val events = app.history().observeEvents()
+	private val eventHistory = app.sampleApplication.eventHistory
+	internal val events = eventHistory.observeEvents()
 
 	private val messages = TokiChannel(id = "messages", name = "Messages", groupId = "social")
 	private val inspectorState = MutableStateFlow<InspectorState?>(null)
@@ -255,7 +256,7 @@ internal class PlaygroundViewModel(
 			toki.post("composer", notice, id = draft.id)
 			val message = submissionMessage(channelId, "Submitted notification ${draft.id}")
 			composerStatus.value = message
-			app.record("Composer · $message")
+			eventHistory.record("Composer · $message")
 		}
 	}
 
@@ -263,7 +264,7 @@ internal class PlaygroundViewModel(
 		notificationWorker.execute {
 			toki.cancelNative(tag = "composer", id = id)
 			composerStatus.value = "Cancellation requested for notification $id"
-			app.record("Composer · Cancelled notification $id")
+			eventHistory.record("Composer · Cancelled notification $id")
 		}
 	}
 
@@ -391,7 +392,7 @@ internal class PlaygroundViewModel(
 			val notice = reminderNotice()
 			toki.post("reminder", notice)
 			val status = submissionMessage(notice.channelId, "Submitted")
-			app.record("Reminder · $status")
+			eventHistory.record("Reminder · $status")
 		}
 	}
 
@@ -404,7 +405,7 @@ internal class PlaygroundViewModel(
 			val notice = app.chatNotice(chat, next)
 			toki.post("chat/$chat", notice)
 			preferences.edit { putInt(revisionKey, next) }
-			app.record(submissionMessage(notice.channelId, "Submitted $chat · message $next"))
+			eventHistory.record(submissionMessage(notice.channelId, "Submitted $chat · message $next"))
 		}
 	}
 
@@ -419,7 +420,7 @@ internal class PlaygroundViewModel(
 			else {
 				"Submitted a regular notification for $chat"
 			}
-			app.record(submissionMessage(notice.channelId, message, notice.bubble?.shortcutId))
+			eventHistory.record(submissionMessage(notice.channelId, message, notice.bubble?.shortcutId))
 		}
 	}
 
@@ -435,7 +436,7 @@ internal class PlaygroundViewModel(
 					Toki.Post(key = "group/$chat", notification = grouped.copy(title = "New message from $chat"))
 				} + Toki.Post(key = "group/summary", notification = grouped.copy(title = "New messages", groupSummary = true)),
 			)
-			app.record(submissionMessage(messages.id, "Submitted messages with a group summary"))
+			eventHistory.record(submissionMessage(messages.id, "Submitted messages with a group summary"))
 		}
 	}
 
@@ -450,19 +451,18 @@ internal class PlaygroundViewModel(
 		val chat = selectedChat.value
 		notificationWorker.execute {
 			toki.cancel("chat/$chat")
-			app.record("App cancelled $chat")
+			eventHistory.record("App cancelled $chat")
 		}
 	}
 
 	internal fun clearHistory() {
 		notificationWorker.execute {
-			val preferences = app.history()
-			synchronized(preferences) { preferences.edit { remove(EVENTS) } }
+			eventHistory.clear()
 		}
 	}
 
 	internal fun permissionResult(granted: Boolean) {
-		app.record(
+		eventHistory.record(
 			if (granted) {
 				"Notification permission granted"
 			}

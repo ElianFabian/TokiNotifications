@@ -93,6 +93,16 @@ def main():
         wait_for("DetailActivity to open from the notification", detail_activity_is_open)
         print("Notification tap opened DetailActivity after process death.", flush=True)
 
+        previous_history = event_history()
+        open_chat_notification_with_app_stopped()
+        tap_text("Mark read")
+        wait_for(
+            "the command handler to mark Ada read",
+            lambda: "Marked Ada as read" in event_history()
+            and event_history() != previous_history,
+        )
+        print("Typed command reached ChatActionHandler after process death.", flush=True)
+
         open_chat_notification_with_app_stopped()
         tap_text("Reply")
         wait_for("inline reply field", lambda: find_node(
@@ -105,7 +115,7 @@ def main():
         shell("input", "text", reply)
         tap("Send reply", lambda attributes: attributes.get("resource-id", "").endswith(":id/remote_input_send"))
         wait_for("the manifest receiver to record the reply", lambda: f"Reply to Ada: {reply}" in event_history())
-        print("Inline reply reached ChatReceiver after process death.", flush=True)
+        print("Inline reply reached ChatActionHandler after process death.", flush=True)
     finally:
         shell("cmd", "statusbar", "collapse", check=False)
 

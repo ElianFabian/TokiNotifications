@@ -1,23 +1,23 @@
 package com.elianfabian.toki.sample
 
-import android.app.Service
 import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
-import android.os.IBinder
+import android.os.Parcelable
+import androidx.core.content.FileProvider
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
-import androidx.core.content.FileProvider
 import androidx.core.graphics.drawable.toBitmap
 import com.elianfabian.toki.Toki
 import com.elianfabian.toki.TokiAction
 import com.elianfabian.toki.TokiBubble
 import com.elianfabian.toki.TokiChannel
+import com.elianfabian.toki.TokiCommandHandler
+import com.elianfabian.toki.TokiEditChoices
 import com.elianfabian.toki.TokiIcon
 import com.elianfabian.toki.TokiImportance
 import com.elianfabian.toki.TokiMessage
@@ -27,26 +27,16 @@ import com.elianfabian.toki.TokiNotification
 import com.elianfabian.toki.TokiPerson
 import com.elianfabian.toki.TokiSemanticAction
 import com.elianfabian.toki.TokiTarget
-import com.elianfabian.toki.TokiTextInput
-import com.elianfabian.toki.TokiEditChoices
-import com.elianfabian.toki.TokiInputSource
-import com.elianfabian.toki.getTokiInputResult
-import com.elianfabian.toki.getTokiInputSource
+import com.elianfabian.toki.TokiTextReplyHandler
 import com.elianfabian.toki.toAndroidIconCompat
 import com.elianfabian.toki.toAndroidPersonCompat
 import java.io.File
 import java.util.concurrent.Executor
 import java.util.concurrent.Executors
+import kotlinx.parcelize.Parcelize
 
 internal const val CHAT = "chat"
-internal const val REPLY = "reply_text"
-
-internal val chatReplyInput = TokiTextInput(
-	resultKey = REPLY,
-	prompt = "Write a reply",
-	choices = listOf("Thanks!", "I’ll reply later"),
-	editChoicesBeforeSending = TokiEditChoices.Enabled,
-)
+internal val chatReplyChoices = listOf("Thanks!", "I’ll reply later")
 
 internal val remindersChannel = TokiChannel(id = "reminders", name = "Sample reminders")
 internal val chatsChannel = TokiChannel(id = "chats", name = "Sample chats")
@@ -146,20 +136,21 @@ internal fun Context.chatNotice(chat: String, revision: Int): TokiNotification =
 
 private fun Context.chatNotice(chat: String, text: String): TokiNotification {
 	val chatUri = Uri.Builder().scheme("toki").authority("chat").appendPath(chat).build()
-	fun event(action: String): Intent {
-		return Intent(this, ChatReceiver::class.java)
-			.setAction(action)
-			.setData(chatUri)
-			.putExtra(CHAT, chat)
-	}
-
 	val open = Intent(this, DetailActivity::class.java).setData(chatUri).putExtra(CHAT, chat)
-	val read = Intent(this, MarkReadService::class.java).setData(chatUri).putExtra(CHAT, chat)
-	val markRead = TokiAction(
-		id = "read", label = "Mark read", target = TokiTarget.service(read),
+	val markReadTarget = TokiTarget.typedAction(
+		handler = ChatActionHandler::class,
+		action = ChatCommand.MarkAsRead(chatId = chat),
+	)
+	val replyTarget = TokiTarget.typedAction(
+		handler = ChatActionHandler::class,
+		action = ChatTextAction.Reply(chatId = chat),
+	)
+	val markRead = TokiAction.action(
+		label = "Mark read",
+		target = markReadTarget,
+	).copy(
 		icon = TokiIcon.Resource(id = R.drawable.ic_chat),
 		semanticAction = TokiSemanticAction.MarkAsRead,
-		showsUserInterface = false,
 	)
 	return TokiNotification(
 		channelId = chatsChannel.id,
@@ -167,13 +158,17 @@ private fun Context.chatNotice(chat: String, text: String): TokiNotification {
 		title = "Chat $chat",
 		text = text,
 		open = TokiTarget.activity(open),
-		onDismiss = TokiTarget.broadcast(event("dismiss")),
+		onDismiss = TokiTarget.typedAction(
+			handler = ChatActionHandler::class,
+			action = ChatCommand.Dismissed(chatId = chat),
+		),
 		actions = listOf(
-			TokiAction(
-				id = "reply",
+			TokiAction.textInput(
 				label = "Reply",
-				target = TokiTarget.broadcast(event("reply")),
-				input = chatReplyInput,
+				target = replyTarget,
+				placeholder = "Write a reply",
+				choices = chatReplyChoices,
+				editChoicesBeforeSending = TokiEditChoices.Enabled,
 			),
 			markRead,
 		),
@@ -181,51 +176,51 @@ private fun Context.chatNotice(chat: String, text: String): TokiNotification {
 	)
 }
 
-public class ChatReceiver : BroadcastReceiver() {
-	public override fun onReceive(context: Context, intent: Intent) {
-		val chat = intent.getStringExtra(CHAT) ?: return
-		when (intent.action) {
-			"dismiss" -> context.record("Dismissed chat $chat")
-			"reply" -> {
-				val reply = intent.getTokiInputResult(REPLY)?.text ?: return
-				val source = intent.getTokiInputSource()
-				val result = goAsync()
-				notificationWorker.execute {
-					try {
-						val choice = if (source == TokiInputSource.Choice) {
-							" (preset choice)"
-						}
-						else {
-							""
-						}
-						context.record("Reply to $chat: $reply$choice")
-						Toki.getInstance().post("chat/$chat", context.chatNotice(chat, "You replied: $reply"))
-					}
-					finally {
-						result.finish()
-					}
-				}
-			}
+public sealed interface ChatCommand : Parcelable {
+	@Parcelize
+	public data class MarkAsRead(public val chatId: String) : ChatCommand
+
+	@Parcelize
+	public data class Dismissed(public val chatId: String) : ChatCommand
+}
+
+public sealed interface ChatTextAction : Parcelable {
+	@Parcelize
+	public data class Reply(public val chatId: String) : ChatTextAction
+}
+
+public class ChatActionHandler : TokiCommandHandler<ChatCommand>, TokiTextReplyHandler<ChatTextAction> {
+	override suspend fun onNotificationAction(context: Context, action: ChatCommand) {
+		val chatService = context.sampleApplication.chatService
+		when (action) {
+			is ChatCommand.MarkAsRead -> chatService.markAsRead(chatId = action.chatId)
+			is ChatCommand.Dismissed -> chatService.record("Dismissed chat ${action.chatId}")
+		}
+	}
+
+	override suspend fun onNotificationTextInputAction(context: Context, action: ChatTextAction, text: String) {
+		val chatService = context.sampleApplication.chatService
+		when (action) {
+			is ChatTextAction.Reply -> chatService.reply(chatId = action.chatId, text = text)
 		}
 	}
 }
 
-public class MarkReadService : Service() {
-	public override fun onBind(intent: Intent?): IBinder? = null
+internal class SampleChatService(private val context: Context, private val history: SampleHistory) {
+	fun record(message: String) {
+		history.record(message)
+	}
 
-	public override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-		val chat = intent?.getStringExtra(CHAT)
-		notificationWorker.execute {
-			try {
-				if (chat != null) {
-					Toki.getInstance().cancel("chat/$chat")
-					record("Service marked $chat as read")
-				}
-			}
-			finally {
-				stopSelf(startId)
-			}
-		}
-		return START_NOT_STICKY
+	fun markAsRead(chatId: String) {
+		Toki.getInstance().cancel(key = "chat/$chatId")
+		record("Marked $chatId as read")
+	}
+
+	fun reply(chatId: String, text: String) {
+		record("Reply to $chatId: $text")
+		Toki.getInstance().post(
+			key = "chat/$chatId",
+			notification = context.chatNotice(chat = chatId, text = "You replied: $text"),
+		)
 	}
 }

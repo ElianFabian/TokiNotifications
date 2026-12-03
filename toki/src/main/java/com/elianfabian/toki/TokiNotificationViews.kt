@@ -22,6 +22,18 @@ public fun TokiNotification.toAndroidNotificationBuilder(context: Context): Noti
 	return buildValidatedNotification(context).toAndroidNotificationBuilder(context)
 }
 
+/** Builds an editable framework notification with the identity used to route its typed actions. */
+@RequiresApi(24)
+public fun TokiNotification.toAndroidNotificationBuilder(
+	context: Context,
+	key: String,
+	id: Int = DEFAULT_NOTIFICATION_ID,
+): Notification.Builder {
+	validateNotification(this)
+	val bound = NotificationActionIdentity(key = key, id = id).bind(this)
+	return bound.buildValidatedNotification(context).toAndroidNotificationBuilder(context)
+}
+
 /**
  * Loads an existing notification into an AndroidX builder for editing.
  * Use [toAndroidNotificationBuilder] on API 24+ to retain framework-only fields.

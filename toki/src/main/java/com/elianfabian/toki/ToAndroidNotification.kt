@@ -18,6 +18,12 @@ public fun TokiNotification.toAndroidNotification(): Notification {
 	return buildValidatedNotification()
 }
 
+/** Builds this notification with the identity used to route its typed actions. */
+public fun TokiNotification.toAndroidNotification(key: String, id: Int = DEFAULT_NOTIFICATION_ID): Notification {
+	validateNotification(this)
+	return NotificationActionIdentity(key = key, id = id).bind(this).buildValidatedNotification()
+}
+
 internal fun validateNotification(notification: TokiNotification) {
 	require(notification.channelId.isNotBlank()) { "Channel ID must not be blank" }
 	require(notification.smallIcon != 0) { "A small icon resource is required" }
@@ -77,6 +83,7 @@ internal fun validateNotification(notification: TokiNotification) {
 			it.reply?.let { reply ->
 				validateTextInput(reply.input)
 				validateTarget(reply.target, reply = true)
+				validateHandlerTextInput(reply.target, reply.input)
 			}
 		}
 	}
@@ -93,9 +100,11 @@ internal fun validateNotification(notification: TokiNotification) {
 }
 
 private fun validateActions(actions: List<TokiAction>) {
-	val actionIds = mutableSetOf<String>()
+	val automaticIds = mutableMapOf<String, Boolean>()
 	for (action in actions) {
-		require(actionIds.add(action.id)) { "Duplicate action ID: ${action.id}" }
+		val automatic = (action.target as? TokiTarget.Handler)?.actionType == action.id
+		val previous = automaticIds.put(action.id, automatic)
+		require(previous == null || previous && automatic) { "Duplicate action ID: ${action.id}" }
 		validateAction(action)
 	}
 }
@@ -104,12 +113,22 @@ private fun validateAction(action: TokiAction) {
 	require(action.id.isNotBlank()) { "Action ID must not be blank" }
 	require(!action.isContextual || action.icon != null) { "Contextual actions require an icon" }
 	val inputs = action.allInputs()
+	val target = action.target
+	validateHandlerTextInput(target, inputs.singleOrNull())
 	val resultKeys = mutableSetOf<String>()
 	for (input in inputs) {
 		validateTextInput(input)
 		require(resultKeys.add(input.resultKey)) { "Duplicate reply result key: ${input.resultKey}" }
 	}
-	validateTarget(action.target, reply = inputs.isNotEmpty())
+	validateTarget(target, reply = inputs.isNotEmpty())
+}
+
+private fun validateHandlerTextInput(target: TokiTarget, input: TokiTextInput?) {
+	if (target is TokiTarget.Handler && target.kind == ActionHandlerKind.TextReply) {
+		require(input?.resultKey == ACTION_REPLY_RESULT_KEY && !input.isDataOnly) {
+			"A typed reply requires its original text input result key"
+		}
+	}
 }
 
 /**
@@ -119,6 +138,16 @@ private fun validateAction(action: TokiAction) {
 public fun TokiNotification.toAndroidNotificationCompatBuilder(context: Context): NotificationCompat.Builder {
 	validateNotification(this)
 	return buildCompatBuilder(context, actionKey = null)
+}
+
+/** Builds an AndroidX notification with the identity used to route its typed actions. */
+public fun TokiNotification.toAndroidNotificationCompatBuilder(
+	context: Context,
+	key: String,
+	id: Int = DEFAULT_NOTIFICATION_ID,
+): NotificationCompat.Builder {
+	validateNotification(this)
+	return NotificationActionIdentity(key = key, id = id).bind(this).buildCompatBuilder(context, actionKey = null)
 }
 
 internal fun TokiNotification.buildValidatedNotification(app: Context = TokiInitializer.appContext): Notification {

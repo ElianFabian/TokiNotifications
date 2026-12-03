@@ -1,6 +1,7 @@
 plugins {
 	id("com.android.application")
 	id("org.jetbrains.kotlin.plugin.compose")
+	id("org.jetbrains.kotlin.plugin.parcelize")
 }
 
 android {
@@ -24,6 +25,7 @@ kotlin {
 }
 
 dependencies {
+	implementation("org.jetbrains.kotlin:kotlin-parcelize-runtime:2.2.21")
 	implementation(project(":toki"))
 	implementation(project(":toki-extensions"))
 	implementation("androidx.core:core-ktx:1.17.0")

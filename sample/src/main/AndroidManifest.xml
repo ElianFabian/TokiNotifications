@@ -1,23 +1,29 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest
+    xmlns:android="http://schemas.android.com/apk/res/android">
+
     <application
+        android:name=".SampleApplication"
         android:icon="@android:drawable/ic_dialog_email"
         android:label="Toki Notifications"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
-        <activity android:name=".MainActivity" android:exported="true">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".DetailActivity" android:exported="false" />
+        <activity
+            android:name=".DetailActivity"
+            android:exported="false" />
         <activity
             android:name=".BubbleChatActivity"
             android:allowEmbedded="true"
             android:documentLaunchMode="always"
             android:exported="false"
             android:resizeableActivity="true" />
-        <receiver android:name=".ChatReceiver" android:exported="false" />
-        <service android:name=".MarkReadService" android:exported="false" />
+
         <provider
             android:name=".SampleAttachmentProvider"
             android:authorities="${applicationId}.attachments"

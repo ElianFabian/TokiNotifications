@@ -213,7 +213,8 @@ public class DetailActivity : ComponentActivity() {
 			return
 		}
 		if (savedInstanceState == null) {
-			record("Opened chat $chat")
+			val chatService = sampleApplication.chatService
+			chatService.record("Opened chat $chat")
 		}
 		setContent {
 			SampleTheme { DetailScreen(chat, onBack = ::finish) }

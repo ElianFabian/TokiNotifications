@@ -50,7 +50,8 @@ internal object AndroidToki : Toki {
 
 	private val notificationQueue = NotificationQueue(
 		publish = { key, id, notification ->
-			submitNative(tag = key, id = id, notification = notification.buildValidatedNotification())
+			val bound = NotificationActionIdentity(key = key, id = id).bind(notification)
+			submitNative(tag = key, id = id, notification = bound.buildValidatedNotification())
 		},
 	)
 
@@ -99,7 +100,7 @@ internal object AndroidToki : Toki {
 	override fun post(key: String, notification: TokiNotification, id: Int): PostResult {
 		requireValidKey(key)
 		return notificationQueue.publishImmediately(key = key, id = id) {
-			submitNative(tag = key, id = id, notification = notification.toAndroidNotification())
+			submitNative(tag = key, id = id, notification = notification.toAndroidNotification(key = key, id = id))
 		}
 	}
 

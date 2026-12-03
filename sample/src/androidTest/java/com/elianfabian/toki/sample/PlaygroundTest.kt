@@ -346,16 +346,16 @@ public class PlaygroundTest {
 	}
 
 	@Test
-	public fun markReadServiceRemovesThePostedChat() {
+	public fun markReadCommandRemovesThePostedChat() {
 		val key = "chat/Ada"
-		val notification = app.chatNotice("Ada", 1).toAndroidNotification()
+		val notification = app.chatNotice("Ada", 1).toAndroidNotification(key = key)
 		toki.postNative(tag = key, id = 1, notification = notification)
 		if (Build.VERSION.SDK_INT >= 23) {
 			compose.waitUntil(5_000) { manager.activeNotifications.any { it.tag == "$key" } }
 		}
 		requireNotNull(NotificationCompat.getAction(notification, 1)?.actionIntent).send()
 		compose.waitUntil(5_000) {
-			app.history().getString(EVENTS, "").orEmpty().contains("Service marked Ada as read")
+			app.history().getString(EVENTS, "").orEmpty().contains("Marked Ada as read")
 		}
 		if (Build.VERSION.SDK_INT >= 23) {
 			compose.waitUntil(5_000) { manager.activeNotifications.none { it.tag == "$key" } }

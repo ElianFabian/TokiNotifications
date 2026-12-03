@@ -4,10 +4,12 @@ import android.app.Notification
 import android.app.PendingIntent
 import android.content.Intent
 import android.os.Bundle
+import android.os.Parcelable
 import androidx.annotation.ColorInt
 import androidx.annotation.DrawableRes
 import androidx.core.app.NotificationCompat
 import androidx.core.content.pm.ShortcutInfoCompat
+import kotlin.reflect.KClass
 import kotlin.time.Duration
 
 public enum class TokiImportance { Min, Low, Default, High }
@@ -59,6 +61,15 @@ public sealed class TokiTarget {
 	internal class Broadcast(requestCode: Int, tokenOptions: TokiPendingIntentOptions, internal val intent: Intent) :
 		Managed(requestCode = requestCode, tokenOptions = tokenOptions)
 
+	internal class Handler(
+		internal val kind: ActionHandlerKind,
+		internal val handlerName: String,
+		internal val action: Parcelable,
+		internal val identity: List<String>? = null,
+	) : Managed(requestCode = 0, tokenOptions = TokiPendingIntentOptions()) {
+		internal val actionType: String get() = action.javaClass.name
+	}
+
 	internal class Service(
 		requestCode: Int,
 		tokenOptions: TokiPendingIntentOptions,
@@ -104,6 +115,23 @@ public sealed class TokiTarget {
 			tokenOptions: TokiPendingIntentOptions = TokiPendingIntentOptions(),
 		): TokiTarget = Broadcast(requestCode = requestCode, tokenOptions = tokenOptions, intent = Intent(intent))
 
+		/** Creates a command target. Posting supplies the notification identity. */
+		public fun <A : Parcelable> typedAction(
+			handler: KClass<out TokiCommandHandler<A>>,
+			action: A,
+		): TokiTarget {
+			return Handler(kind = ActionHandlerKind.Command, handlerName = actionHandlerName(handler.java), action = action)
+		}
+
+		/** Creates a typed destination for [TokiAction.textInput]. */
+		@JvmName("typedTextAction")
+		public fun <A : Parcelable> typedAction(
+			handler: KClass<out TokiTextReplyHandler<A>>,
+			action: A,
+		): TokiTarget {
+			return Handler(kind = ActionHandlerKind.TextReply, handlerName = actionHandlerName(handler.java), action = action)
+		}
+
 		public fun service(
 			intent: Intent,
 			requestCode: Int = 0,
@@ -140,7 +168,51 @@ public data class TokiAction(
 	public val emphasisHint: TokiActionEmphasis? = null,
 	/** Preferred visual treatment for promoted notifications on API 37+. */
 	public val styleHint: TokiActionStyle? = null,
-)
+) {
+	public companion object {
+		/** Creates a button from a [TokiTarget.typedAction] bound to a [TokiCommandHandler]. */
+		public fun action(
+			label: CharSequence,
+			target: TokiTarget,
+		): TokiAction {
+			require(target is TokiTarget.Handler && target.kind == ActionHandlerKind.Command) {
+				"An action button requires a typed command target"
+			}
+			return TokiAction(
+				id = target.actionType,
+				label = label,
+				target = target,
+				showsUserInterface = false,
+			)
+		}
+
+		/** Creates a text input button from a [TokiTarget.typedAction] bound to a [TokiTextReplyHandler]. */
+		public fun textInput(
+			label: CharSequence,
+			target: TokiTarget,
+			placeholder: CharSequence = label,
+			choices: List<CharSequence> = emptyList(),
+			editChoicesBeforeSending: TokiEditChoices = TokiEditChoices.Automatic,
+		): TokiAction {
+			require(target is TokiTarget.Handler && target.kind == ActionHandlerKind.TextReply) {
+				"A text input button requires a typed text input target"
+			}
+			return TokiAction(
+				id = target.actionType,
+				label = label,
+				target = target,
+				input = TokiTextInput(
+					resultKey = ACTION_REPLY_RESULT_KEY,
+					prompt = placeholder,
+					choices = choices,
+					editChoicesBeforeSending = editChoicesBeforeSending,
+				),
+				semanticAction = TokiSemanticAction.Reply,
+				showsUserInterface = false,
+			)
+		}
+	}
+}
 
 public enum class TokiActionEmphasis(internal val value: Int) {
 	Auto(value = Notification.Action.EMPHASIS_AUTO),

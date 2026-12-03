@@ -170,15 +170,49 @@ public fun TokiTarget.toAndroidPendingIntent(context: Context, forReply: Boolean
 	return context.token(this, reply = forReply)
 }
 
+/** Creates a standalone token with a key distinct from other independently used targets. */
+public fun TokiTarget.toAndroidPendingIntent(
+	context: Context,
+	key: String,
+	id: Int = DEFAULT_NOTIFICATION_ID,
+	forReply: Boolean = false,
+): PendingIntent {
+	val bound = NotificationActionIdentity(key = key, id = id).bindTarget(this, placement = listOf("standalone"))
+	return bound.toAndroidPendingIntent(context, forReply)
+}
+
 /** Looks up a managed token without creating or changing it. An imported token is returned directly. */
 public fun TokiTarget.findAndroidPendingIntent(context: Context, forReply: Boolean = false): PendingIntent? {
 	validateTarget(this, reply = forReply)
 	return context.resolveToken(this, reply = forReply, lookupOnly = true)
 }
 
+/** Looks up a standalone token under the key used to create it. */
+public fun TokiTarget.findAndroidPendingIntent(
+	context: Context,
+	key: String,
+	id: Int = DEFAULT_NOTIFICATION_ID,
+	forReply: Boolean = false,
+): PendingIntent? {
+	val bound = NotificationActionIdentity(key = key, id = id).bindTarget(this, placement = listOf("standalone"))
+	return bound.findAndroidPendingIntent(context, forReply)
+}
+
 /** Cancels the matching token if one already exists. Returns whether a token was found. */
 public fun TokiTarget.cancelPendingIntent(context: Context, forReply: Boolean = false): Boolean {
 	val token = findAndroidPendingIntent(context, forReply = forReply) ?: return false
+	token.cancel()
+	return true
+}
+
+/** Cancels a standalone token under the key used to create it. */
+public fun TokiTarget.cancelPendingIntent(
+	context: Context,
+	key: String,
+	id: Int = DEFAULT_NOTIFICATION_ID,
+	forReply: Boolean = false,
+): Boolean {
+	val token = findAndroidPendingIntent(context, key = key, id = id, forReply = forReply) ?: return false
 	token.cancel()
 	return true
 }
@@ -197,6 +231,11 @@ internal fun validateTarget(target: TokiTarget?, reply: Boolean = false) {
 	}
 	if (target is TokiTarget.Service && target.foreground) {
 		require(Build.VERSION.SDK_INT >= 26) { "Foreground service targets require API 26" }
+	}
+	if (target is TokiTarget.Handler) {
+		require(!reply || target.kind == ActionHandlerKind.TextReply) { "A command cannot accept a reply input" }
+		require(reply || target.kind != ActionHandlerKind.TextReply) { "A typed text input target requires a text input" }
+		return
 	}
 	if (reply) {
 		when (target) {
@@ -247,6 +286,7 @@ private fun Context.resolveManagedToken(target: TokiTarget.Managed, reply: Boole
 			PendingIntent.getActivities(this, target.requestCode, target.intents.toTypedArray(), flags, target.options)
 		}
 		is TokiTarget.Broadcast -> PendingIntent.getBroadcast(this, target.requestCode, target.intent, flags)
+		is TokiTarget.Handler -> PendingIntent.getBroadcast(this, target.requestCode, target.toActionIntent(this), flags)
 		is TokiTarget.Service -> if (target.foreground && Build.VERSION.SDK_INT >= 26) {
 			PendingIntent.getForegroundService(this, target.requestCode, target.intent, flags)
 		}

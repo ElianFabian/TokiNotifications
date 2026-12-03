@@ -6,6 +6,8 @@
 
 ## Typed notification actions
 
+Toki now provides `TokiTarget.typedAction`, with `TokiAction.action` and `TokiAction.textInput` to present typed targets as buttons. See the [implemented API and sample](../../README.md#typed-actions-and-replies). The earlier proposals below document the alternatives considered.
+
 ### Candidate for the first prototype: parcelable commands and typed replies
 
 These examples sketch a proposed API. The app uses Kotlin Parcelize for its command classes. Toki would supply the two interfaces and the base receiver.
@@ -107,6 +109,16 @@ abstract class TokiActionReceiver : BroadcastReceiver() {
 ```
 
 Scope the prototype to one text field per button. The reply target owns the prompt, internal result key and PendingIntent mutability. Test that a normal command reaches only the normal callback, that a missing result never triggers a reply, and that replying to the older of two chats after process recreation delivers its chat ID and the submitted text together. This design can be prototyped without a custom compiler or Gradle plugin.
+
+### Transport and action identity review
+
+Prefer factories on `TokiAction` for the prototype. A `command` factory can supply the broadcast target, and a `textReply` factory can construct the complete action, including its `TokiTextInput`. In the current model, adding a broadcast target alone leaves the action's input unset. An app-owned, non-exported manifest receiver can resolve repositories from its application context and hand work off promptly. [Toki action model](../../toki/src/main/java/com/elianfabian/toki/TokiNotification.kt) · [Android broadcast receiver lifecycle](https://developer.android.com/develop/background-work/background-tasks/broadcasts).
+
+Each target needs a distinct Android identity when multiple buttons can be active at once. Use an explicit receiver and place the identity in the intent data. Keeping it on the target also supports standalone action and notification conversions, which receive no posting key. Use separate delivery paths for plain commands and replies, with mutable tokens reserved for replies on versions that support them. [Android PendingIntent identity](https://developer.android.com/reference/android/app/PendingIntent) · [Direct reply actions](https://developer.android.com/develop/ui/compose/notifications/create-notification#reply-action).
+
+Keep the command transport replaceable inside Toki. Android documents cases where a system component modifying extras can discard an app-defined parcelable. Telegram's reply receiver uses primitive identifiers and reads the text from RemoteInput separately. For a `Parcelable` prototype, set the receiver's class loader before reading extras and use `IntentCompat.getParcelableExtra`. Exercise missing payloads, obsolete commands after an app upgrade and two simultaneous chats before committing to the transport. A versioned bundle of primitive fields is the fallback if the transport proves unreliable. [Android parcelables across processes](https://developer.android.com/guide/components/activities/parcelables-and-bundles#sending-between-processes) · [AndroidX parcelable decoding](https://developer.android.com/reference/androidx/core/content/IntentCompat) · [Telegram reply receiver](https://github.com/TelegramMessenger/Telegram-Android/blob/master/TMessagesProj/src/main/java/org/telegram/messenger/WearReplyReceiver.java#L418-L457).
+
+An isolated sample APK added an app-defined `Parcelable` with a chat ID and version field to the existing reply intent. Entering a unique reply in the shade reached the manifest receiver with both fields and the submitted text on API 24 and API 35. The host verified the sample process was absent before sending the reply. It used `am kill` on API 35 and terminated the verified sample PID under its own UID on API 24. The receiver recorded success only after validating both fields. This exercises the transport with the current APK and a single chat. The proposed public factories and compatibility across app versions still need their own tests. [Cold-start test used for the UI sequence](../../.github/scripts/check-notification-cold-start.py).
 
 ### Alternative: commands with an action handler
 

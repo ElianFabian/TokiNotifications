@@ -68,7 +68,8 @@ public interface Toki {
 			validateNotification(it.notification)
 		}
 		val prepared = entries.map {
-			NativePost(tag = it.key, id = it.id, notification = it.notification.buildValidatedNotification())
+			val bound = NotificationActionIdentity(key = it.key, id = it.id).bind(it.notification)
+			NativePost(tag = it.key, id = it.id, notification = bound.buildValidatedNotification())
 		}
 		return postAllNative(prepared)
 	}

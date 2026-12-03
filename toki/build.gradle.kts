@@ -8,6 +8,7 @@ android {
 
 	defaultConfig {
 		minSdk = 21
+		consumerProguardFiles("consumer-rules.pro")
 		aarMetadata {
 			// Newer framework calls are runtime-gated and the public models use Toki types.
 			minCompileSdk = 36
