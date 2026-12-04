@@ -11,8 +11,8 @@ run_tests() {
 report_crash() {
     {
         printf '\n### Android crash diagnostics\n\n```text\n'
-        adb logcat -b crash -d -t 80 || true
-        adb logcat -b events -d -s am_crash am_kill am_proc_died | tail -n 40 || true
+        timeout 10s adb logcat -b crash -d -t 80 || true
+        timeout 10s adb logcat -b events -d -s am_crash am_kill am_proc_died | tail -n 40 || true
         printf '```\n'
     } | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
 }
@@ -23,15 +23,23 @@ run_suite() {
     fi
 
     report_crash
-    if grep -q 'Starting 0 tests on ' "$log" &&
-       grep -q 'Instrumentation run failed due to Process crashed' "$log" &&
-       ! grep -Eq 'Starting [1-9][0-9]* tests on ' "$log"; then
-        echo "Instrumentation exited before running any tests. Retrying once."
-        if run_tests "$@"; then
-            return 0
-        fi
-        report_crash
+    if ! grep -q 'Starting 0 tests on ' "$log" || grep -Eq 'Starting [1-9][0-9]* tests on ' "$log"; then
+        return 1
     fi
+
+    if grep -q 'Failed to install-write all apks' "$log" && grep -q 'ShellCommandUnresponsiveException' "$log"; then
+        echo "ADB stopped responding during APK installation. Reconnecting and retrying once."
+        timeout 15s adb reconnect && timeout 30s adb wait-for-device || return 1
+    elif grep -q 'Instrumentation run failed due to Process crashed' "$log"; then
+        echo "Instrumentation exited before running any tests. Retrying once."
+    else
+        return 1
+    fi
+
+    if run_tests "$@"; then
+        return 0
+    fi
+    report_crash
     return 1
 }
 
