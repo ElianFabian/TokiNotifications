@@ -136,7 +136,7 @@ public fun readTokiMessages(bundles: Array<out Parcelable>?, context: Context): 
 	Notification.MessagingStyle.Message.getMessagesFromBundleArray(bundles).map { it.toTokiMessage(context) }
 
 /** Returns the messaging style configured on this notification. */
-public fun TokiNotification.getMessagingStyle(): TokiMessagingStyle? = style as? TokiMessagingStyle
+public fun TokiNotification.getMessagingStyle(): TokiMessagingStyle? = style.template as? TokiMessagingStyle
 
 /** Extracts messaging metadata from a platform or AndroidX-built notification. */
 public fun Notification.getMessagingStyle(): TokiMessagingStyle? {

@@ -2,7 +2,7 @@
 
 ## Foreground notifications for persistent work
 
-Toki now supports app-owned foreground services and offers an optional WorkManager integration. Service keys are reusable and persist without expiration. The WorkManager integration uses the worker's request ID and removes finished assignments. See the [foreground notification API](public-api.md#foreground-notifications) and [foreground service comparison](research.md#foreground-service-notifications-in-open-source-projects).
+Toki now supports app-owned foreground services and includes its WorkManager integration in the main module. Service keys are reusable and persist without expiration. The WorkManager integration uses the worker's request ID and removes finished assignments. See the [foreground notification API](public-api.md#foreground-notifications) and [foreground service comparison](research.md#foreground-service-notifications-in-open-source-projects).
 
 ## Typed notification actions
 
@@ -151,7 +151,7 @@ Acceptance cases: post actions for two chats with the same button ID, terminate 
 
 ## Compiler-generated action blocks
 
-**Pending.** The current library takes intent targets for buttons and inline replies. The proposed optional plugin adds `TokiTarget.block { … }` wherever a notification is constructed, including in a ViewModel, a controller or a top-level function. The app writes the action next to the button. The Kotlin compiler plugin analyzes the block and rewrites the call. The Gradle integration packages the generated components and contributes their declarations to the merged manifest.
+**Deferred.** Typed handlers cover the supported action and reply workflows. Revisit compiler-generated blocks when there is a concrete use case beyond those handlers. The proposed optional plugin adds `TokiTarget.block { … }` wherever a notification is constructed, including in a ViewModel, a controller or a top-level function. The app writes the action next to the button. The Kotlin compiler plugin analyzes the block and rewrites the call. The Gradle integration packages the generated components and contributes their declarations to the merged manifest.
 
 ### Captures and owner lifetime
 
@@ -419,3 +419,7 @@ Before promoting blocks to the public API, verify these cases on a device.
 Observe the effective app locale while the process is alive and reconcile on startup for changes made while it was closed. Support apps with private locale overrides. LocaleEasy is a design reference only. The feature must work independently of it.
 
 **Acceptance example.** With the device in English, switch the app to Spanish while a chat is active and its channel is muted. Its reply prompt and channel label should switch to Spanish, its messages should keep their original wording, and the channel should stay muted. Refresh the existing entry silently. Skip entries whose active state cannot be established, and exercise the dismissal race before promising stronger guarantees. See the [locale design and prototype cases](api-proposal.md#changes-to-the-app-language).
+
+## Library distribution
+
+The three artifacts have release publications, a shared MIT license and a Kotlin binary API check. The standalone release consumer exercises R8 and delivery after an application upgrade. See the [installation and release verification instructions](../../README.md#installation). The main module includes WorkManager. JitPack distributes all three modules. Only `toki-extensions` also depends on ActivityProvider.

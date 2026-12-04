@@ -9,6 +9,7 @@ import androidx.core.app.NotificationCompat
 import com.elianfabian.toki.ForegroundNotificationIds.Kind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -27,6 +28,22 @@ import java.util.concurrent.TimeUnit
 @Config(sdk = [21, 35])
 public class ForegroundNotificationIdsTest {
 	private val app: Application = RuntimeEnvironment.getApplication()
+
+	@Test
+	public fun failedPreparationPreservesOnlyPreviouslyCommittedAssignments() {
+		TokiInitializer().create(app)
+		withStore { ids ->
+			val store = TokiForegroundWorkNotifications(ids = ids)
+			val workId = UUID.randomUUID()
+			val valid = TokiNotification(channelId = "exports", smallIcon = android.R.drawable.ic_dialog_info, title = "Export")
+			val invalid = valid.copy(smallIcon = 0)
+			assertThrows(IllegalArgumentException::class.java) { store.prepare(workId = workId, notification = invalid) }
+			assertTrue(store.assignments().isEmpty())
+			val existing = store.prepare(workId = workId, notification = valid)
+			assertThrows(IllegalArgumentException::class.java) { store.prepare(workId = workId, notification = invalid) }
+			assertEquals(mapOf(workId to existing.id), store.assignments())
+		}
+	}
 
 	@Test
 	public fun assignmentsSurviveReopeningAndSeparateServiceAndWorkerOwners() {

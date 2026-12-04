@@ -26,7 +26,7 @@ public data class TokiProgressStyle(
 	public val endIcon: TokiIcon? = null,
 	public val trackerIcon: TokiIcon? = null,
 	public val styledByProgress: Boolean = true,
-) {
+) : TokiNotificationLayout {
 	/** The total segment length, or 100 when no segments are specified. */
 	public val max: Int
 		get() {

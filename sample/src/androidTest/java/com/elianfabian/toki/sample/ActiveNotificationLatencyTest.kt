@@ -145,7 +145,7 @@ public class ActiveNotificationLatencyTest {
 							}
 							Scenario.PostProgressBurst, Scenario.EnqueueProgressBurst, Scenario.PostProgressBatch4, Scenario.EnqueueProgressBatch4 -> {
 								for (value in queueFinalProgress / 4..queueFinalProgress step queueFinalProgress / 4) {
-									val progress = base.copy(title = "progress-$value", progress = TokiProgress.Determinate(value = value))
+									val progress = base.copy(title = "progress-$value", style = TokiProgress.Determinate(value = value))
 									for (tag in keys) {
 										if (enqueue) {
 											toki.enqueue(key = tag, notification = progress)

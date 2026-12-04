@@ -428,7 +428,7 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 | `Notification build()` | — | Implemented | — | TokiNotification.toAndroidNotification |
 | `NotificationCompat.Builder clearActions()` | — | Partial | [P2 · M](README.md#actions) | TokiAction covers presentation and typed inputs. Extenders and newer style hints use interop |
 | `NotificationCompat.Builder clearInvisibleActions()` | — | Implemented | — | TokiNotification.invisibleActions |
-| `NotificationCompat.Builder clearPeople()` | — | Implemented | — | TokiNotification.withoutPeople returns a draft with no notification-level people |
+| `NotificationCompat.Builder clearPeople()` | — | Implemented | — | TokiNotification.copy(people = emptyList()) returns a draft with no notification-level people |
 | `android.widget.RemoteViews createBigContentView()` | — | Implemented | — | Notification.createTokiContentView generates collapsed, expanded and heads-up views |
 | `android.widget.RemoteViews createContentView()` | — | Implemented | — | Notification.createTokiContentView generates collapsed, expanded and heads-up views |
 | `android.widget.RemoteViews createHeadsUpContentView()` | — | Implemented | — | Notification.createTokiContentView generates collapsed, expanded and heads-up views |

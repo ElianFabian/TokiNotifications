@@ -29,7 +29,10 @@ internal class ForegroundNotificationIds(context: Context) : SQLiteOpenHelper(co
 		error("Unsupported foreground ID database upgrade: $oldVersion to $newVersion")
 	}
 
-	fun getOrCreate(kind: Kind, key: String): Int {
+	fun getOrCreate(kind: Kind, key: String): Int = withId(kind = kind, key = key) { it }
+
+	/** Commit a new assignment only after its notification has been prepared successfully. */
+	fun <T> withId(kind: Kind, key: String, prepare: (Int) -> T): T {
 		val db = writableDatabase
 		db.beginTransaction()
 		try {
@@ -47,9 +50,9 @@ internal class ForegroundNotificationIds(context: Context) : SQLiteOpenHelper(co
 				put("kind", kind.value)
 				put("key", key)
 			})
-			val id = toNotificationId(sequence)
+			val result = prepare(toNotificationId(sequence))
 			db.setTransactionSuccessful()
-			return id
+			return result
 		}
 		finally {
 			db.endTransaction()

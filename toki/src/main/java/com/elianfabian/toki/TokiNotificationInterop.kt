@@ -48,9 +48,6 @@ public fun Notification.withAndroidFlags(mask: Int, enabled: Boolean): Notificat
 	}
 }
 
-/** Returns a Toki draft with its notification-level people removed. */
-public fun TokiNotification.withoutPeople(): TokiNotification = copy(people = emptyList())
-
 /** Applies AndroidX's 5,120-code-unit limit while preserving spans. Android can shorten the result further. */
 public fun CharSequence.limitToAndroidXNotificationLength(): CharSequence {
 	return if (length <= 5_120) {

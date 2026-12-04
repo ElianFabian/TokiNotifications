@@ -1,0 +1,13 @@
+<manifest
+    xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <queries>
+        <package android:name="com.elianfabian.toki.consumer" />
+    </queries>
+
+    <application android:label="Toki release consumer">
+        <activity
+            android:name=".UpgradeActivity"
+            android:exported="true" />
+    </application>
+</manifest>

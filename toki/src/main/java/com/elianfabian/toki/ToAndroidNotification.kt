@@ -27,16 +27,10 @@ public fun TokiNotification.toAndroidNotification(key: String, id: Int = DEFAULT
 internal fun validateNotification(notification: TokiNotification) {
 	require(notification.channelId.isNotBlank()) { "Channel ID must not be blank" }
 	require(notification.smallIcon != 0) { "A small icon resource is required" }
-	require(notification.progressStyle == null || (notification.style == null && notification.progress == null)) {
-		"Segmented progress cannot be combined with another style or progress bar"
-	}
-	notification.progressStyle?.validate()
-	require(notification.metricStyle == null || (notification.style == null && notification.progress == null && notification.progressStyle == null)) {
-		"Metrics cannot be combined with another style or progress bar"
-	}
-	notification.metricStyle?.validate()
-	(notification.style as? TokiCallStyle)?.validateTargets()
-	(notification.style as? TokiMediaStyle)?.let {
+	(notification.style as? TokiProgressStyle)?.validate()
+	(notification.style as? TokiMetricStyle)?.validate()
+	(notification.style.template as? TokiCallStyle)?.validateTargets()
+	(notification.style.template as? TokiMediaStyle)?.let {
 		require(it.compactActionIndices.size <= 3 && it.compactActionIndices.all { index -> index in notification.actions.indices }) {
 			"Media style requires up to three valid compact action indices"
 		}
@@ -48,8 +42,7 @@ internal fun validateNotification(notification: TokiNotification) {
 		"Notification shortcut and shortcut ID must match"
 	}
 	require(notification.locusId?.isNotBlank() != false) { "Locus ID must not be blank" }
-	require(notification.bubble == null || notification.shortcutBubble == null) { "Choose an explicit activity or shortcut-only bubble" }
-	val bubbleShortcutId = notification.bubble?.shortcutId ?: notification.shortcutBubble?.shortcutId
+	val bubbleShortcutId = notification.bubble?.shortcutId
 	val notificationShortcutId = shortcutId ?: shortcut?.id
 	require(notificationShortcutId == null || bubbleShortcutId == null || notificationShortcutId == bubbleShortcutId) {
 		"Notification and bubble must use the same shortcut ID"
@@ -67,9 +60,6 @@ internal fun validateNotification(notification: TokiNotification) {
 		) { "A full-screen notification requires an activity target" }
 	}
 	validateTarget(notification.bubble?.onDismiss)
-	if (Build.VERSION.SDK_INT >= 30) {
-		validateTarget(notification.shortcutBubble?.onDismiss)
-	}
 	if (Build.VERSION.SDK_INT >= 26) {
 		validateTarget(notification.tv?.open)
 		validateTarget(notification.tv?.onDismiss)
@@ -152,16 +142,16 @@ public fun TokiNotification.toAndroidNotificationCompatBuilder(
 
 internal fun TokiNotification.buildValidatedNotification(app: Context = TokiInitializer.appContext): Notification {
 	val actionKey = nativeActionKey(actions)
-	val semanticProgress = progressStyle?.takeIf { Build.VERSION.SDK_INT >= 37 && it.hasSemanticStyles }
+	val semanticProgress = (style as? TokiProgressStyle)?.takeIf { Build.VERSION.SDK_INT >= 37 && it.hasSemanticStyles }
 	val notification = buildCompatBuilder(app, actionKey, skipProgressStyle = semanticProgress != null).build()
-	val suppressibleBubble = if (Build.VERSION.SDK_INT >= 31 && (bubble?.suppressible == true || shortcutBubble?.suppressible == true)) {
+	val suppressibleBubble = if (Build.VERSION.SDK_INT >= 31 && bubble?.suppressible == true) {
 		notification.bubbleMetadata?.toSuppressibleBubble()
 	}
 	else {
 		null
 	}
 	val nativeMetricStyle = if (Build.VERSION.SDK_INT >= 37) {
-		metricStyle?.toAndroidMetricStyle()
+		(style as? TokiMetricStyle)?.toAndroidMetricStyle()
 	}
 	else {
 		null
@@ -193,6 +183,8 @@ private fun TokiNotification.buildCompatBuilder(
 	actionKey: String?,
 	skipProgressStyle: Boolean = false,
 ): NotificationCompat.Builder {
+	val shortcutBubble = bubble as? TokiShortcutBubble
+	val progressStyle = style as? TokiProgressStyle
 	val builder = NotificationCompat.Builder(app, channelId)
 		.setSmallIcon(smallIcon, smallIconLevel ?: 0)
 		.setContentTitle(title)
@@ -356,8 +348,8 @@ private fun TokiNotification.buildCompatBuilder(
 	if (Build.VERSION.SDK_INT >= 24 && remoteInputHistory.isNotEmpty()) {
 		builder.setRemoteInputHistory(remoteInputHistory.toTypedArray())
 	}
-	style?.applyToAndroidNotificationCompatBuilder(app, builder)
-	if (bubble != null) {
+	style.template?.applyToAndroidNotificationCompatBuilder(app, builder)
+	if (bubble is TokiBubble) {
 		if (Build.VERSION.SDK_INT >= 29) {
 			// System UI supplies launch information when opening the bubble.
 			val flags = PendingIntent.FLAG_UPDATE_CURRENT or
@@ -422,7 +414,7 @@ private fun TokiNotification.buildCompatBuilder(
 	)
 	builder.setSilent(silent)
 	builder.setOnlyAlertOnce(onlyAlertOnce)
-	when (val indicator = progress) {
+	when (val indicator = (style as? TokiStyleWithProgress)?.progress ?: style as? TokiProgress) {
 		is TokiProgress.Determinate -> builder.setProgress(indicator.max, indicator.value, false)
 		TokiProgress.Indeterminate -> builder.setProgress(0, 0, true)
 		null -> Unit
@@ -573,6 +565,17 @@ private fun Notification.Extender.toExtras(context: Context, channelId: String):
 	}
 	return extend(builder).extras
 }
+
+/**
+ * Builds a visible button using the identity it would have inside the keyed notification.
+ * [occurrence] is its zero-based position among buttons with the same action ID.
+ */
+public fun TokiAction.toAndroidAction(context: Context, key: String, id: Int = DEFAULT_NOTIFICATION_ID, occurrence: Int = 0): Notification.Action =
+	NotificationActionIdentity(key = key, id = id).bindButton(button = this, occurrence = occurrence).toAndroidAction(context)
+
+/** AndroidX equivalent of the keyed framework action conversion. */
+public fun TokiAction.toAndroidActionCompat(context: Context, key: String, id: Int = DEFAULT_NOTIFICATION_ID, occurrence: Int = 0): NotificationCompat.Action =
+	NotificationActionIdentity(key = key, id = id).bindButton(button = this, occurrence = occurrence).toAndroidActionCompat(context)
 
 /** Converts an action for use with an AndroidX notification builder. */
 public fun TokiAction.toAndroidActionCompat(context: Context): NotificationCompat.Action =

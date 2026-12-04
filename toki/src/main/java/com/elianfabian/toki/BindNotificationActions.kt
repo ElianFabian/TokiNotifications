@@ -19,6 +19,13 @@ internal class NotificationActionIdentity(key: String, id: Int) {
 		)
 	}
 
+	fun bindButton(button: TokiAction, occurrence: Int, surface: String = "buttons", presentation: List<String> = emptyList()): TokiAction {
+		require(occurrence >= 0) { "Action occurrence must be nonnegative" }
+		if (button.target !is TokiTarget.Handler) return button
+		val placement = presentation + listOf(surface, button.id, occurrence.toString())
+		return button.copy(target = bindTarget(button.target, placement))
+	}
+
 	fun bind(spec: TokiNotification, presentation: List<String> = emptyList()): TokiNotification {
 		fun bindTarget(target: TokiTarget, slot: String): TokiTarget = bindTarget(target, presentation + slot)
 
@@ -31,8 +38,7 @@ internal class NotificationActionIdentity(key: String, id: Int) {
 				}
 				val occurrence = occurrences[button.id] ?: 0
 				occurrences[button.id] = occurrence + 1
-				val placement = presentation + listOf(surface, button.id, occurrence.toString())
-				button.copy(target = bindTarget(target, placement))
+				bindButton(button = button, occurrence = occurrence, surface = surface, presentation = presentation)
 			}
 		}
 
@@ -42,8 +48,11 @@ internal class NotificationActionIdentity(key: String, id: Int) {
 			actions = bindActions(spec.actions, "buttons"),
 			invisibleActions = bindActions(spec.invisibleActions, "invisible"),
 			publicVersion = spec.publicVersion?.let { bind(it, presentation + "public") },
-			bubble = spec.bubble?.let { it.copy(onDismiss = it.onDismiss?.let { target -> bindTarget(target, "bubble-dismiss") }) },
-			shortcutBubble = spec.shortcutBubble?.let { it.copy(onDismiss = it.onDismiss?.let { target -> bindTarget(target, "shortcut-dismiss") }) },
+			bubble = when (val bubble = spec.bubble) {
+				is TokiBubble -> bubble.copy(onDismiss = bubble.onDismiss?.let { bindTarget(it, "bubble-dismiss") })
+				is TokiShortcutBubble -> bubble.copy(onDismiss = bubble.onDismiss?.let { bindTarget(it, "shortcut-dismiss") })
+				null -> null
+			},
 			tv = spec.tv?.let { it.copy(open = it.open?.let { target -> bindTarget(target, "tv-open") }, onDismiss = it.onDismiss?.let { target -> bindTarget(target, "tv-dismiss") }) },
 			projected = spec.projected?.let { it.copy(open = it.open?.let { target -> bindTarget(target, "projected-open") }) },
 			wearable = spec.wearable?.let { it.copy(actions = bindActions(it.actions, "wearable")) },
@@ -55,15 +64,17 @@ internal class NotificationActionIdentity(key: String, id: Int) {
 					)
 				})
 			},
-			style = when (val style = spec.style) {
-				is TokiCallStyle -> style.copy(
-					call = when (val call = style.call) {
-						is TokiCallActions.Incoming -> call.copy(decline = bindTarget(call.decline, "decline"), answer = bindTarget(call.answer, "answer"))
-						is TokiCallActions.Ongoing -> call.copy(hangUp = bindTarget(call.hangUp, "hang-up"))
-						is TokiCallActions.Screening -> call.copy(hangUp = bindTarget(call.hangUp, "hang-up"), answer = bindTarget(call.answer, "answer"))
-					}
-				)
-				else -> style
+			style = spec.style.mapTemplate { style ->
+				when (style) {
+					is TokiCallStyle -> style.copy(
+						call = when (val call = style.call) {
+							is TokiCallActions.Incoming -> call.copy(decline = bindTarget(call.decline, "decline"), answer = bindTarget(call.answer, "answer"))
+							is TokiCallActions.Ongoing -> call.copy(hangUp = bindTarget(call.hangUp, "hang-up"))
+							is TokiCallActions.Screening -> call.copy(hangUp = bindTarget(call.hangUp, "hang-up"), answer = bindTarget(call.answer, "answer"))
+						}
+					)
+					else -> style
+				}
 			},
 		)
 	}

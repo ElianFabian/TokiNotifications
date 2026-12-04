@@ -123,7 +123,7 @@ Policy access, interruption filters, automatic rules and target SDK behavior for
 
 **P3 · L** · 57 platform entries · 9 AndroidX entries
 
-Toki publishes foreground notifications for an app-owned service using a persistent string key. The optional WorkManager integration supplies a distinct notification ID per work request and cleans up terminal requests. Android and WorkManager own service start, stop, and restart behavior.
+Toki publishes foreground notifications for an app-owned service using a persistent string key. The main module's WorkManager integration supplies a distinct notification ID per work request and cleans up terminal requests. Android and WorkManager own service start, stop, and restart behavior.
 
 ## Maintenance
 

@@ -271,18 +271,17 @@ public data class TokiNotification(
 	public val open: TokiTarget? = null,
 	public val onDismiss: TokiTarget? = null,
 	public val actions: List<TokiAction> = emptyList(),
-	public val style: TokiNotificationStyle? = null,
+	public val style: TokiNotificationLayout? = null,
 	/** Groups entries in the notification shade, independently of channel groups. */
 	public val groupKey: String? = null,
 	public val onlyAlertOnce: Boolean = false,
-	public val progress: TokiProgress? = null,
 	public val autoCancel: Boolean = false,
 	public val silent: Boolean = false,
 	public val visibility: TokiVisibility = TokiVisibility.Private,
 	public val publicVersion: TokiNotification? = null,
 	public val groupSummary: Boolean = false,
 	public val groupAlertBehavior: TokiGroupAlertBehavior = TokiGroupAlertBehavior.All,
-	public val bubble: TokiBubble? = null,
+	public val bubble: TokiBubbleOptions? = null,
 	public val priority: TokiPriority = TokiPriority.Default,
 	/** Time before Android removes the notification on API 26+. Null leaves expiry unset. */
 	public val expiresAfter: Duration? = null,
@@ -320,8 +319,6 @@ public data class TokiNotification(
 	public val settingsText: CharSequence? = null,
 	/** App metadata carried with the notification. Use app-specific keys. */
 	public val extras: Bundle? = null,
-	/** Uses an ordinary progress bar below API 36. Exclusive with [style] and [progress]. */
-	public val progressStyle: TokiProgressStyle? = null,
 	/** Optional request for promoted ongoing presentation. Android decides eligibility. */
 	public val requestPromotedOngoing: Boolean? = null,
 	/** Short status text for Android surfaces that support it. */
@@ -343,16 +340,12 @@ public data class TokiNotification(
 	public val wearable: TokiWearableOptions? = null,
 	/** Android Auto presentation on API 23+. */
 	public val car: TokiCarOptions? = null,
-	/** Shortcut-only bubble on API 30+. Exclusive with [bubble]. */
-	public val shortcutBubble: TokiShortcutBubble? = null,
 	/** Uses the shortcut's ID and, when [locusId] is absent, its locus ID. The app publishes the shortcut. */
 	public val shortcut: ShortcutInfoCompat? = null,
 	/** Marks the notification as containing summarized content on API 36.1+. */
 	public val hasSummarizedContent: Boolean? = null,
 	/** Projected-device presentation on API 37+. */
 	public val projected: TokiProjectedOptions? = null,
-	/** Metrics on API 37+. The standard title and text remain available on earlier versions. */
-	public val metricStyle: TokiMetricStyle? = null,
 	/** Controls visibility when an app uses this notification for a foreground service on API 31+. */
 	public val foregroundServiceBehavior: TokiForegroundServiceBehavior = TokiForegroundServiceBehavior.Default,
 ) {

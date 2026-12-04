@@ -1,5 +1,7 @@
 package com.elianfabian.toki
 
+import android.os.Bundle
+import android.os.Parcel
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.SystemClock
@@ -91,5 +93,47 @@ internal class NotificationQueue(
 
 	private companion object {
 		const val PUBLICATION_INTERVAL_MILLIS = 350L
+	}
+}
+
+/** Snapshot app metadata before the caller can reuse it. Resolve PendingIntents only at publication. */
+internal fun TokiNotification.snapshotForQueue(): TokiNotification = copy(
+	extras = extras?.snapshotForQueue(),
+	publicVersion = publicVersion?.snapshotForQueue(),
+	actions = actions.map { it.snapshotForQueue() },
+	invisibleActions = invisibleActions.map { it.snapshotForQueue() },
+	wearable = wearable?.copy(actions = wearable.actions.map { it.snapshotForQueue() }),
+	car = car?.copy(unreadConversation = car.unreadConversation?.let { conversation ->
+		conversation.copy(messages = conversation.messages.toList(), reply = conversation.reply?.let { it.copy(input = it.input.snapshotForQueue()) })
+	}),
+	style = style.mapTemplate { template ->
+		when (template) {
+			is TokiMessagingStyle -> template.copy(
+				messages = template.messages.map { it.copy(extras = it.extras?.snapshotForQueue()) },
+				historicMessages = template.historicMessages.map { it.copy(extras = it.extras?.snapshotForQueue()) },
+			)
+			else -> template
+		}
+	},
+)
+
+private fun TokiAction.snapshotForQueue(): TokiAction = copy(
+	extras = extras?.snapshotForQueue(),
+	input = input?.snapshotForQueue(),
+	inputs = inputs.map { it.snapshotForQueue() },
+)
+
+private fun TokiTextInput.snapshotForQueue(): TokiTextInput =
+	copy(extras = extras?.snapshotForQueue(), choices = choices.toList(), allowedDataTypes = allowedDataTypes.toSet())
+
+private fun Bundle.snapshotForQueue(): Bundle {
+	val parcel = Parcel.obtain()
+	try {
+		parcel.writeBundle(this)
+		parcel.setDataPosition(0)
+		return checkNotNull(parcel.readBundle(classLoader))
+	}
+	finally {
+		parcel.recycle()
 	}
 }

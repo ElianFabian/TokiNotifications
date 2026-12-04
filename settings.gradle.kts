@@ -19,4 +19,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "TokiNotifications"
-include(":toki", ":toki-listener", ":toki-extensions", ":toki-workmanager", ":sample")
+include(":toki", ":toki-listener", ":toki-extensions", ":sample")

@@ -80,9 +80,16 @@ public enum class TokiTimeDisplay {
 	CountDown,
 }
 
+/** An activity bubble or a bubble resolved from a published conversation shortcut. */
+public sealed interface TokiBubbleOptions {
+	public val shortcutId: String
+	public val onDismiss: TokiTarget?
+	public val suppressible: Boolean
+}
+
 /** Metadata for opening a conversation in a floating window on API 29+. */
 public data class TokiBubble(
-	public val shortcutId: String,
+	override val shortcutId: String,
 	public val activityIntent: Intent,
 	public val icon: TokiIcon,
 	public val desiredHeightDp: Int = 0,
@@ -91,10 +98,10 @@ public data class TokiBubble(
 	/** Height as a dimension resource. Choose this or [desiredHeightDp]. */
 	@DimenRes public val desiredHeightResId: Int? = null,
 	/** Target invoked when the user dismisses the bubble. */
-	public val onDismiss: TokiTarget? = null,
+	override val onDismiss: TokiTarget? = null,
 	/** On API 31+, allows Android to hide the bubble when the matching locus is visible in the app. */
-	public val suppressible: Boolean = false,
-) {
+	override val suppressible: Boolean = false,
+) : TokiBubbleOptions {
 	init {
 		require(shortcutId.isNotBlank()) { "Bubble shortcut ID must not be blank" }
 		require(activityIntent.component != null) { "Bubble requires an explicit activity intent" }
@@ -104,15 +111,15 @@ public data class TokiBubble(
 
 /** Uses the activity and icon of a published conversation shortcut on API 30+. */
 public data class TokiShortcutBubble(
-	public val shortcutId: String,
+	override val shortcutId: String,
 	public val desiredHeightDp: Int = 0,
 	public val autoExpand: Boolean = false,
 	public val suppressNotification: Boolean = false,
 	@DimenRes public val desiredHeightResId: Int? = null,
-	public val onDismiss: TokiTarget? = null,
+	override val onDismiss: TokiTarget? = null,
 	/** On API 31+, allows Android to hide the bubble when the matching locus is visible in the app. */
-	public val suppressible: Boolean = false,
-) {
+	override val suppressible: Boolean = false,
+) : TokiBubbleOptions {
 	init {
 		require(shortcutId.isNotBlank()) { "Bubble shortcut ID must not be blank" }
 		validateBubbleHeight(desiredHeightDp, desiredHeightResId)

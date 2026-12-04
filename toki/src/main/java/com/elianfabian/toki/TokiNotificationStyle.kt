@@ -6,8 +6,24 @@ import android.graphics.Bitmap
 import android.os.Build
 import androidx.core.app.NotificationCompat
 
+/** Selects the presentation of a notification, including its fallback on older Android versions. */
+public sealed interface TokiNotificationLayout
+
+/** An expanded template that also displays an ordinary progress bar. */
+public data class TokiStyleWithProgress(public val template: TokiNotificationStyle, public val progress: TokiProgress) : TokiNotificationLayout
+
+internal val TokiNotificationLayout?.template: TokiNotificationStyle?
+	get() = if (this is TokiStyleWithProgress) template else this as? TokiNotificationStyle
+
+internal fun TokiNotificationLayout?.mapTemplate(transform: (TokiNotificationStyle) -> TokiNotificationStyle): TokiNotificationLayout? =
+	when (this) {
+		is TokiStyleWithProgress -> copy(template = transform(template))
+		is TokiNotificationStyle -> transform(this)
+		else -> this
+	}
+
 /** The template used to show a notification's expanded content. */
-public sealed interface TokiNotificationStyle
+public sealed interface TokiNotificationStyle : TokiNotificationLayout
 
 /** Uses Android's standard header and actions around the supplied custom views. */
 public data object TokiDecoratedCustomViewStyle : TokiNotificationStyle

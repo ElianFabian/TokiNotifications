@@ -37,7 +37,7 @@ WORK = {
     "zen": Work("Do Not Disturb and automatic rules", "L", "P3",
                 "Policy access, interruption filters, automatic rules and target SDK behavior form one integration."),
     "foreground": Work("Foreground-service notifications", "L", "P3",
-                       "Toki publishes foreground notifications for an app-owned service using a persistent string key. The optional WorkManager integration supplies a distinct notification ID per work request and cleans up terminal requests. Android and WorkManager own service start, stop, and restart behavior."),
+                       "Toki publishes foreground notifications for an app-owned service using a persistent string key. The main module's WorkManager integration supplies a distinct notification ID per work request and cleans up terminal requests. Android and WorkManager own service start, stop, and restart behavior."),
 }
 
 
@@ -165,7 +165,7 @@ mark("Notification.Builder", "setCustomContentView setCustomBigContentView setCu
 mark("Notification.Builder", "setTicker/1", "Implemented", "TokiNotification.tickerText")
 mark("Notification.Builder", "extend", "Implemented", "Toki builds with an app-supplied Android or AndroidX extender")
 mark("Notification.Builder", "setFlag", "Implemented", "Notification.withAndroidFlags applies the flag mask to a copy")
-mark("Notification.Builder", "clearPeople", "Implemented", "TokiNotification.withoutPeople returns a draft with no notification-level people")
+mark("Notification.Builder", "clearPeople", "Implemented", "TokiNotification.copy(people = emptyList()) returns a draft with no notification-level people")
 mark("Notification.Builder", "setContent(Landroid/widget/RemoteViews;)Landroidx/core/app/NotificationCompat$Builder;",
      "Implemented", "TokiCustomViews.legacyCollapsed uses the legacy AndroidX content view path")
 mark("Notification.Builder", "limitCharSequenceLength", "Implemented", "CharSequence.limitToAndroidXNotificationLength applies AndroidX's text limit")

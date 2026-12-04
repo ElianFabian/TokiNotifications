@@ -18,6 +18,8 @@ import androidx.work.CoroutineWorker
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.elianfabian.toki.ForegroundNotificationIds
+import com.elianfabian.toki.TokiForegroundWorkNotifications
 import com.elianfabian.toki.Toki
 import com.elianfabian.toki.TokiChannel
 import com.elianfabian.toki.TokiForegroundServiceBehavior
@@ -106,7 +108,7 @@ public class WorkForegroundTest {
 		try {
 			workManager.enqueue(listOf(first, second)).result.get(10, TimeUnit.SECONDS)
 			runBlocking {
-				val store = toki.foregroundWorkNotifications
+				val store = TokiForegroundWorkNotifications(ids = ForegroundNotificationIds.getInstance(context = context))
 				fun activeIds(): Set<Int> {
 					val active = toki.getActiveNotifications() as? Toki.ActiveNotifications.Available
 					return active?.entries.orEmpty().map { it.id }.toSet()

@@ -1,0 +1,60 @@
+public final class com/elianfabian/toki/listener/TokiNotificationImportance : java/lang/Enum {
+	public static final field Default Lcom/elianfabian/toki/listener/TokiNotificationImportance;
+	public static final field High Lcom/elianfabian/toki/listener/TokiNotificationImportance;
+	public static final field Low Lcom/elianfabian/toki/listener/TokiNotificationImportance;
+	public static final field Min Lcom/elianfabian/toki/listener/TokiNotificationImportance;
+	public static final field None Lcom/elianfabian/toki/listener/TokiNotificationImportance;
+	public static final field Unknown Lcom/elianfabian/toki/listener/TokiNotificationImportance;
+	public static final field Unspecified Lcom/elianfabian/toki/listener/TokiNotificationImportance;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/elianfabian/toki/listener/TokiNotificationImportance;
+	public static fun values ()[Lcom/elianfabian/toki/listener/TokiNotificationImportance;
+}
+
+public abstract interface class com/elianfabian/toki/listener/TokiNotificationListener {
+	public abstract fun getActiveNotifications ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun getRankedNotifications ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun getStatus ()Lkotlinx/coroutines/flow/StateFlow;
+}
+
+public final class com/elianfabian/toki/listener/TokiNotificationListener$Status : java/lang/Enum {
+	public static final field AccessRequired Lcom/elianfabian/toki/listener/TokiNotificationListener$Status;
+	public static final field Connected Lcom/elianfabian/toki/listener/TokiNotificationListener$Status;
+	public static final field Disconnected Lcom/elianfabian/toki/listener/TokiNotificationListener$Status;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/elianfabian/toki/listener/TokiNotificationListener$Status;
+	public static fun values ()[Lcom/elianfabian/toki/listener/TokiNotificationListener$Status;
+}
+
+public final class com/elianfabian/toki/listener/TokiNotificationListenerKt {
+	public static final fun getNotificationListener (Lcom/elianfabian/toki/Toki;)Lcom/elianfabian/toki/listener/TokiNotificationListener;
+}
+
+public final class com/elianfabian/toki/listener/TokiNotificationRanking {
+	public fun <init> (ILcom/elianfabian/toki/listener/TokiNotificationImportance;Z)V
+	public final fun component1 ()I
+	public final fun component2 ()Lcom/elianfabian/toki/listener/TokiNotificationImportance;
+	public final fun component3 ()Z
+	public final fun copy (ILcom/elianfabian/toki/listener/TokiNotificationImportance;Z)Lcom/elianfabian/toki/listener/TokiNotificationRanking;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/listener/TokiNotificationRanking;ILcom/elianfabian/toki/listener/TokiNotificationImportance;ZILjava/lang/Object;)Lcom/elianfabian/toki/listener/TokiNotificationRanking;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getImportance ()Lcom/elianfabian/toki/listener/TokiNotificationImportance;
+	public final fun getMatchesInterruptionFilter ()Z
+	public final fun getRank ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/listener/TokiRankedNotification {
+	public fun <init> (Lcom/elianfabian/toki/TokiStatusBarNotification;Lcom/elianfabian/toki/listener/TokiNotificationRanking;)V
+	public final fun component1 ()Lcom/elianfabian/toki/TokiStatusBarNotification;
+	public final fun component2 ()Lcom/elianfabian/toki/listener/TokiNotificationRanking;
+	public final fun copy (Lcom/elianfabian/toki/TokiStatusBarNotification;Lcom/elianfabian/toki/listener/TokiNotificationRanking;)Lcom/elianfabian/toki/listener/TokiRankedNotification;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/listener/TokiRankedNotification;Lcom/elianfabian/toki/TokiStatusBarNotification;Lcom/elianfabian/toki/listener/TokiNotificationRanking;ILjava/lang/Object;)Lcom/elianfabian/toki/listener/TokiRankedNotification;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getNotification ()Lcom/elianfabian/toki/TokiStatusBarNotification;
+	public final fun getRanking ()Lcom/elianfabian/toki/listener/TokiNotificationRanking;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+

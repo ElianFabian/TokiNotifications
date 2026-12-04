@@ -2,13 +2,12 @@ package com.elianfabian.toki
 
 import android.app.Notification
 import android.app.Service
-import androidx.annotation.RestrictTo
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationChannelGroupCompat
 import kotlinx.coroutines.flow.Flow
 
 /** Publishes and inspects this app's notifications and channels. */
-public interface Toki {
+public interface Toki : TokiPublisher {
 	/**
 	 * Promotes an already started [service] with the notification identified by [key].
 	 * Register the channel and declare the appropriate service type and permissions before calling.
@@ -21,9 +20,6 @@ public interface Toki {
 	 */
 	public fun startForeground(service: Service, key: String, notification: TokiNotification, foregroundServiceType: Int)
 
-	@get:RestrictTo(RestrictTo.Scope.LIBRARY_GROUP_PREFIX)
-	public val foregroundWorkNotifications: TokiForegroundWorkNotifications
-
 
 	/**
 	 * Receives Android's app, channel and group block-state broadcasts while collected on API 28+.
@@ -34,7 +30,7 @@ public interface Toki {
 
 
 	/** Publishes [notification] with [key] as its Android tag. A successful call replaces any pending publication for that tag and [id]. */
-	public fun post(key: String, notification: TokiNotification, id: Int = DEFAULT_NOTIFICATION_ID): PostResult
+	override fun post(key: String, notification: TokiNotification, id: Int): PostResult
 
 	/**
 	 * Reads this app's active notifications, then calls [createNotification] once with the entry for
@@ -91,7 +87,12 @@ public interface Toki {
 	}
 
 	/** Removes the pending publication for [key] with the default ID and cancels that entry. */
-	public fun cancel(key: String)
+	public fun cancel(key: String): Unit = cancel(key = key, id = DEFAULT_NOTIFICATION_ID)
+
+	override fun cancel(key: String, id: Int) {
+		requireValidKey(key)
+		cancelNative(tag = key, id = id)
+	}
 
 	/** Removes the matching pending publication and cancels this app's entry. Pass null for an untagged entry. */
 	public fun cancelNative(tag: String?, id: Int)

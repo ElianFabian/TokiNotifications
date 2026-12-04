@@ -1,0 +1,2247 @@
+public final class com/elianfabian/toki/ToAndroidNotificationKt {
+	public static final fun toAndroidAction (Lcom/elianfabian/toki/TokiAction;Landroid/content/Context;)Landroid/app/Notification$Action;
+	public static final fun toAndroidAction (Lcom/elianfabian/toki/TokiAction;Landroid/content/Context;Ljava/lang/String;II)Landroid/app/Notification$Action;
+	public static synthetic fun toAndroidAction$default (Lcom/elianfabian/toki/TokiAction;Landroid/content/Context;Ljava/lang/String;IIILjava/lang/Object;)Landroid/app/Notification$Action;
+	public static final fun toAndroidActionCompat (Lcom/elianfabian/toki/TokiAction;Landroid/content/Context;)Landroidx/core/app/NotificationCompat$Action;
+	public static final fun toAndroidActionCompat (Lcom/elianfabian/toki/TokiAction;Landroid/content/Context;Ljava/lang/String;II)Landroidx/core/app/NotificationCompat$Action;
+	public static synthetic fun toAndroidActionCompat$default (Lcom/elianfabian/toki/TokiAction;Landroid/content/Context;Ljava/lang/String;IIILjava/lang/Object;)Landroidx/core/app/NotificationCompat$Action;
+	public static final fun toAndroidActionCompatBuilder (Lcom/elianfabian/toki/TokiAction;Landroid/content/Context;)Landroidx/core/app/NotificationCompat$Action$Builder;
+	public static final fun toAndroidNotification (Lcom/elianfabian/toki/TokiNotification;)Landroid/app/Notification;
+	public static final fun toAndroidNotification (Lcom/elianfabian/toki/TokiNotification;Ljava/lang/String;I)Landroid/app/Notification;
+	public static synthetic fun toAndroidNotification$default (Lcom/elianfabian/toki/TokiNotification;Ljava/lang/String;IILjava/lang/Object;)Landroid/app/Notification;
+	public static final fun toAndroidNotificationCompatBuilder (Lcom/elianfabian/toki/TokiNotification;Landroid/content/Context;)Landroidx/core/app/NotificationCompat$Builder;
+	public static final fun toAndroidNotificationCompatBuilder (Lcom/elianfabian/toki/TokiNotification;Landroid/content/Context;Ljava/lang/String;I)Landroidx/core/app/NotificationCompat$Builder;
+	public static synthetic fun toAndroidNotificationCompatBuilder$default (Lcom/elianfabian/toki/TokiNotification;Landroid/content/Context;Ljava/lang/String;IILjava/lang/Object;)Landroidx/core/app/NotificationCompat$Builder;
+}
+
+public abstract interface class com/elianfabian/toki/Toki : com/elianfabian/toki/TokiPublisher {
+	public static final field Companion Lcom/elianfabian/toki/Toki$Companion;
+	public abstract fun areNotificationsEnabled ()Z
+	public abstract fun areNotificationsPaused ()Ljava/lang/Boolean;
+	public abstract fun canPostPromotedNotifications ()Z
+	public abstract fun canUseFullScreen ()Z
+	public fun cancel (Ljava/lang/String;)V
+	public fun cancel (Ljava/lang/String;I)V
+	public abstract fun cancelAll ()V
+	public abstract fun cancelNative (Ljava/lang/String;I)V
+	public abstract fun channelCatalog ()Lcom/elianfabian/toki/Toki$ChannelCatalog;
+	public abstract fun deleteChannel (Ljava/lang/String;)V
+	public abstract fun deleteChannelGroup (Ljava/lang/String;)V
+	public abstract fun deleteUnlistedChannels (Ljava/util/Set;)V
+	public abstract fun enqueue (Ljava/lang/String;Lcom/elianfabian/toki/TokiNotification;)V
+	public abstract fun enqueueAll (Ljava/util/List;)V
+	public fun findChannel (Ljava/lang/String;)Lcom/elianfabian/toki/TokiRegisteredChannel;
+	public fun findChannelGroup (Ljava/lang/String;)Lcom/elianfabian/toki/TokiRegisteredChannelGroup;
+	public abstract fun findConversationChannel (Ljava/lang/String;Ljava/lang/String;)Lcom/elianfabian/toki/TokiRegisteredChannel;
+	public abstract fun getActiveNotifications (Z)Lcom/elianfabian/toki/Toki$ActiveNotifications;
+	public static synthetic fun getActiveNotifications$default (Lcom/elianfabian/toki/Toki;ZILjava/lang/Object;)Lcom/elianfabian/toki/Toki$ActiveNotifications;
+	public abstract fun getAppNotificationImportance ()Lcom/elianfabian/toki/Toki$AppNotificationImportance;
+	public abstract fun getBlockReason (Ljava/lang/String;Ljava/lang/String;)Lcom/elianfabian/toki/Toki$BlockReason;
+	public static synthetic fun getBlockReason$default (Lcom/elianfabian/toki/Toki;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/elianfabian/toki/Toki$BlockReason;
+	public abstract fun getBlockStateChanges ()Lkotlinx/coroutines/flow/Flow;
+	public abstract fun getBubbleSettings ()Lcom/elianfabian/toki/Toki$BubbleSettings;
+	public fun post (Ljava/lang/String;ILkotlin/jvm/functions/Function1;)Lcom/elianfabian/toki/Toki$PostResult;
+	public abstract fun post (Ljava/lang/String;Lcom/elianfabian/toki/TokiNotification;I)Lcom/elianfabian/toki/Toki$PostResult;
+	public static synthetic fun post$default (Lcom/elianfabian/toki/Toki;Ljava/lang/String;ILkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/elianfabian/toki/Toki$PostResult;
+	public fun postAll (Ljava/util/List;)Ljava/util/List;
+	public fun postAllNative (Ljava/util/List;)Ljava/util/List;
+	public abstract fun postNative (Ljava/lang/String;ILandroid/app/Notification;)Lcom/elianfabian/toki/Toki$PostResult;
+	public abstract fun registerChannel (Landroidx/core/app/NotificationChannelCompat;)V
+	public abstract fun registerChannel (Lcom/elianfabian/toki/TokiChannel;)V
+	public abstract fun registerChannelGroup (Lcom/elianfabian/toki/TokiChannelGroup;)V
+	public fun registerChannelGroup (Ljava/lang/String;Ljava/lang/CharSequence;)V
+	public fun registerChannelGroups (Ljava/util/List;)V
+	public fun registerChannels (Ljava/util/List;Ljava/util/List;)V
+	public static synthetic fun registerChannels$default (Lcom/elianfabian/toki/Toki;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)V
+	public fun registerChannelsCompat (Ljava/util/List;Ljava/util/List;)V
+	public static synthetic fun registerChannelsCompat$default (Lcom/elianfabian/toki/Toki;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)V
+	public abstract fun startForeground (Landroid/app/Service;Ljava/lang/String;Lcom/elianfabian/toki/TokiNotification;I)V
+}
+
+public abstract interface class com/elianfabian/toki/Toki$ActiveNotifications {
+}
+
+public final class com/elianfabian/toki/Toki$ActiveNotifications$Available : com/elianfabian/toki/Toki$ActiveNotifications {
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lcom/elianfabian/toki/Toki$ActiveNotifications$Available;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/Toki$ActiveNotifications$Available;Ljava/util/List;ILjava/lang/Object;)Lcom/elianfabian/toki/Toki$ActiveNotifications$Available;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEntries ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/Toki$ActiveNotifications$TemporarilyUnavailable : com/elianfabian/toki/Toki$ActiveNotifications {
+	public static final field INSTANCE Lcom/elianfabian/toki/Toki$ActiveNotifications$TemporarilyUnavailable;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/Toki$ActiveNotifications$Unsupported : com/elianfabian/toki/Toki$ActiveNotifications {
+	public static final field INSTANCE Lcom/elianfabian/toki/Toki$ActiveNotifications$Unsupported;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/Toki$AppNotificationImportance : java/lang/Enum {
+	public static final field Default Lcom/elianfabian/toki/Toki$AppNotificationImportance;
+	public static final field High Lcom/elianfabian/toki/Toki$AppNotificationImportance;
+	public static final field Low Lcom/elianfabian/toki/Toki$AppNotificationImportance;
+	public static final field Max Lcom/elianfabian/toki/Toki$AppNotificationImportance;
+	public static final field Min Lcom/elianfabian/toki/Toki$AppNotificationImportance;
+	public static final field None Lcom/elianfabian/toki/Toki$AppNotificationImportance;
+	public static final field Unknown Lcom/elianfabian/toki/Toki$AppNotificationImportance;
+	public static final field Unspecified Lcom/elianfabian/toki/Toki$AppNotificationImportance;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/elianfabian/toki/Toki$AppNotificationImportance;
+	public static fun values ()[Lcom/elianfabian/toki/Toki$AppNotificationImportance;
+}
+
+public final class com/elianfabian/toki/Toki$BlockReason : java/lang/Enum {
+	public static final field AppBlocked Lcom/elianfabian/toki/Toki$BlockReason;
+	public static final field ChannelBlocked Lcom/elianfabian/toki/Toki$BlockReason;
+	public static final field ChannelMissing Lcom/elianfabian/toki/Toki$BlockReason;
+	public static final field GroupBlocked Lcom/elianfabian/toki/Toki$BlockReason;
+	public static final field PermissionRequired Lcom/elianfabian/toki/Toki$BlockReason;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/elianfabian/toki/Toki$BlockReason;
+	public static fun values ()[Lcom/elianfabian/toki/Toki$BlockReason;
+}
+
+public final class com/elianfabian/toki/Toki$BubblePreference : java/lang/Enum {
+	public static final field All Lcom/elianfabian/toki/Toki$BubblePreference;
+	public static final field None Lcom/elianfabian/toki/Toki$BubblePreference;
+	public static final field Selected Lcom/elianfabian/toki/Toki$BubblePreference;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/elianfabian/toki/Toki$BubblePreference;
+	public static fun values ()[Lcom/elianfabian/toki/Toki$BubblePreference;
+}
+
+public final class com/elianfabian/toki/Toki$BubbleSettings {
+	public fun <init> (ZLcom/elianfabian/toki/Toki$BubblePreference;)V
+	public final fun component1 ()Z
+	public final fun component2 ()Lcom/elianfabian/toki/Toki$BubblePreference;
+	public final fun copy (ZLcom/elianfabian/toki/Toki$BubblePreference;)Lcom/elianfabian/toki/Toki$BubbleSettings;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/Toki$BubbleSettings;ZLcom/elianfabian/toki/Toki$BubblePreference;ILjava/lang/Object;)Lcom/elianfabian/toki/Toki$BubbleSettings;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEnabled ()Z
+	public final fun getPreference ()Lcom/elianfabian/toki/Toki$BubblePreference;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/elianfabian/toki/Toki$ChannelCatalog {
+}
+
+public final class com/elianfabian/toki/Toki$ChannelCatalog$Available : com/elianfabian/toki/Toki$ChannelCatalog {
+	public fun <init> (Ljava/util/Map;Ljava/util/Map;)V
+	public final fun component1 ()Ljava/util/Map;
+	public final fun component2 ()Ljava/util/Map;
+	public final fun copy (Ljava/util/Map;Ljava/util/Map;)Lcom/elianfabian/toki/Toki$ChannelCatalog$Available;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/Toki$ChannelCatalog$Available;Ljava/util/Map;Ljava/util/Map;ILjava/lang/Object;)Lcom/elianfabian/toki/Toki$ChannelCatalog$Available;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChannels ()Ljava/util/Map;
+	public final fun getGroups ()Ljava/util/Map;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/Toki$ChannelCatalog$Unsupported : com/elianfabian/toki/Toki$ChannelCatalog {
+	public static final field INSTANCE Lcom/elianfabian/toki/Toki$ChannelCatalog$Unsupported;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/Toki$Companion {
+	public final fun getInstance ()Lcom/elianfabian/toki/Toki;
+}
+
+public final class com/elianfabian/toki/Toki$DefaultImpls {
+	public static fun cancel (Lcom/elianfabian/toki/Toki;Ljava/lang/String;)V
+	public static fun cancel (Lcom/elianfabian/toki/Toki;Ljava/lang/String;I)V
+	public static fun findChannel (Lcom/elianfabian/toki/Toki;Ljava/lang/String;)Lcom/elianfabian/toki/TokiRegisteredChannel;
+	public static fun findChannelGroup (Lcom/elianfabian/toki/Toki;Ljava/lang/String;)Lcom/elianfabian/toki/TokiRegisteredChannelGroup;
+	public static synthetic fun getActiveNotifications$default (Lcom/elianfabian/toki/Toki;ZILjava/lang/Object;)Lcom/elianfabian/toki/Toki$ActiveNotifications;
+	public static synthetic fun getBlockReason$default (Lcom/elianfabian/toki/Toki;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/elianfabian/toki/Toki$BlockReason;
+	public static fun post (Lcom/elianfabian/toki/Toki;Ljava/lang/String;ILkotlin/jvm/functions/Function1;)Lcom/elianfabian/toki/Toki$PostResult;
+	public static synthetic fun post$default (Lcom/elianfabian/toki/Toki;Ljava/lang/String;ILkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/elianfabian/toki/Toki$PostResult;
+	public static fun postAll (Lcom/elianfabian/toki/Toki;Ljava/util/List;)Ljava/util/List;
+	public static fun postAllNative (Lcom/elianfabian/toki/Toki;Ljava/util/List;)Ljava/util/List;
+	public static fun registerChannelGroup (Lcom/elianfabian/toki/Toki;Ljava/lang/String;Ljava/lang/CharSequence;)V
+	public static fun registerChannelGroups (Lcom/elianfabian/toki/Toki;Ljava/util/List;)V
+	public static fun registerChannels (Lcom/elianfabian/toki/Toki;Ljava/util/List;Ljava/util/List;)V
+	public static synthetic fun registerChannels$default (Lcom/elianfabian/toki/Toki;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)V
+	public static fun registerChannelsCompat (Lcom/elianfabian/toki/Toki;Ljava/util/List;Ljava/util/List;)V
+	public static synthetic fun registerChannelsCompat$default (Lcom/elianfabian/toki/Toki;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)V
+}
+
+public final class com/elianfabian/toki/Toki$NativePost {
+	public fun <init> (Ljava/lang/String;ILandroid/app/Notification;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()I
+	public final fun component3 ()Landroid/app/Notification;
+	public final fun copy (Ljava/lang/String;ILandroid/app/Notification;)Lcom/elianfabian/toki/Toki$NativePost;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/Toki$NativePost;Ljava/lang/String;ILandroid/app/Notification;ILjava/lang/Object;)Lcom/elianfabian/toki/Toki$NativePost;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()I
+	public final fun getNotification ()Landroid/app/Notification;
+	public final fun getTag ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/Toki$Post {
+	public fun <init> (Ljava/lang/String;Lcom/elianfabian/toki/TokiNotification;I)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/elianfabian/toki/TokiNotification;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/elianfabian/toki/TokiNotification;
+	public final fun component3 ()I
+	public final fun copy (Ljava/lang/String;Lcom/elianfabian/toki/TokiNotification;I)Lcom/elianfabian/toki/Toki$Post;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/Toki$Post;Ljava/lang/String;Lcom/elianfabian/toki/TokiNotification;IILjava/lang/Object;)Lcom/elianfabian/toki/Toki$Post;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()I
+	public final fun getKey ()Ljava/lang/String;
+	public final fun getNotification ()Lcom/elianfabian/toki/TokiNotification;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/elianfabian/toki/Toki$PostResult {
+}
+
+public final class com/elianfabian/toki/Toki$PostResult$Submitted : com/elianfabian/toki/Toki$PostResult {
+	public static final field INSTANCE Lcom/elianfabian/toki/Toki$PostResult$Submitted;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiAction {
+	public static final field Companion Lcom/elianfabian/toki/TokiAction$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiTarget;Lcom/elianfabian/toki/TokiTextInput;Lcom/elianfabian/toki/TokiIcon;Lcom/elianfabian/toki/TokiSemanticAction;ZZZZLandroid/os/Bundle;Ljava/util/List;Lcom/elianfabian/toki/TokiWearableActionOptions;Lcom/elianfabian/toki/TokiActionEmphasis;Lcom/elianfabian/toki/TokiActionStyle;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiTarget;Lcom/elianfabian/toki/TokiTextInput;Lcom/elianfabian/toki/TokiIcon;Lcom/elianfabian/toki/TokiSemanticAction;ZZZZLandroid/os/Bundle;Ljava/util/List;Lcom/elianfabian/toki/TokiWearableActionOptions;Lcom/elianfabian/toki/TokiActionEmphasis;Lcom/elianfabian/toki/TokiActionStyle;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Z
+	public final fun component11 ()Landroid/os/Bundle;
+	public final fun component12 ()Ljava/util/List;
+	public final fun component13 ()Lcom/elianfabian/toki/TokiWearableActionOptions;
+	public final fun component14 ()Lcom/elianfabian/toki/TokiActionEmphasis;
+	public final fun component15 ()Lcom/elianfabian/toki/TokiActionStyle;
+	public final fun component2 ()Ljava/lang/CharSequence;
+	public final fun component3 ()Lcom/elianfabian/toki/TokiTarget;
+	public final fun component4 ()Lcom/elianfabian/toki/TokiTextInput;
+	public final fun component5 ()Lcom/elianfabian/toki/TokiIcon;
+	public final fun component6 ()Lcom/elianfabian/toki/TokiSemanticAction;
+	public final fun component7 ()Z
+	public final fun component8 ()Z
+	public final fun component9 ()Z
+	public final fun copy (Ljava/lang/String;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiTarget;Lcom/elianfabian/toki/TokiTextInput;Lcom/elianfabian/toki/TokiIcon;Lcom/elianfabian/toki/TokiSemanticAction;ZZZZLandroid/os/Bundle;Ljava/util/List;Lcom/elianfabian/toki/TokiWearableActionOptions;Lcom/elianfabian/toki/TokiActionEmphasis;Lcom/elianfabian/toki/TokiActionStyle;)Lcom/elianfabian/toki/TokiAction;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiAction;Ljava/lang/String;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiTarget;Lcom/elianfabian/toki/TokiTextInput;Lcom/elianfabian/toki/TokiIcon;Lcom/elianfabian/toki/TokiSemanticAction;ZZZZLandroid/os/Bundle;Ljava/util/List;Lcom/elianfabian/toki/TokiWearableActionOptions;Lcom/elianfabian/toki/TokiActionEmphasis;Lcom/elianfabian/toki/TokiActionStyle;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiAction;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAllowGeneratedReplies ()Z
+	public final fun getAuthenticationRequired ()Z
+	public final fun getEmphasisHint ()Lcom/elianfabian/toki/TokiActionEmphasis;
+	public final fun getExtras ()Landroid/os/Bundle;
+	public final fun getIcon ()Lcom/elianfabian/toki/TokiIcon;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getInput ()Lcom/elianfabian/toki/TokiTextInput;
+	public final fun getInputs ()Ljava/util/List;
+	public final fun getLabel ()Ljava/lang/CharSequence;
+	public final fun getSemanticAction ()Lcom/elianfabian/toki/TokiSemanticAction;
+	public final fun getShowsUserInterface ()Z
+	public final fun getStyleHint ()Lcom/elianfabian/toki/TokiActionStyle;
+	public final fun getTarget ()Lcom/elianfabian/toki/TokiTarget;
+	public final fun getWearable ()Lcom/elianfabian/toki/TokiWearableActionOptions;
+	public fun hashCode ()I
+	public final fun isContextual ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiAction$Companion {
+	public final fun action (Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiTarget;)Lcom/elianfabian/toki/TokiAction;
+	public final fun textInput (Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiTarget;Ljava/lang/CharSequence;Ljava/util/List;Lcom/elianfabian/toki/TokiEditChoices;)Lcom/elianfabian/toki/TokiAction;
+	public static synthetic fun textInput$default (Lcom/elianfabian/toki/TokiAction$Companion;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiTarget;Ljava/lang/CharSequence;Ljava/util/List;Lcom/elianfabian/toki/TokiEditChoices;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiAction;
+}
+
+public final class com/elianfabian/toki/TokiActionEmphasis : java/lang/Enum {
+	public static final field Auto Lcom/elianfabian/toki/TokiActionEmphasis;
+	public static final field Primary Lcom/elianfabian/toki/TokiActionEmphasis;
+	public static final field Secondary Lcom/elianfabian/toki/TokiActionEmphasis;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/elianfabian/toki/TokiActionEmphasis;
+	public static fun values ()[Lcom/elianfabian/toki/TokiActionEmphasis;
+}
+
+public final class com/elianfabian/toki/TokiActionSnapshot {
+	public final fun getAllowGeneratedReplies ()Z
+	public final fun getAuthenticationRequired ()Z
+	public final fun getEmphasisHint ()Lcom/elianfabian/toki/TokiActionEmphasis;
+	public final fun getExtras ()Landroid/os/Bundle;
+	public final fun getIcon ()Lcom/elianfabian/toki/TokiIcon;
+	public final fun getInputs ()Ljava/util/List;
+	public final fun getLabel ()Ljava/lang/CharSequence;
+	public final fun getPendingIntent ()Landroid/app/PendingIntent;
+	public final fun getSemanticAction ()Lcom/elianfabian/toki/TokiSemanticAction;
+	public final fun getShowsUserInterface ()Z
+	public final fun getStyleHint ()Lcom/elianfabian/toki/TokiActionStyle;
+	public final fun getWearable ()Lcom/elianfabian/toki/TokiWearableActionOptions;
+	public final fun isContextual ()Z
+}
+
+public final class com/elianfabian/toki/TokiActionSnapshotKt {
+	public static final fun findTokiReplyAction (Landroid/app/Notification;Z)Lcom/elianfabian/toki/TokiReplyAction;
+	public static synthetic fun findTokiReplyAction$default (Landroid/app/Notification;ZILjava/lang/Object;)Lcom/elianfabian/toki/TokiReplyAction;
+	public static final fun getTokiActions (Landroid/app/Notification;)Ljava/util/List;
+	public static final fun getTokiContextualActions (Landroid/app/Notification;)Ljava/util/List;
+	public static final fun getTokiInvisibleActions (Landroid/app/Notification;)Ljava/util/List;
+	public static final fun toAndroidActionBuilder (Landroid/app/Notification$Action;)Landroid/app/Notification$Action$Builder;
+	public static final fun toAndroidActionCompatBuilder (Landroidx/core/app/NotificationCompat$Action;)Landroidx/core/app/NotificationCompat$Action$Builder;
+	public static final fun toTokiActionSnapshot (Landroid/app/Notification$Action;)Lcom/elianfabian/toki/TokiActionSnapshot;
+	public static final fun toTokiActionSnapshot (Landroidx/core/app/NotificationCompat$Action;)Lcom/elianfabian/toki/TokiActionSnapshot;
+}
+
+public final class com/elianfabian/toki/TokiActionStyle : java/lang/Enum {
+	public static final field Auto Lcom/elianfabian/toki/TokiActionStyle;
+	public static final field IconAndText Lcom/elianfabian/toki/TokiActionStyle;
+	public static final field IconOnly Lcom/elianfabian/toki/TokiActionStyle;
+	public static final field TextOnly Lcom/elianfabian/toki/TokiActionStyle;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/elianfabian/toki/TokiActionStyle;
+	public static fun values ()[Lcom/elianfabian/toki/TokiActionStyle;
+}
+
+public final class com/elianfabian/toki/TokiAlertDefault : java/lang/Enum {
+	public static final field Lights Lcom/elianfabian/toki/TokiAlertDefault;
+	public static final field Sound Lcom/elianfabian/toki/TokiAlertDefault;
+	public static final field Vibration Lcom/elianfabian/toki/TokiAlertDefault;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/elianfabian/toki/TokiAlertDefault;
+	public static fun values ()[Lcom/elianfabian/toki/TokiAlertDefault;
+}
+
+public final class com/elianfabian/toki/TokiBadgeIconType : java/lang/Enum {
+	public static final field Large Lcom/elianfabian/toki/TokiBadgeIconType;
+	public static final field None Lcom/elianfabian/toki/TokiBadgeIconType;
+	public static final field Small Lcom/elianfabian/toki/TokiBadgeIconType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/elianfabian/toki/TokiBadgeIconType;
+	public static fun values ()[Lcom/elianfabian/toki/TokiBadgeIconType;
+}
+
+public final class com/elianfabian/toki/TokiBigPictureStyle : com/elianfabian/toki/TokiNotificationStyle {
+	public fun <init> (Lcom/elianfabian/toki/TokiIcon;Ljava/lang/CharSequence;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiIcon;Ljava/lang/CharSequence;ZZ)V
+	public synthetic fun <init> (Lcom/elianfabian/toki/TokiIcon;Ljava/lang/CharSequence;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiIcon;Ljava/lang/CharSequence;ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/elianfabian/toki/TokiIcon;
+	public final fun component2 ()Ljava/lang/CharSequence;
+	public final fun component3 ()Ljava/lang/CharSequence;
+	public final fun component4 ()Lcom/elianfabian/toki/TokiIcon;
+	public final fun component5 ()Ljava/lang/CharSequence;
+	public final fun component6 ()Z
+	public final fun component7 ()Z
+	public final fun copy (Lcom/elianfabian/toki/TokiIcon;Ljava/lang/CharSequence;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiIcon;Ljava/lang/CharSequence;ZZ)Lcom/elianfabian/toki/TokiBigPictureStyle;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiBigPictureStyle;Lcom/elianfabian/toki/TokiIcon;Ljava/lang/CharSequence;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiIcon;Ljava/lang/CharSequence;ZZILjava/lang/Object;)Lcom/elianfabian/toki/TokiBigPictureStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getContentDescription ()Ljava/lang/CharSequence;
+	public final fun getExpandedLargeIcon ()Lcom/elianfabian/toki/TokiIcon;
+	public final fun getExpandedTitle ()Ljava/lang/CharSequence;
+	public final fun getHideLargeIconWhenExpanded ()Z
+	public final fun getPicture ()Lcom/elianfabian/toki/TokiIcon;
+	public final fun getShowWhenCollapsed ()Z
+	public final fun getSummary ()Ljava/lang/CharSequence;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiBigTextStyle : com/elianfabian/toki/TokiNotificationStyle {
+	public fun <init> (Ljava/lang/CharSequence;Ljava/lang/CharSequence;Ljava/lang/CharSequence;)V
+	public synthetic fun <init> (Ljava/lang/CharSequence;Ljava/lang/CharSequence;Ljava/lang/CharSequence;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/CharSequence;
+	public final fun component2 ()Ljava/lang/CharSequence;
+	public final fun component3 ()Ljava/lang/CharSequence;
+	public final fun copy (Ljava/lang/CharSequence;Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Lcom/elianfabian/toki/TokiBigTextStyle;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiBigTextStyle;Ljava/lang/CharSequence;Ljava/lang/CharSequence;Ljava/lang/CharSequence;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiBigTextStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getExpandedTitle ()Ljava/lang/CharSequence;
+	public final fun getSummary ()Ljava/lang/CharSequence;
+	public final fun getText ()Ljava/lang/CharSequence;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/elianfabian/toki/TokiBlockStateChange {
+	public abstract fun getBlocked ()Z
+}
+
+public final class com/elianfabian/toki/TokiBlockStateChange$App : com/elianfabian/toki/TokiBlockStateChange {
+	public fun <init> (Z)V
+	public final fun component1 ()Z
+	public final fun copy (Z)Lcom/elianfabian/toki/TokiBlockStateChange$App;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiBlockStateChange$App;ZILjava/lang/Object;)Lcom/elianfabian/toki/TokiBlockStateChange$App;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBlocked ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiBlockStateChange$Channel : com/elianfabian/toki/TokiBlockStateChange {
+	public fun <init> (Ljava/lang/String;Z)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Z
+	public final fun copy (Ljava/lang/String;Z)Lcom/elianfabian/toki/TokiBlockStateChange$Channel;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiBlockStateChange$Channel;Ljava/lang/String;ZILjava/lang/Object;)Lcom/elianfabian/toki/TokiBlockStateChange$Channel;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBlocked ()Z
+	public final fun getChannelId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiBlockStateChange$Group : com/elianfabian/toki/TokiBlockStateChange {
+	public fun <init> (Ljava/lang/String;Z)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Z
+	public final fun copy (Ljava/lang/String;Z)Lcom/elianfabian/toki/TokiBlockStateChange$Group;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiBlockStateChange$Group;Ljava/lang/String;ZILjava/lang/Object;)Lcom/elianfabian/toki/TokiBlockStateChange$Group;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBlocked ()Z
+	public final fun getGroupId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiBridgedNotificationMetadata {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/elianfabian/toki/TokiIcon;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Lcom/elianfabian/toki/TokiIcon;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/elianfabian/toki/TokiIcon;)Lcom/elianfabian/toki/TokiBridgedNotificationMetadata;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiBridgedNotificationMetadata;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/elianfabian/toki/TokiIcon;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiBridgedNotificationMetadata;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAppIcon ()Lcom/elianfabian/toki/TokiIcon;
+	public final fun getChannelId ()Ljava/lang/String;
+	public final fun getOriginDeviceName ()Ljava/lang/String;
+	public final fun getPackageName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiBridgedNotificationMetadataKt {
+	public static final fun getTokiBridgedNotificationMetadata (Landroid/app/Notification;Landroid/content/Context;)Lcom/elianfabian/toki/TokiBridgedNotificationMetadata;
+	public static final fun toAndroidBridgedNotificationMetadata (Lcom/elianfabian/toki/TokiBridgedNotificationMetadata;Landroid/content/Context;)Landroid/app/Notification$BridgedNotificationMetadata;
+	public static final fun toTokiBridgedNotificationMetadata (Landroid/app/Notification$BridgedNotificationMetadata;Landroid/content/Context;)Lcom/elianfabian/toki/TokiBridgedNotificationMetadata;
+}
+
+public final class com/elianfabian/toki/TokiBubble : com/elianfabian/toki/TokiBubbleOptions {
+	public fun <init> (Ljava/lang/String;Landroid/content/Intent;Lcom/elianfabian/toki/TokiIcon;IZZLjava/lang/Integer;Lcom/elianfabian/toki/TokiTarget;Z)V
+	public synthetic fun <init> (Ljava/lang/String;Landroid/content/Intent;Lcom/elianfabian/toki/TokiIcon;IZZLjava/lang/Integer;Lcom/elianfabian/toki/TokiTarget;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Landroid/content/Intent;
+	public final fun component3 ()Lcom/elianfabian/toki/TokiIcon;
+	public final fun component4 ()I
+	public final fun component5 ()Z
+	public final fun component6 ()Z
+	public final fun component7 ()Ljava/lang/Integer;
+	public final fun component8 ()Lcom/elianfabian/toki/TokiTarget;
+	public final fun component9 ()Z
+	public final fun copy (Ljava/lang/String;Landroid/content/Intent;Lcom/elianfabian/toki/TokiIcon;IZZLjava/lang/Integer;Lcom/elianfabian/toki/TokiTarget;Z)Lcom/elianfabian/toki/TokiBubble;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiBubble;Ljava/lang/String;Landroid/content/Intent;Lcom/elianfabian/toki/TokiIcon;IZZLjava/lang/Integer;Lcom/elianfabian/toki/TokiTarget;ZILjava/lang/Object;)Lcom/elianfabian/toki/TokiBubble;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActivityIntent ()Landroid/content/Intent;
+	public final fun getAutoExpand ()Z
+	public final fun getDesiredHeightDp ()I
+	public final fun getDesiredHeightResId ()Ljava/lang/Integer;
+	public final fun getIcon ()Lcom/elianfabian/toki/TokiIcon;
+	public fun getOnDismiss ()Lcom/elianfabian/toki/TokiTarget;
+	public fun getShortcutId ()Ljava/lang/String;
+	public final fun getSuppressNotification ()Z
+	public fun getSuppressible ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/elianfabian/toki/TokiBubbleOptions {
+	public abstract fun getOnDismiss ()Lcom/elianfabian/toki/TokiTarget;
+	public abstract fun getShortcutId ()Ljava/lang/String;
+	public abstract fun getSuppressible ()Z
+}
+
+public final class com/elianfabian/toki/TokiBubbleSnapshot {
+	public fun <init> (Ljava/lang/String;Landroid/app/PendingIntent;Lcom/elianfabian/toki/TokiIcon;IIZZLandroid/app/PendingIntent;Ljava/lang/Boolean;Ljava/lang/Boolean;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Ljava/lang/Boolean;
+	public final fun component2 ()Landroid/app/PendingIntent;
+	public final fun component3 ()Lcom/elianfabian/toki/TokiIcon;
+	public final fun component4 ()I
+	public final fun component5 ()I
+	public final fun component6 ()Z
+	public final fun component7 ()Z
+	public final fun component8 ()Landroid/app/PendingIntent;
+	public final fun component9 ()Ljava/lang/Boolean;
+	public final fun copy (Ljava/lang/String;Landroid/app/PendingIntent;Lcom/elianfabian/toki/TokiIcon;IIZZLandroid/app/PendingIntent;Ljava/lang/Boolean;Ljava/lang/Boolean;)Lcom/elianfabian/toki/TokiBubbleSnapshot;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiBubbleSnapshot;Ljava/lang/String;Landroid/app/PendingIntent;Lcom/elianfabian/toki/TokiIcon;IIZZLandroid/app/PendingIntent;Ljava/lang/Boolean;Ljava/lang/Boolean;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiBubbleSnapshot;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActivity ()Landroid/app/PendingIntent;
+	public final fun getAutoExpand ()Z
+	public final fun getDesiredHeightDp ()I
+	public final fun getDesiredHeightResId ()I
+	public final fun getIcon ()Lcom/elianfabian/toki/TokiIcon;
+	public final fun getOnDismiss ()Landroid/app/PendingIntent;
+	public final fun getShortcutId ()Ljava/lang/String;
+	public final fun getSuppressNotification ()Z
+	public fun hashCode ()I
+	public final fun isBubbleSuppressed ()Ljava/lang/Boolean;
+	public final fun isBubbleSuppressible ()Ljava/lang/Boolean;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiBubbleSnapshotKt {
+	public static final fun getTokiBubbleMetadata (Landroid/app/Notification;Landroid/content/Context;)Lcom/elianfabian/toki/TokiBubbleSnapshot;
+	public static final fun toAndroidBubbleMetadata (Lcom/elianfabian/toki/TokiBubbleSnapshot;Landroid/content/Context;)Landroid/app/Notification$BubbleMetadata;
+	public static final fun toAndroidBubbleMetadataCompat (Lcom/elianfabian/toki/TokiBubbleSnapshot;Landroid/content/Context;)Landroidx/core/app/NotificationCompat$BubbleMetadata;
+	public static final fun toTokiBubbleSnapshot (Landroid/app/Notification$BubbleMetadata;Landroid/content/Context;)Lcom/elianfabian/toki/TokiBubbleSnapshot;
+	public static final fun toTokiBubbleSnapshot (Landroidx/core/app/NotificationCompat$BubbleMetadata;)Lcom/elianfabian/toki/TokiBubbleSnapshot;
+}
+
+public abstract interface class com/elianfabian/toki/TokiCallActions {
+}
+
+public final class com/elianfabian/toki/TokiCallActions$Incoming : com/elianfabian/toki/TokiCallActions {
+	public fun <init> (Lcom/elianfabian/toki/TokiTarget;Lcom/elianfabian/toki/TokiTarget;)V
+	public final fun component1 ()Lcom/elianfabian/toki/TokiTarget;
+	public final fun component2 ()Lcom/elianfabian/toki/TokiTarget;
+	public final fun copy (Lcom/elianfabian/toki/TokiTarget;Lcom/elianfabian/toki/TokiTarget;)Lcom/elianfabian/toki/TokiCallActions$Incoming;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiCallActions$Incoming;Lcom/elianfabian/toki/TokiTarget;Lcom/elianfabian/toki/TokiTarget;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiCallActions$Incoming;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAnswer ()Lcom/elianfabian/toki/TokiTarget;
+	public final fun getDecline ()Lcom/elianfabian/toki/TokiTarget;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiCallActions$Ongoing : com/elianfabian/toki/TokiCallActions {
+	public fun <init> (Lcom/elianfabian/toki/TokiTarget;)V
+	public final fun component1 ()Lcom/elianfabian/toki/TokiTarget;
+	public final fun copy (Lcom/elianfabian/toki/TokiTarget;)Lcom/elianfabian/toki/TokiCallActions$Ongoing;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiCallActions$Ongoing;Lcom/elianfabian/toki/TokiTarget;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiCallActions$Ongoing;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHangUp ()Lcom/elianfabian/toki/TokiTarget;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiCallActions$Screening : com/elianfabian/toki/TokiCallActions {
+	public fun <init> (Lcom/elianfabian/toki/TokiTarget;Lcom/elianfabian/toki/TokiTarget;)V
+	public final fun component1 ()Lcom/elianfabian/toki/TokiTarget;
+	public final fun component2 ()Lcom/elianfabian/toki/TokiTarget;
+	public final fun copy (Lcom/elianfabian/toki/TokiTarget;Lcom/elianfabian/toki/TokiTarget;)Lcom/elianfabian/toki/TokiCallActions$Screening;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiCallActions$Screening;Lcom/elianfabian/toki/TokiTarget;Lcom/elianfabian/toki/TokiTarget;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiCallActions$Screening;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAnswer ()Lcom/elianfabian/toki/TokiTarget;
+	public final fun getHangUp ()Lcom/elianfabian/toki/TokiTarget;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiCallStyle : com/elianfabian/toki/TokiNotificationStyle {
+	public fun <init> (Lcom/elianfabian/toki/TokiPerson;Lcom/elianfabian/toki/TokiCallActions;ZLjava/lang/Integer;Ljava/lang/Integer;Lcom/elianfabian/toki/TokiIcon;Ljava/lang/CharSequence;)V
+	public synthetic fun <init> (Lcom/elianfabian/toki/TokiPerson;Lcom/elianfabian/toki/TokiCallActions;ZLjava/lang/Integer;Ljava/lang/Integer;Lcom/elianfabian/toki/TokiIcon;Ljava/lang/CharSequence;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/elianfabian/toki/TokiPerson;
+	public final fun component2 ()Lcom/elianfabian/toki/TokiCallActions;
+	public final fun component3 ()Z
+	public final fun component4 ()Ljava/lang/Integer;
+	public final fun component5 ()Ljava/lang/Integer;
+	public final fun component6 ()Lcom/elianfabian/toki/TokiIcon;
+	public final fun component7 ()Ljava/lang/CharSequence;
+	public final fun copy (Lcom/elianfabian/toki/TokiPerson;Lcom/elianfabian/toki/TokiCallActions;ZLjava/lang/Integer;Ljava/lang/Integer;Lcom/elianfabian/toki/TokiIcon;Ljava/lang/CharSequence;)Lcom/elianfabian/toki/TokiCallStyle;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiCallStyle;Lcom/elianfabian/toki/TokiPerson;Lcom/elianfabian/toki/TokiCallActions;ZLjava/lang/Integer;Ljava/lang/Integer;Lcom/elianfabian/toki/TokiIcon;Ljava/lang/CharSequence;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiCallStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAnswerButtonColor ()Ljava/lang/Integer;
+	public final fun getCall ()Lcom/elianfabian/toki/TokiCallActions;
+	public final fun getCaller ()Lcom/elianfabian/toki/TokiPerson;
+	public final fun getDeclineButtonColor ()Ljava/lang/Integer;
+	public final fun getVerificationIcon ()Lcom/elianfabian/toki/TokiIcon;
+	public final fun getVerificationText ()Ljava/lang/CharSequence;
+	public fun hashCode ()I
+	public final fun isVideo ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiCallStyleKt {
+	public static final fun getTokiCallStyle (Landroid/app/Notification;Landroid/content/Context;)Lcom/elianfabian/toki/TokiCallStyle;
+	public static final fun toAndroidCallStyle (Lcom/elianfabian/toki/TokiCallStyle;Landroid/content/Context;)Landroid/app/Notification$CallStyle;
+	public static final fun toAndroidCallStyleCompat (Lcom/elianfabian/toki/TokiCallStyle;Landroid/content/Context;)Landroidx/core/app/NotificationCompat$CallStyle;
+	public static final fun toAndroidCallStyleCompat (Lcom/elianfabian/toki/TokiCallStyle;Landroid/content/Context;Landroidx/core/app/NotificationCompat$Builder;)Landroidx/core/app/NotificationCompat$CallStyle;
+}
+
+public final class com/elianfabian/toki/TokiCarConversation {
+	public fun <init> (Ljava/lang/String;Ljava/util/List;JLcom/elianfabian/toki/TokiTarget;Lcom/elianfabian/toki/TokiCarReply;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;JLcom/elianfabian/toki/TokiTarget;Lcom/elianfabian/toki/TokiCarReply;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()J
+	public final fun component4 ()Lcom/elianfabian/toki/TokiTarget;
+	public final fun component5 ()Lcom/elianfabian/toki/TokiCarReply;
+	public final fun copy (Ljava/lang/String;Ljava/util/List;JLcom/elianfabian/toki/TokiTarget;Lcom/elianfabian/toki/TokiCarReply;)Lcom/elianfabian/toki/TokiCarConversation;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiCarConversation;Ljava/lang/String;Ljava/util/List;JLcom/elianfabian/toki/TokiTarget;Lcom/elianfabian/toki/TokiCarReply;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiCarConversation;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLatestTimestampMillis ()J
+	public final fun getMessages ()Ljava/util/List;
+	public final fun getOnRead ()Lcom/elianfabian/toki/TokiTarget;
+	public final fun getParticipant ()Ljava/lang/String;
+	public final fun getReply ()Lcom/elianfabian/toki/TokiCarReply;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiCarConversationSnapshot {
+	public fun <init> (Ljava/util/List;Ljava/util/List;JLandroid/app/PendingIntent;Landroid/app/PendingIntent;Lcom/elianfabian/toki/TokiTextInput;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()J
+	public final fun component4 ()Landroid/app/PendingIntent;
+	public final fun component5 ()Landroid/app/PendingIntent;
+	public final fun component6 ()Lcom/elianfabian/toki/TokiTextInput;
+	public final fun copy (Ljava/util/List;Ljava/util/List;JLandroid/app/PendingIntent;Landroid/app/PendingIntent;Lcom/elianfabian/toki/TokiTextInput;)Lcom/elianfabian/toki/TokiCarConversationSnapshot;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiCarConversationSnapshot;Ljava/util/List;Ljava/util/List;JLandroid/app/PendingIntent;Landroid/app/PendingIntent;Lcom/elianfabian/toki/TokiTextInput;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiCarConversationSnapshot;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLatestTimestampMillis ()J
+	public final fun getMessages ()Ljava/util/List;
+	public final fun getOnRead ()Landroid/app/PendingIntent;
+	public final fun getParticipant ()Ljava/lang/String;
+	public final fun getParticipants ()Ljava/util/List;
+	public final fun getReplyInput ()Lcom/elianfabian/toki/TokiTextInput;
+	public final fun getReplyTarget ()Landroid/app/PendingIntent;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiCarOptions {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/Integer;Landroid/graphics/Bitmap;Lcom/elianfabian/toki/TokiCarConversation;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Landroid/graphics/Bitmap;Lcom/elianfabian/toki/TokiCarConversation;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Landroid/graphics/Bitmap;
+	public final fun component3 ()Lcom/elianfabian/toki/TokiCarConversation;
+	public final fun copy (Ljava/lang/Integer;Landroid/graphics/Bitmap;Lcom/elianfabian/toki/TokiCarConversation;)Lcom/elianfabian/toki/TokiCarOptions;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiCarOptions;Ljava/lang/Integer;Landroid/graphics/Bitmap;Lcom/elianfabian/toki/TokiCarConversation;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiCarOptions;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColor ()Ljava/lang/Integer;
+	public final fun getLargeIcon ()Landroid/graphics/Bitmap;
+	public final fun getUnreadConversation ()Lcom/elianfabian/toki/TokiCarConversation;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiCarOptionsKt {
+	public static final fun getTokiCarOptions (Landroid/app/Notification;)Lcom/elianfabian/toki/TokiCarSnapshot;
+}
+
+public final class com/elianfabian/toki/TokiCarReply {
+	public fun <init> (Lcom/elianfabian/toki/TokiTarget;Lcom/elianfabian/toki/TokiTextInput;)V
+	public final fun component1 ()Lcom/elianfabian/toki/TokiTarget;
+	public final fun component2 ()Lcom/elianfabian/toki/TokiTextInput;
+	public final fun copy (Lcom/elianfabian/toki/TokiTarget;Lcom/elianfabian/toki/TokiTextInput;)Lcom/elianfabian/toki/TokiCarReply;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiCarReply;Lcom/elianfabian/toki/TokiTarget;Lcom/elianfabian/toki/TokiTextInput;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiCarReply;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getInput ()Lcom/elianfabian/toki/TokiTextInput;
+	public final fun getTarget ()Lcom/elianfabian/toki/TokiTarget;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiCarSnapshot {
+	public fun <init> (ILandroid/graphics/Bitmap;Lcom/elianfabian/toki/TokiCarConversationSnapshot;)V
+	public final fun component1 ()I
+	public final fun component2 ()Landroid/graphics/Bitmap;
+	public final fun component3 ()Lcom/elianfabian/toki/TokiCarConversationSnapshot;
+	public final fun copy (ILandroid/graphics/Bitmap;Lcom/elianfabian/toki/TokiCarConversationSnapshot;)Lcom/elianfabian/toki/TokiCarSnapshot;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiCarSnapshot;ILandroid/graphics/Bitmap;Lcom/elianfabian/toki/TokiCarConversationSnapshot;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiCarSnapshot;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColor ()I
+	public final fun getLargeIcon ()Landroid/graphics/Bitmap;
+	public final fun getUnreadConversation ()Lcom/elianfabian/toki/TokiCarConversationSnapshot;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiChannel {
+	public fun <init> (Ljava/lang/String;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiImportance;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;Lcom/elianfabian/toki/TokiChannelSound;Lcom/elianfabian/toki/TokiChannelVibration;Ljava/lang/Boolean;Ljava/lang/Integer;Ljava/lang/Boolean;Ljava/lang/Boolean;Lcom/elianfabian/toki/TokiVisibility;Ljava/lang/Boolean;Lcom/elianfabian/toki/TokiChannelConversation;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiImportance;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;Lcom/elianfabian/toki/TokiChannelSound;Lcom/elianfabian/toki/TokiChannelVibration;Ljava/lang/Boolean;Ljava/lang/Integer;Ljava/lang/Boolean;Ljava/lang/Boolean;Lcom/elianfabian/toki/TokiVisibility;Ljava/lang/Boolean;Lcom/elianfabian/toki/TokiChannelConversation;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Ljava/lang/Integer;
+	public final fun component11 ()Ljava/lang/Boolean;
+	public final fun component12 ()Ljava/lang/Boolean;
+	public final fun component13 ()Lcom/elianfabian/toki/TokiVisibility;
+	public final fun component14 ()Ljava/lang/Boolean;
+	public final fun component15 ()Lcom/elianfabian/toki/TokiChannelConversation;
+	public final fun component2 ()Ljava/lang/CharSequence;
+	public final fun component3 ()Lcom/elianfabian/toki/TokiImportance;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/Boolean;
+	public final fun component7 ()Lcom/elianfabian/toki/TokiChannelSound;
+	public final fun component8 ()Lcom/elianfabian/toki/TokiChannelVibration;
+	public final fun component9 ()Ljava/lang/Boolean;
+	public final fun copy (Ljava/lang/String;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiImportance;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;Lcom/elianfabian/toki/TokiChannelSound;Lcom/elianfabian/toki/TokiChannelVibration;Ljava/lang/Boolean;Ljava/lang/Integer;Ljava/lang/Boolean;Ljava/lang/Boolean;Lcom/elianfabian/toki/TokiVisibility;Ljava/lang/Boolean;Lcom/elianfabian/toki/TokiChannelConversation;)Lcom/elianfabian/toki/TokiChannel;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiChannel;Ljava/lang/String;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiImportance;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;Lcom/elianfabian/toki/TokiChannelSound;Lcom/elianfabian/toki/TokiChannelVibration;Ljava/lang/Boolean;Ljava/lang/Integer;Ljava/lang/Boolean;Ljava/lang/Boolean;Lcom/elianfabian/toki/TokiVisibility;Ljava/lang/Boolean;Lcom/elianfabian/toki/TokiChannelConversation;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiChannel;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAllowBubblesOnAndroid10 ()Ljava/lang/Boolean;
+	public final fun getBlockable ()Ljava/lang/Boolean;
+	public final fun getBypassDnd ()Ljava/lang/Boolean;
+	public final fun getConversation ()Lcom/elianfabian/toki/TokiChannelConversation;
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getGroupId ()Ljava/lang/String;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getImportance ()Lcom/elianfabian/toki/TokiImportance;
+	public final fun getLightColor ()Ljava/lang/Integer;
+	public final fun getLightsEnabled ()Ljava/lang/Boolean;
+	public final fun getLockscreenVisibility ()Lcom/elianfabian/toki/TokiVisibility;
+	public final fun getName ()Ljava/lang/CharSequence;
+	public final fun getShowBadge ()Ljava/lang/Boolean;
+	public final fun getSound ()Lcom/elianfabian/toki/TokiChannelSound;
+	public final fun getVibration ()Lcom/elianfabian/toki/TokiChannelVibration;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiChannelConversation {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/elianfabian/toki/TokiChannelConversation;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiChannelConversation;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiChannelConversation;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getParentChannelId ()Ljava/lang/String;
+	public final fun getShortcutId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiChannelGroup {
+	public fun <init> (Ljava/lang/String;Ljava/lang/CharSequence;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/CharSequence;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/CharSequence;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/CharSequence;Ljava/lang/String;)Lcom/elianfabian/toki/TokiChannelGroup;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiChannelGroup;Ljava/lang/String;Ljava/lang/CharSequence;Ljava/lang/String;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiChannelGroup;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/CharSequence;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiChannelSound {
+	public fun <init> (Landroid/net/Uri;Landroid/media/AudioAttributes;)V
+	public synthetic fun <init> (Landroid/net/Uri;Landroid/media/AudioAttributes;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Landroid/net/Uri;
+	public final fun component2 ()Landroid/media/AudioAttributes;
+	public final fun copy (Landroid/net/Uri;Landroid/media/AudioAttributes;)Lcom/elianfabian/toki/TokiChannelSound;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiChannelSound;Landroid/net/Uri;Landroid/media/AudioAttributes;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiChannelSound;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAudioAttributes ()Landroid/media/AudioAttributes;
+	public final fun getUri ()Landroid/net/Uri;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/elianfabian/toki/TokiChannelVibration {
+}
+
+public final class com/elianfabian/toki/TokiChannelVibration$Default : com/elianfabian/toki/TokiChannelVibration {
+	public static final field INSTANCE Lcom/elianfabian/toki/TokiChannelVibration$Default;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiChannelVibration$Disabled : com/elianfabian/toki/TokiChannelVibration {
+	public static final field INSTANCE Lcom/elianfabian/toki/TokiChannelVibration$Disabled;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiChannelVibration$Effect : com/elianfabian/toki/TokiChannelVibration {
+	public fun <init> (Landroid/os/VibrationEffect;Lcom/elianfabian/toki/TokiChannelVibration$Pattern;)V
+	public synthetic fun <init> (Landroid/os/VibrationEffect;Lcom/elianfabian/toki/TokiChannelVibration$Pattern;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Landroid/os/VibrationEffect;
+	public final fun component2 ()Lcom/elianfabian/toki/TokiChannelVibration$Pattern;
+	public final fun copy (Landroid/os/VibrationEffect;Lcom/elianfabian/toki/TokiChannelVibration$Pattern;)Lcom/elianfabian/toki/TokiChannelVibration$Effect;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiChannelVibration$Effect;Landroid/os/VibrationEffect;Lcom/elianfabian/toki/TokiChannelVibration$Pattern;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiChannelVibration$Effect;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEffect ()Landroid/os/VibrationEffect;
+	public final fun getFallback ()Lcom/elianfabian/toki/TokiChannelVibration$Pattern;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiChannelVibration$Pattern : com/elianfabian/toki/TokiChannelVibration {
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lcom/elianfabian/toki/TokiChannelVibration$Pattern;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiChannelVibration$Pattern;Ljava/util/List;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiChannelVibration$Pattern;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getTimingsMillis ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiChannelsKt {
+	public static final fun toAndroidNotificationChannel (Lcom/elianfabian/toki/TokiChannel;)Landroid/app/NotificationChannel;
+	public static final fun toAndroidNotificationChannel (Lcom/elianfabian/toki/TokiRegisteredChannel;)Landroid/app/NotificationChannel;
+	public static final fun toAndroidNotificationChannelCompat (Lcom/elianfabian/toki/TokiChannel;)Landroidx/core/app/NotificationChannelCompat;
+	public static final fun toAndroidNotificationChannelCompatBuilder (Lcom/elianfabian/toki/TokiRegisteredChannel;)Landroidx/core/app/NotificationChannelCompat$Builder;
+	public static final fun toAndroidNotificationChannelGroup (Lcom/elianfabian/toki/TokiChannelGroup;)Landroid/app/NotificationChannelGroup;
+	public static final fun toAndroidNotificationChannelGroup (Lcom/elianfabian/toki/TokiRegisteredChannelGroup;)Landroid/app/NotificationChannelGroup;
+	public static final fun toAndroidNotificationChannelGroupCompat (Lcom/elianfabian/toki/TokiChannelGroup;)Landroidx/core/app/NotificationChannelGroupCompat;
+	public static final fun toAndroidNotificationChannelGroupCompatBuilder (Lcom/elianfabian/toki/TokiRegisteredChannelGroup;)Landroidx/core/app/NotificationChannelGroupCompat$Builder;
+	public static final fun toTokiRegisteredChannel (Landroid/app/NotificationChannel;)Lcom/elianfabian/toki/TokiRegisteredChannel;
+	public static final fun toTokiRegisteredChannelGroup (Landroid/app/NotificationChannelGroup;)Lcom/elianfabian/toki/TokiRegisteredChannelGroup;
+}
+
+public abstract interface class com/elianfabian/toki/TokiCommandHandler {
+	public abstract fun onNotificationAction (Landroid/content/Context;Landroid/os/Parcelable;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/elianfabian/toki/TokiConversationMetadataKt {
+	public static final fun getTokiLocusId (Landroid/app/Notification;)Ljava/lang/String;
+	public static final fun getTokiPeople (Landroid/app/Notification;)Ljava/util/List;
+	public static final fun getTokiShortcutId (Landroid/app/Notification;)Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiCustomViews {
+	public fun <init> ()V
+	public fun <init> (Landroid/widget/RemoteViews;Landroid/widget/RemoteViews;Landroid/widget/RemoteViews;Landroid/widget/RemoteViews;)V
+	public synthetic fun <init> (Landroid/widget/RemoteViews;Landroid/widget/RemoteViews;Landroid/widget/RemoteViews;Landroid/widget/RemoteViews;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Landroid/widget/RemoteViews;
+	public final fun component2 ()Landroid/widget/RemoteViews;
+	public final fun component3 ()Landroid/widget/RemoteViews;
+	public final fun component4 ()Landroid/widget/RemoteViews;
+	public final fun copy (Landroid/widget/RemoteViews;Landroid/widget/RemoteViews;Landroid/widget/RemoteViews;Landroid/widget/RemoteViews;)Lcom/elianfabian/toki/TokiCustomViews;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiCustomViews;Landroid/widget/RemoteViews;Landroid/widget/RemoteViews;Landroid/widget/RemoteViews;Landroid/widget/RemoteViews;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiCustomViews;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCollapsed ()Landroid/widget/RemoteViews;
+	public final fun getExpanded ()Landroid/widget/RemoteViews;
+	public final fun getHeadsUp ()Landroid/widget/RemoteViews;
+	public final fun getLegacyCollapsed ()Landroid/widget/RemoteViews;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiDecoratedCustomViewStyle : com/elianfabian/toki/TokiNotificationStyle {
+	public static final field INSTANCE Lcom/elianfabian/toki/TokiDecoratedCustomViewStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiEditChoices : java/lang/Enum {
+	public static final field Automatic Lcom/elianfabian/toki/TokiEditChoices;
+	public static final field Disabled Lcom/elianfabian/toki/TokiEditChoices;
+	public static final field Enabled Lcom/elianfabian/toki/TokiEditChoices;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/elianfabian/toki/TokiEditChoices;
+	public static fun values ()[Lcom/elianfabian/toki/TokiEditChoices;
+}
+
+public final class com/elianfabian/toki/TokiExistingToken : java/lang/Enum {
+	public static final field Keep Lcom/elianfabian/toki/TokiExistingToken;
+	public static final field Replace Lcom/elianfabian/toki/TokiExistingToken;
+	public static final field Update Lcom/elianfabian/toki/TokiExistingToken;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/elianfabian/toki/TokiExistingToken;
+	public static fun values ()[Lcom/elianfabian/toki/TokiExistingToken;
+}
+
+public final class com/elianfabian/toki/TokiForegroundServiceBehavior : java/lang/Enum {
+	public static final field Default Lcom/elianfabian/toki/TokiForegroundServiceBehavior;
+	public static final field Deferred Lcom/elianfabian/toki/TokiForegroundServiceBehavior;
+	public static final field Immediate Lcom/elianfabian/toki/TokiForegroundServiceBehavior;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/elianfabian/toki/TokiForegroundServiceBehavior;
+	public static fun values ()[Lcom/elianfabian/toki/TokiForegroundServiceBehavior;
+}
+
+public final class com/elianfabian/toki/TokiFullScreenIntent {
+	public fun <init> (Lcom/elianfabian/toki/TokiTarget;Z)V
+	public synthetic fun <init> (Lcom/elianfabian/toki/TokiTarget;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/elianfabian/toki/TokiTarget;
+	public final fun component2 ()Z
+	public final fun copy (Lcom/elianfabian/toki/TokiTarget;Z)Lcom/elianfabian/toki/TokiFullScreenIntent;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiFullScreenIntent;Lcom/elianfabian/toki/TokiTarget;ZILjava/lang/Object;)Lcom/elianfabian/toki/TokiFullScreenIntent;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHighPriority ()Z
+	public final fun getTarget ()Lcom/elianfabian/toki/TokiTarget;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiGroupAlertBehavior : java/lang/Enum {
+	public static final field All Lcom/elianfabian/toki/TokiGroupAlertBehavior;
+	public static final field Children Lcom/elianfabian/toki/TokiGroupAlertBehavior;
+	public static final field Summary Lcom/elianfabian/toki/TokiGroupAlertBehavior;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/elianfabian/toki/TokiGroupAlertBehavior;
+	public static fun values ()[Lcom/elianfabian/toki/TokiGroupAlertBehavior;
+}
+
+public abstract interface class com/elianfabian/toki/TokiIcon {
+	public static final field Companion Lcom/elianfabian/toki/TokiIcon$Companion;
+}
+
+public final class com/elianfabian/toki/TokiIcon$Bitmap : com/elianfabian/toki/TokiIcon {
+	public fun <init> (Landroid/graphics/Bitmap;ZLcom/elianfabian/toki/TokiIcon$Tint;)V
+	public synthetic fun <init> (Landroid/graphics/Bitmap;ZLcom/elianfabian/toki/TokiIcon$Tint;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Landroid/graphics/Bitmap;
+	public final fun component2 ()Z
+	public final fun component3 ()Lcom/elianfabian/toki/TokiIcon$Tint;
+	public final fun copy (Landroid/graphics/Bitmap;ZLcom/elianfabian/toki/TokiIcon$Tint;)Lcom/elianfabian/toki/TokiIcon$Bitmap;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiIcon$Bitmap;Landroid/graphics/Bitmap;ZLcom/elianfabian/toki/TokiIcon$Tint;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiIcon$Bitmap;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAdaptive ()Z
+	public final fun getBitmap ()Landroid/graphics/Bitmap;
+	public final fun getTint ()Lcom/elianfabian/toki/TokiIcon$Tint;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiIcon$Companion {
+	public final fun fromAndroidIcon (Landroidx/core/graphics/drawable/IconCompat;)Lcom/elianfabian/toki/TokiIcon;
+	public final fun fromBundle (Landroid/os/Bundle;)Lcom/elianfabian/toki/TokiIcon;
+}
+
+public final class com/elianfabian/toki/TokiIcon$ContentUri : com/elianfabian/toki/TokiIcon {
+	public fun <init> (Landroid/net/Uri;ZLcom/elianfabian/toki/TokiIcon$Tint;)V
+	public synthetic fun <init> (Landroid/net/Uri;ZLcom/elianfabian/toki/TokiIcon$Tint;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Landroid/net/Uri;
+	public final fun component2 ()Z
+	public final fun component3 ()Lcom/elianfabian/toki/TokiIcon$Tint;
+	public final fun copy (Landroid/net/Uri;ZLcom/elianfabian/toki/TokiIcon$Tint;)Lcom/elianfabian/toki/TokiIcon$ContentUri;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiIcon$ContentUri;Landroid/net/Uri;ZLcom/elianfabian/toki/TokiIcon$Tint;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiIcon$ContentUri;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAdaptive ()Z
+	public final fun getTint ()Lcom/elianfabian/toki/TokiIcon$Tint;
+	public final fun getUri ()Landroid/net/Uri;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiIcon$Data : com/elianfabian/toki/TokiIcon {
+	public fun <init> ([BIILcom/elianfabian/toki/TokiIcon$Tint;)V
+	public synthetic fun <init> ([BIILcom/elianfabian/toki/TokiIcon$Tint;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getData ()[B
+	public final fun getLength ()I
+	public final fun getOffset ()I
+	public final fun getTint ()Lcom/elianfabian/toki/TokiIcon$Tint;
+}
+
+public final class com/elianfabian/toki/TokiIcon$Resource : com/elianfabian/toki/TokiIcon {
+	public fun <init> (ILcom/elianfabian/toki/TokiIcon$Tint;)V
+	public synthetic fun <init> (ILcom/elianfabian/toki/TokiIcon$Tint;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component2 ()Lcom/elianfabian/toki/TokiIcon$Tint;
+	public final fun copy (ILcom/elianfabian/toki/TokiIcon$Tint;)Lcom/elianfabian/toki/TokiIcon$Resource;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiIcon$Resource;ILcom/elianfabian/toki/TokiIcon$Tint;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiIcon$Resource;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()I
+	public final fun getTint ()Lcom/elianfabian/toki/TokiIcon$Tint;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiIcon$Tint {
+	public fun <init> ()V
+	public fun <init> (ILandroid/graphics/PorterDuff$Mode;)V
+	public synthetic fun <init> (ILandroid/graphics/PorterDuff$Mode;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Landroid/content/res/ColorStateList;Landroid/graphics/PorterDuff$Mode;)V
+	public synthetic fun <init> (Landroid/content/res/ColorStateList;Landroid/graphics/PorterDuff$Mode;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Landroid/content/res/ColorStateList;
+	public final fun component2 ()Landroid/graphics/PorterDuff$Mode;
+	public final fun copy (Landroid/content/res/ColorStateList;Landroid/graphics/PorterDuff$Mode;)Lcom/elianfabian/toki/TokiIcon$Tint;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiIcon$Tint;Landroid/content/res/ColorStateList;Landroid/graphics/PorterDuff$Mode;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiIcon$Tint;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColors ()Landroid/content/res/ColorStateList;
+	public final fun getMode ()Landroid/graphics/PorterDuff$Mode;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiIconKt {
+	public static final fun loadDrawable (Lcom/elianfabian/toki/TokiIcon;Landroid/content/Context;)Landroid/graphics/drawable/Drawable;
+	public static final fun toAndroidIcon (Lcom/elianfabian/toki/TokiIcon;Landroid/content/Context;)Landroid/graphics/drawable/Icon;
+	public static final fun toAndroidIconCompat (Lcom/elianfabian/toki/TokiIcon;Landroid/content/Context;)Landroidx/core/graphics/drawable/IconCompat;
+	public static final fun toAndroidLargeIconBitmap (Lcom/elianfabian/toki/TokiIcon;Landroid/content/Context;)Landroid/graphics/Bitmap;
+	public static final fun toBundle (Lcom/elianfabian/toki/TokiIcon;Landroid/content/Context;)Landroid/os/Bundle;
+}
+
+public final class com/elianfabian/toki/TokiImportance : java/lang/Enum {
+	public static final field Default Lcom/elianfabian/toki/TokiImportance;
+	public static final field High Lcom/elianfabian/toki/TokiImportance;
+	public static final field Low Lcom/elianfabian/toki/TokiImportance;
+	public static final field Min Lcom/elianfabian/toki/TokiImportance;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/elianfabian/toki/TokiImportance;
+	public static fun values ()[Lcom/elianfabian/toki/TokiImportance;
+}
+
+public final class com/elianfabian/toki/TokiInboxStyle : com/elianfabian/toki/TokiNotificationStyle {
+	public fun <init> (Ljava/util/List;Ljava/lang/CharSequence;Ljava/lang/CharSequence;)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/lang/CharSequence;Ljava/lang/CharSequence;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Ljava/lang/CharSequence;
+	public final fun component3 ()Ljava/lang/CharSequence;
+	public final fun copy (Ljava/util/List;Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Lcom/elianfabian/toki/TokiInboxStyle;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiInboxStyle;Ljava/util/List;Ljava/lang/CharSequence;Ljava/lang/CharSequence;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiInboxStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getExpandedTitle ()Ljava/lang/CharSequence;
+	public final fun getLines ()Ljava/util/List;
+	public final fun getSummary ()Ljava/lang/CharSequence;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiInputResult {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/CharSequence;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/CharSequence;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/CharSequence;
+	public final fun component2 ()Ljava/util/Map;
+	public final fun copy (Ljava/lang/CharSequence;Ljava/util/Map;)Lcom/elianfabian/toki/TokiInputResult;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiInputResult;Ljava/lang/CharSequence;Ljava/util/Map;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiInputResult;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getData ()Ljava/util/Map;
+	public final fun getText ()Ljava/lang/CharSequence;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiInputSource : java/lang/Enum {
+	public static final field Choice Lcom/elianfabian/toki/TokiInputSource;
+	public static final field FreeForm Lcom/elianfabian/toki/TokiInputSource;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/elianfabian/toki/TokiInputSource;
+	public static fun values ()[Lcom/elianfabian/toki/TokiInputSource;
+}
+
+public final class com/elianfabian/toki/TokiLegacyAlerts {
+	public fun <init> ()V
+	public fun <init> (Landroid/net/Uri;Ljava/lang/Integer;Ljava/util/List;Lcom/elianfabian/toki/TokiNotificationLights;Ljava/util/Set;)V
+	public synthetic fun <init> (Landroid/net/Uri;Ljava/lang/Integer;Ljava/util/List;Lcom/elianfabian/toki/TokiNotificationLights;Ljava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Landroid/net/Uri;
+	public final fun component2 ()Ljava/lang/Integer;
+	public final fun component3 ()Ljava/util/List;
+	public final fun component4 ()Lcom/elianfabian/toki/TokiNotificationLights;
+	public final fun component5 ()Ljava/util/Set;
+	public final fun copy (Landroid/net/Uri;Ljava/lang/Integer;Ljava/util/List;Lcom/elianfabian/toki/TokiNotificationLights;Ljava/util/Set;)Lcom/elianfabian/toki/TokiLegacyAlerts;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiLegacyAlerts;Landroid/net/Uri;Ljava/lang/Integer;Ljava/util/List;Lcom/elianfabian/toki/TokiNotificationLights;Ljava/util/Set;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiLegacyAlerts;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAudioStreamType ()Ljava/lang/Integer;
+	public final fun getDefaults ()Ljava/util/Set;
+	public final fun getLights ()Lcom/elianfabian/toki/TokiNotificationLights;
+	public final fun getSound ()Landroid/net/Uri;
+	public final fun getVibrationTimingsMillis ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiLegacyNotificationMetadata {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/String;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/String;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Boolean;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/Boolean;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/util/Map;
+	public final fun copy (Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/String;Ljava/util/Map;)Lcom/elianfabian/toki/TokiLegacyNotificationMetadata;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiLegacyNotificationMetadata;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiLegacyNotificationMetadata;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActionExtras ()Ljava/util/Map;
+	public final fun getGroupKey ()Ljava/lang/String;
+	public final fun getGroupSummary ()Ljava/lang/Boolean;
+	public final fun getLocalOnly ()Ljava/lang/Boolean;
+	public final fun getSortKey ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiLegacyNotificationMetadataKt {
+	public static final fun getTokiLegacyNotificationMetadata (Landroid/os/Bundle;)Lcom/elianfabian/toki/TokiLegacyNotificationMetadata;
+}
+
+public final class com/elianfabian/toki/TokiMediaStyle : com/elianfabian/toki/TokiNotificationStyle {
+	public fun <init> ()V
+	public fun <init> (Landroid/media/session/MediaSession$Token;Ljava/util/List;Z)V
+	public synthetic fun <init> (Landroid/media/session/MediaSession$Token;Ljava/util/List;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Landroid/media/session/MediaSession$Token;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Z
+	public final fun copy (Landroid/media/session/MediaSession$Token;Ljava/util/List;Z)Lcom/elianfabian/toki/TokiMediaStyle;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiMediaStyle;Landroid/media/session/MediaSession$Token;Ljava/util/List;ZILjava/lang/Object;)Lcom/elianfabian/toki/TokiMediaStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCompactActionIndices ()Ljava/util/List;
+	public final fun getDecoratedCustomView ()Z
+	public final fun getSessionToken ()Landroid/media/session/MediaSession$Token;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiMediaStyleKt {
+	public static final fun toAndroidMediaStyle (Lcom/elianfabian/toki/TokiMediaStyle;)Landroid/app/Notification$MediaStyle;
+	public static final fun toAndroidMediaStyle (Lcom/elianfabian/toki/TokiMediaStyle;Lcom/elianfabian/toki/TokiRemotePlaybackInfo;)Landroid/app/Notification$MediaStyle;
+}
+
+public final class com/elianfabian/toki/TokiMessage {
+	public fun <init> (Ljava/lang/CharSequence;JLcom/elianfabian/toki/TokiPerson;Lcom/elianfabian/toki/TokiMessageAttachment;Landroid/os/Bundle;)V
+	public synthetic fun <init> (Ljava/lang/CharSequence;JLcom/elianfabian/toki/TokiPerson;Lcom/elianfabian/toki/TokiMessageAttachment;Landroid/os/Bundle;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/CharSequence;
+	public final fun component2 ()J
+	public final fun component3 ()Lcom/elianfabian/toki/TokiPerson;
+	public final fun component4 ()Lcom/elianfabian/toki/TokiMessageAttachment;
+	public final fun component5 ()Landroid/os/Bundle;
+	public final fun copy (Ljava/lang/CharSequence;JLcom/elianfabian/toki/TokiPerson;Lcom/elianfabian/toki/TokiMessageAttachment;Landroid/os/Bundle;)Lcom/elianfabian/toki/TokiMessage;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiMessage;Ljava/lang/CharSequence;JLcom/elianfabian/toki/TokiPerson;Lcom/elianfabian/toki/TokiMessageAttachment;Landroid/os/Bundle;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiMessage;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAttachment ()Lcom/elianfabian/toki/TokiMessageAttachment;
+	public final fun getExtras ()Landroid/os/Bundle;
+	public final fun getSender ()Lcom/elianfabian/toki/TokiPerson;
+	public final fun getText ()Ljava/lang/CharSequence;
+	public final fun getTimestamp ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiMessageAttachment {
+	public fun <init> (Ljava/lang/String;Landroid/net/Uri;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Landroid/net/Uri;
+	public final fun copy (Ljava/lang/String;Landroid/net/Uri;)Lcom/elianfabian/toki/TokiMessageAttachment;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiMessageAttachment;Ljava/lang/String;Landroid/net/Uri;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiMessageAttachment;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMimeType ()Ljava/lang/String;
+	public final fun getUri ()Landroid/net/Uri;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiMessagingStyle : com/elianfabian/toki/TokiNotificationStyle {
+	public fun <init> (Lcom/elianfabian/toki/TokiPerson;Ljava/util/List;Ljava/lang/CharSequence;ZLjava/util/List;)V
+	public synthetic fun <init> (Lcom/elianfabian/toki/TokiPerson;Ljava/util/List;Ljava/lang/CharSequence;ZLjava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/elianfabian/toki/TokiPerson;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Ljava/lang/CharSequence;
+	public final fun component4 ()Z
+	public final fun component5 ()Ljava/util/List;
+	public final fun copy (Lcom/elianfabian/toki/TokiPerson;Ljava/util/List;Ljava/lang/CharSequence;ZLjava/util/List;)Lcom/elianfabian/toki/TokiMessagingStyle;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiMessagingStyle;Lcom/elianfabian/toki/TokiPerson;Ljava/util/List;Ljava/lang/CharSequence;ZLjava/util/List;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiMessagingStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getConversationTitle ()Ljava/lang/CharSequence;
+	public final fun getHistoricMessages ()Ljava/util/List;
+	public final fun getMessages ()Ljava/util/List;
+	public final fun getUser ()Lcom/elianfabian/toki/TokiPerson;
+	public fun hashCode ()I
+	public final fun isGroupConversation ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiMessagingStyleConversionsKt {
+	public static final fun getMessagingStyle (Landroid/app/Notification;)Lcom/elianfabian/toki/TokiMessagingStyle;
+	public static final fun getMessagingStyle (Lcom/elianfabian/toki/TokiNotification;)Lcom/elianfabian/toki/TokiMessagingStyle;
+	public static final fun readTokiMessages ([Landroid/os/Parcelable;Landroid/content/Context;)Ljava/util/List;
+	public static final fun toAndroidMessage (Lcom/elianfabian/toki/TokiMessage;Landroid/content/Context;)Landroid/app/Notification$MessagingStyle$Message;
+	public static final fun toAndroidMessagingExtras (Lcom/elianfabian/toki/TokiMessagingStyle;Landroid/content/Context;)Landroid/os/Bundle;
+	public static final fun toAndroidMessagingStyle (Lcom/elianfabian/toki/TokiMessagingStyle;Landroid/content/Context;)Landroid/app/Notification$MessagingStyle;
+	public static final fun toAndroidMessagingStyleCompat (Lcom/elianfabian/toki/TokiMessagingStyle;Landroid/content/Context;)Landroidx/core/app/NotificationCompat$MessagingStyle;
+	public static final fun toTokiMessage (Landroid/app/Notification$MessagingStyle$Message;Landroid/content/Context;)Lcom/elianfabian/toki/TokiMessage;
+	public static final fun toTokiMessagingStyle (Landroid/app/Notification$MessagingStyle;Landroid/content/Context;)Lcom/elianfabian/toki/TokiMessagingStyle;
+	public static final fun toTokiMessagingStyle (Landroid/os/Bundle;)Lcom/elianfabian/toki/TokiMessagingStyle;
+}
+
+public final class com/elianfabian/toki/TokiMetric {
+	public fun <init> (Lcom/elianfabian/toki/TokiMetricValue;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiProgressSemanticStyle;)V
+	public synthetic fun <init> (Lcom/elianfabian/toki/TokiMetricValue;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiProgressSemanticStyle;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/elianfabian/toki/TokiMetricValue;
+	public final fun component2 ()Ljava/lang/CharSequence;
+	public final fun component3 ()Lcom/elianfabian/toki/TokiProgressSemanticStyle;
+	public final fun copy (Lcom/elianfabian/toki/TokiMetricValue;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiProgressSemanticStyle;)Lcom/elianfabian/toki/TokiMetric;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiMetric;Lcom/elianfabian/toki/TokiMetricValue;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiProgressSemanticStyle;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiMetric;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLabel ()Ljava/lang/CharSequence;
+	public final fun getSemanticStyle ()Lcom/elianfabian/toki/TokiProgressSemanticStyle;
+	public final fun getValue ()Lcom/elianfabian/toki/TokiMetricValue;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/elianfabian/toki/TokiMetricClock {
+}
+
+public final class com/elianfabian/toki/TokiMetricClock$ElapsedRealtime : com/elianfabian/toki/TokiMetricClock {
+	public fun <init> (J)V
+	public final fun component1 ()J
+	public final fun copy (J)Lcom/elianfabian/toki/TokiMetricClock$ElapsedRealtime;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiMetricClock$ElapsedRealtime;JILjava/lang/Object;)Lcom/elianfabian/toki/TokiMetricClock$ElapsedRealtime;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getZeroTimeMillis ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiMetricClock$Paused : com/elianfabian/toki/TokiMetricClock {
+	public synthetic fun <init> (JLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-UwyO8pc ()J
+	public final fun copy-LRDsOJo (J)Lcom/elianfabian/toki/TokiMetricClock$Paused;
+	public static synthetic fun copy-LRDsOJo$default (Lcom/elianfabian/toki/TokiMetricClock$Paused;JILjava/lang/Object;)Lcom/elianfabian/toki/TokiMetricClock$Paused;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDuration-UwyO8pc ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiMetricClock$WallClock : com/elianfabian/toki/TokiMetricClock {
+	public fun <init> (Ljava/time/Instant;)V
+	public final fun component1 ()Ljava/time/Instant;
+	public final fun copy (Ljava/time/Instant;)Lcom/elianfabian/toki/TokiMetricClock$WallClock;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiMetricClock$WallClock;Ljava/time/Instant;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiMetricClock$WallClock;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getZeroTime ()Ljava/time/Instant;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiMetricDateFormat : java/lang/Enum {
+	public static final field Automatic Lcom/elianfabian/toki/TokiMetricDateFormat;
+	public static final field Long Lcom/elianfabian/toki/TokiMetricDateFormat;
+	public static final field Short Lcom/elianfabian/toki/TokiMetricDateFormat;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/elianfabian/toki/TokiMetricDateFormat;
+	public static fun values ()[Lcom/elianfabian/toki/TokiMetricDateFormat;
+}
+
+public final class com/elianfabian/toki/TokiMetricDirection : java/lang/Enum {
+	public static final field Stopwatch Lcom/elianfabian/toki/TokiMetricDirection;
+	public static final field Timer Lcom/elianfabian/toki/TokiMetricDirection;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/elianfabian/toki/TokiMetricDirection;
+	public static fun values ()[Lcom/elianfabian/toki/TokiMetricDirection;
+}
+
+public final class com/elianfabian/toki/TokiMetricStyle : com/elianfabian/toki/TokiNotificationLayout {
+	public fun <init> ()V
+	public fun <init> (Ljava/util/List;Ljava/lang/Integer;)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/lang/Integer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Ljava/lang/Integer;
+	public final fun copy (Ljava/util/List;Ljava/lang/Integer;)Lcom/elianfabian/toki/TokiMetricStyle;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiMetricStyle;Ljava/util/List;Ljava/lang/Integer;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiMetricStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCriticalMetric ()Lcom/elianfabian/toki/TokiMetric;
+	public final fun getCriticalMetricIndex ()Ljava/lang/Integer;
+	public final fun getMetrics ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiMetricStyleKt {
+	public static final fun getTokiMetricStyle (Landroid/app/Notification;Landroid/content/Context;)Lcom/elianfabian/toki/TokiMetricStyle;
+	public static final fun toAndroidMetric (Lcom/elianfabian/toki/TokiMetric;)Landroid/app/Notification$Metric;
+	public static final fun toAndroidMetricStyle (Lcom/elianfabian/toki/TokiMetricStyle;)Landroid/app/Notification$MetricStyle;
+	public static final fun toAndroidMetricValue (Lcom/elianfabian/toki/TokiMetricValue;)Landroid/app/Notification$Metric$MetricValue;
+	public static final fun toAndroidSemanticStyleAnnotation (Lcom/elianfabian/toki/TokiProgressSemanticStyle;)Landroid/text/Annotation;
+	public static final fun toTokiMetric (Landroid/app/Notification$Metric;)Lcom/elianfabian/toki/TokiMetric;
+	public static final fun toTokiMetricStyle (Landroid/app/Notification$MetricStyle;)Lcom/elianfabian/toki/TokiMetricStyle;
+	public static final fun toTokiMetricValue (Landroid/app/Notification$Metric$MetricValue;)Lcom/elianfabian/toki/TokiMetricValue;
+}
+
+public final class com/elianfabian/toki/TokiMetricTimeFormat : java/lang/Enum {
+	public static final field Adaptive Lcom/elianfabian/toki/TokiMetricTimeFormat;
+	public static final field Chronometer Lcom/elianfabian/toki/TokiMetricTimeFormat;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/elianfabian/toki/TokiMetricTimeFormat;
+	public static fun values ()[Lcom/elianfabian/toki/TokiMetricTimeFormat;
+}
+
+public abstract interface class com/elianfabian/toki/TokiMetricValue {
+}
+
+public final class com/elianfabian/toki/TokiMetricValue$FixedDate : com/elianfabian/toki/TokiMetricValue {
+	public fun <init> (Ljava/time/LocalDate;Lcom/elianfabian/toki/TokiMetricDateFormat;)V
+	public synthetic fun <init> (Ljava/time/LocalDate;Lcom/elianfabian/toki/TokiMetricDateFormat;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/time/LocalDate;
+	public final fun component2 ()Lcom/elianfabian/toki/TokiMetricDateFormat;
+	public final fun copy (Ljava/time/LocalDate;Lcom/elianfabian/toki/TokiMetricDateFormat;)Lcom/elianfabian/toki/TokiMetricValue$FixedDate;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiMetricValue$FixedDate;Ljava/time/LocalDate;Lcom/elianfabian/toki/TokiMetricDateFormat;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiMetricValue$FixedDate;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFormat ()Lcom/elianfabian/toki/TokiMetricDateFormat;
+	public final fun getValue ()Ljava/time/LocalDate;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiMetricValue$FixedFloat : com/elianfabian/toki/TokiMetricValue {
+	public fun <init> (FLjava/lang/CharSequence;II)V
+	public synthetic fun <init> (FLjava/lang/CharSequence;IIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()F
+	public final fun component2 ()Ljava/lang/CharSequence;
+	public final fun component3 ()I
+	public final fun component4 ()I
+	public final fun copy (FLjava/lang/CharSequence;II)Lcom/elianfabian/toki/TokiMetricValue$FixedFloat;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiMetricValue$FixedFloat;FLjava/lang/CharSequence;IIILjava/lang/Object;)Lcom/elianfabian/toki/TokiMetricValue$FixedFloat;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMaxFractionDigits ()I
+	public final fun getMinFractionDigits ()I
+	public final fun getUnit ()Ljava/lang/CharSequence;
+	public final fun getValue ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiMetricValue$FixedInt : com/elianfabian/toki/TokiMetricValue {
+	public fun <init> (ILjava/lang/CharSequence;)V
+	public synthetic fun <init> (ILjava/lang/CharSequence;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/lang/CharSequence;
+	public final fun copy (ILjava/lang/CharSequence;)Lcom/elianfabian/toki/TokiMetricValue$FixedInt;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiMetricValue$FixedInt;ILjava/lang/CharSequence;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiMetricValue$FixedInt;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getUnit ()Ljava/lang/CharSequence;
+	public final fun getValue ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiMetricValue$FixedText : com/elianfabian/toki/TokiMetricValue {
+	public fun <init> (Ljava/lang/CharSequence;Ljava/lang/CharSequence;)V
+	public synthetic fun <init> (Ljava/lang/CharSequence;Ljava/lang/CharSequence;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/CharSequence;
+	public final fun component2 ()Ljava/lang/CharSequence;
+	public final fun copy (Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Lcom/elianfabian/toki/TokiMetricValue$FixedText;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiMetricValue$FixedText;Ljava/lang/CharSequence;Ljava/lang/CharSequence;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiMetricValue$FixedText;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getUnit ()Ljava/lang/CharSequence;
+	public final fun getValue ()Ljava/lang/CharSequence;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiMetricValue$FixedTime : com/elianfabian/toki/TokiMetricValue {
+	public fun <init> (Ljava/time/LocalTime;)V
+	public final fun component1 ()Ljava/time/LocalTime;
+	public final fun copy (Ljava/time/LocalTime;)Lcom/elianfabian/toki/TokiMetricValue$FixedTime;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiMetricValue$FixedTime;Ljava/time/LocalTime;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiMetricValue$FixedTime;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()Ljava/time/LocalTime;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiMetricValue$TimeDifference : com/elianfabian/toki/TokiMetricValue {
+	public fun <init> (Lcom/elianfabian/toki/TokiMetricClock;Lcom/elianfabian/toki/TokiMetricDirection;Lcom/elianfabian/toki/TokiMetricTimeFormat;)V
+	public synthetic fun <init> (Lcom/elianfabian/toki/TokiMetricClock;Lcom/elianfabian/toki/TokiMetricDirection;Lcom/elianfabian/toki/TokiMetricTimeFormat;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/elianfabian/toki/TokiMetricClock;
+	public final fun component2 ()Lcom/elianfabian/toki/TokiMetricDirection;
+	public final fun component3 ()Lcom/elianfabian/toki/TokiMetricTimeFormat;
+	public final fun copy (Lcom/elianfabian/toki/TokiMetricClock;Lcom/elianfabian/toki/TokiMetricDirection;Lcom/elianfabian/toki/TokiMetricTimeFormat;)Lcom/elianfabian/toki/TokiMetricValue$TimeDifference;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiMetricValue$TimeDifference;Lcom/elianfabian/toki/TokiMetricClock;Lcom/elianfabian/toki/TokiMetricDirection;Lcom/elianfabian/toki/TokiMetricTimeFormat;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiMetricValue$TimeDifference;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getClock ()Lcom/elianfabian/toki/TokiMetricClock;
+	public final fun getDirection ()Lcom/elianfabian/toki/TokiMetricDirection;
+	public final fun getFormat ()Lcom/elianfabian/toki/TokiMetricTimeFormat;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiNotification {
+	public synthetic fun <init> (Ljava/lang/String;ILjava/lang/CharSequence;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiTarget;Lcom/elianfabian/toki/TokiTarget;Ljava/util/List;Lcom/elianfabian/toki/TokiNotificationLayout;Ljava/lang/String;ZZZLcom/elianfabian/toki/TokiVisibility;Lcom/elianfabian/toki/TokiNotification;ZLcom/elianfabian/toki/TokiGroupAlertBehavior;Lcom/elianfabian/toki/TokiBubbleOptions;Lcom/elianfabian/toki/TokiPriority;Lkotlin/time/Duration;ZLjava/lang/String;Ljava/lang/Integer;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiIcon;Lcom/elianfabian/toki/TokiNotificationTime;Ljava/lang/Integer;Ljava/lang/Boolean;Ljava/lang/Integer;Lcom/elianfabian/toki/TokiIcon;Ljava/lang/CharSequence;Ljava/util/List;Ljava/lang/Boolean;Ljava/util/List;Ljava/lang/String;ZLcom/elianfabian/toki/TokiBadgeIconType;Ljava/lang/CharSequence;Landroid/os/Bundle;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/elianfabian/toki/TokiCustomViews;Lcom/elianfabian/toki/TokiFullScreenIntent;Lcom/elianfabian/toki/TokiLegacyAlerts;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiTvOptions;Lcom/elianfabian/toki/TokiWearableOptions;Lcom/elianfabian/toki/TokiCarOptions;Landroidx/core/content/pm/ShortcutInfoCompat;Ljava/lang/Boolean;Lcom/elianfabian/toki/TokiProjectedOptions;Lcom/elianfabian/toki/TokiForegroundServiceBehavior;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;ILjava/lang/CharSequence;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiTarget;Lcom/elianfabian/toki/TokiTarget;Ljava/util/List;Lcom/elianfabian/toki/TokiNotificationLayout;Ljava/lang/String;ZZZLcom/elianfabian/toki/TokiVisibility;Lcom/elianfabian/toki/TokiNotification;ZLcom/elianfabian/toki/TokiGroupAlertBehavior;Lcom/elianfabian/toki/TokiBubbleOptions;Lcom/elianfabian/toki/TokiPriority;Lkotlin/time/Duration;ZLjava/lang/String;Ljava/lang/Integer;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiIcon;Lcom/elianfabian/toki/TokiNotificationTime;Ljava/lang/Integer;Ljava/lang/Boolean;Ljava/lang/Integer;Lcom/elianfabian/toki/TokiIcon;Ljava/lang/CharSequence;Ljava/util/List;Ljava/lang/Boolean;Ljava/util/List;Ljava/lang/String;ZLcom/elianfabian/toki/TokiBadgeIconType;Ljava/lang/CharSequence;Landroid/os/Bundle;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/elianfabian/toki/TokiCustomViews;Lcom/elianfabian/toki/TokiFullScreenIntent;Lcom/elianfabian/toki/TokiLegacyAlerts;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiTvOptions;Lcom/elianfabian/toki/TokiWearableOptions;Lcom/elianfabian/toki/TokiCarOptions;Landroidx/core/content/pm/ShortcutInfoCompat;Ljava/lang/Boolean;Lcom/elianfabian/toki/TokiProjectedOptions;Lcom/elianfabian/toki/TokiForegroundServiceBehavior;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Z
+	public final fun component11 ()Z
+	public final fun component12 ()Z
+	public final fun component13 ()Lcom/elianfabian/toki/TokiVisibility;
+	public final fun component14 ()Lcom/elianfabian/toki/TokiNotification;
+	public final fun component15 ()Z
+	public final fun component16 ()Lcom/elianfabian/toki/TokiGroupAlertBehavior;
+	public final fun component17 ()Lcom/elianfabian/toki/TokiBubbleOptions;
+	public final fun component18 ()Lcom/elianfabian/toki/TokiPriority;
+	public final fun component19-FghU774 ()Lkotlin/time/Duration;
+	public final fun component2 ()I
+	public final fun component20 ()Z
+	public final fun component21 ()Ljava/lang/String;
+	public final fun component22 ()Ljava/lang/Integer;
+	public final fun component23 ()Ljava/lang/CharSequence;
+	public final fun component24 ()Lcom/elianfabian/toki/TokiIcon;
+	public final fun component25 ()Lcom/elianfabian/toki/TokiNotificationTime;
+	public final fun component26 ()Ljava/lang/Integer;
+	public final fun component27 ()Ljava/lang/Boolean;
+	public final fun component28 ()Ljava/lang/Integer;
+	public final fun component29 ()Lcom/elianfabian/toki/TokiIcon;
+	public final fun component3 ()Ljava/lang/CharSequence;
+	public final fun component30 ()Ljava/lang/CharSequence;
+	public final fun component31 ()Ljava/util/List;
+	public final fun component32 ()Ljava/lang/Boolean;
+	public final fun component33 ()Ljava/util/List;
+	public final fun component34 ()Ljava/lang/String;
+	public final fun component35 ()Z
+	public final fun component36 ()Lcom/elianfabian/toki/TokiBadgeIconType;
+	public final fun component37 ()Ljava/lang/CharSequence;
+	public final fun component38 ()Landroid/os/Bundle;
+	public final fun component39 ()Ljava/lang/Boolean;
+	public final fun component4 ()Ljava/lang/CharSequence;
+	public final fun component40 ()Ljava/lang/String;
+	public final fun component41 ()Ljava/lang/String;
+	public final fun component42 ()Ljava/lang/String;
+	public final fun component43 ()Ljava/util/List;
+	public final fun component44 ()Lcom/elianfabian/toki/TokiCustomViews;
+	public final fun component45 ()Lcom/elianfabian/toki/TokiFullScreenIntent;
+	public final fun component46 ()Lcom/elianfabian/toki/TokiLegacyAlerts;
+	public final fun component47 ()Ljava/lang/CharSequence;
+	public final fun component48 ()Lcom/elianfabian/toki/TokiTvOptions;
+	public final fun component49 ()Lcom/elianfabian/toki/TokiWearableOptions;
+	public final fun component5 ()Lcom/elianfabian/toki/TokiTarget;
+	public final fun component50 ()Lcom/elianfabian/toki/TokiCarOptions;
+	public final fun component51 ()Landroidx/core/content/pm/ShortcutInfoCompat;
+	public final fun component52 ()Ljava/lang/Boolean;
+	public final fun component53 ()Lcom/elianfabian/toki/TokiProjectedOptions;
+	public final fun component54 ()Lcom/elianfabian/toki/TokiForegroundServiceBehavior;
+	public final fun component6 ()Lcom/elianfabian/toki/TokiTarget;
+	public final fun component7 ()Ljava/util/List;
+	public final fun component8 ()Lcom/elianfabian/toki/TokiNotificationLayout;
+	public final fun component9 ()Ljava/lang/String;
+	public final fun copy-YIGTc1M (Ljava/lang/String;ILjava/lang/CharSequence;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiTarget;Lcom/elianfabian/toki/TokiTarget;Ljava/util/List;Lcom/elianfabian/toki/TokiNotificationLayout;Ljava/lang/String;ZZZLcom/elianfabian/toki/TokiVisibility;Lcom/elianfabian/toki/TokiNotification;ZLcom/elianfabian/toki/TokiGroupAlertBehavior;Lcom/elianfabian/toki/TokiBubbleOptions;Lcom/elianfabian/toki/TokiPriority;Lkotlin/time/Duration;ZLjava/lang/String;Ljava/lang/Integer;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiIcon;Lcom/elianfabian/toki/TokiNotificationTime;Ljava/lang/Integer;Ljava/lang/Boolean;Ljava/lang/Integer;Lcom/elianfabian/toki/TokiIcon;Ljava/lang/CharSequence;Ljava/util/List;Ljava/lang/Boolean;Ljava/util/List;Ljava/lang/String;ZLcom/elianfabian/toki/TokiBadgeIconType;Ljava/lang/CharSequence;Landroid/os/Bundle;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/elianfabian/toki/TokiCustomViews;Lcom/elianfabian/toki/TokiFullScreenIntent;Lcom/elianfabian/toki/TokiLegacyAlerts;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiTvOptions;Lcom/elianfabian/toki/TokiWearableOptions;Lcom/elianfabian/toki/TokiCarOptions;Landroidx/core/content/pm/ShortcutInfoCompat;Ljava/lang/Boolean;Lcom/elianfabian/toki/TokiProjectedOptions;Lcom/elianfabian/toki/TokiForegroundServiceBehavior;)Lcom/elianfabian/toki/TokiNotification;
+	public static synthetic fun copy-YIGTc1M$default (Lcom/elianfabian/toki/TokiNotification;Ljava/lang/String;ILjava/lang/CharSequence;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiTarget;Lcom/elianfabian/toki/TokiTarget;Ljava/util/List;Lcom/elianfabian/toki/TokiNotificationLayout;Ljava/lang/String;ZZZLcom/elianfabian/toki/TokiVisibility;Lcom/elianfabian/toki/TokiNotification;ZLcom/elianfabian/toki/TokiGroupAlertBehavior;Lcom/elianfabian/toki/TokiBubbleOptions;Lcom/elianfabian/toki/TokiPriority;Lkotlin/time/Duration;ZLjava/lang/String;Ljava/lang/Integer;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiIcon;Lcom/elianfabian/toki/TokiNotificationTime;Ljava/lang/Integer;Ljava/lang/Boolean;Ljava/lang/Integer;Lcom/elianfabian/toki/TokiIcon;Ljava/lang/CharSequence;Ljava/util/List;Ljava/lang/Boolean;Ljava/util/List;Ljava/lang/String;ZLcom/elianfabian/toki/TokiBadgeIconType;Ljava/lang/CharSequence;Landroid/os/Bundle;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/elianfabian/toki/TokiCustomViews;Lcom/elianfabian/toki/TokiFullScreenIntent;Lcom/elianfabian/toki/TokiLegacyAlerts;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiTvOptions;Lcom/elianfabian/toki/TokiWearableOptions;Lcom/elianfabian/toki/TokiCarOptions;Landroidx/core/content/pm/ShortcutInfoCompat;Ljava/lang/Boolean;Lcom/elianfabian/toki/TokiProjectedOptions;Lcom/elianfabian/toki/TokiForegroundServiceBehavior;IILjava/lang/Object;)Lcom/elianfabian/toki/TokiNotification;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActions ()Ljava/util/List;
+	public final fun getAllowSystemGeneratedContextualActions ()Ljava/lang/Boolean;
+	public final fun getAutoCancel ()Z
+	public final fun getBadgeIconType ()Lcom/elianfabian/toki/TokiBadgeIconType;
+	public final fun getBubble ()Lcom/elianfabian/toki/TokiBubbleOptions;
+	public final fun getCar ()Lcom/elianfabian/toki/TokiCarOptions;
+	public final fun getCategory ()Ljava/lang/String;
+	public final fun getChannelId ()Ljava/lang/String;
+	public final fun getColor ()Ljava/lang/Integer;
+	public final fun getColorized ()Ljava/lang/Boolean;
+	public final fun getContentInfo ()Ljava/lang/CharSequence;
+	public final fun getCustomViews ()Lcom/elianfabian/toki/TokiCustomViews;
+	public final fun getExpiresAfter-FghU774 ()Lkotlin/time/Duration;
+	public final fun getExtras ()Landroid/os/Bundle;
+	public final fun getForegroundServiceBehavior ()Lcom/elianfabian/toki/TokiForegroundServiceBehavior;
+	public final fun getFullScreenIntent ()Lcom/elianfabian/toki/TokiFullScreenIntent;
+	public final fun getGroupAlertBehavior ()Lcom/elianfabian/toki/TokiGroupAlertBehavior;
+	public final fun getGroupKey ()Ljava/lang/String;
+	public final fun getGroupSummary ()Z
+	public final fun getHasSummarizedContent ()Ljava/lang/Boolean;
+	public final fun getInvisibleActions ()Ljava/util/List;
+	public final fun getLargeIcon ()Lcom/elianfabian/toki/TokiIcon;
+	public final fun getLegacyAlerts ()Lcom/elianfabian/toki/TokiLegacyAlerts;
+	public final fun getLocalOnly ()Z
+	public final fun getLocusId ()Ljava/lang/String;
+	public final fun getNumber ()Ljava/lang/Integer;
+	public final fun getOnDismiss ()Lcom/elianfabian/toki/TokiTarget;
+	public final fun getOngoing ()Z
+	public final fun getOnlyAlertOnce ()Z
+	public final fun getOpen ()Lcom/elianfabian/toki/TokiTarget;
+	public final fun getPeople ()Ljava/util/List;
+	public final fun getPriority ()Lcom/elianfabian/toki/TokiPriority;
+	public final fun getProjected ()Lcom/elianfabian/toki/TokiProjectedOptions;
+	public final fun getPublicVersion ()Lcom/elianfabian/toki/TokiNotification;
+	public final fun getRemoteInputHistory ()Ljava/util/List;
+	public final fun getRequestPromotedOngoing ()Ljava/lang/Boolean;
+	public final fun getSettingsText ()Ljava/lang/CharSequence;
+	public final fun getShortCriticalText ()Ljava/lang/String;
+	public final fun getShortcut ()Landroidx/core/content/pm/ShortcutInfoCompat;
+	public final fun getShortcutId ()Ljava/lang/String;
+	public final fun getSilent ()Z
+	public final fun getSmallIcon ()I
+	public final fun getSmallIconLevel ()Ljava/lang/Integer;
+	public final fun getSmallIconOverride ()Lcom/elianfabian/toki/TokiIcon;
+	public final fun getSortKey ()Ljava/lang/String;
+	public final fun getStyle ()Lcom/elianfabian/toki/TokiNotificationLayout;
+	public final fun getSubtext ()Ljava/lang/CharSequence;
+	public final fun getText ()Ljava/lang/CharSequence;
+	public final fun getTickerText ()Ljava/lang/CharSequence;
+	public final fun getTime ()Lcom/elianfabian/toki/TokiNotificationTime;
+	public final fun getTitle ()Ljava/lang/CharSequence;
+	public final fun getTv ()Lcom/elianfabian/toki/TokiTvOptions;
+	public final fun getVisibility ()Lcom/elianfabian/toki/TokiVisibility;
+	public final fun getWearable ()Lcom/elianfabian/toki/TokiWearableOptions;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiNotificationInteropKt {
+	public static final fun createTokiAndroidNotification (Landroid/os/Bundle;)Landroid/app/Notification;
+	public static synthetic fun createTokiAndroidNotification$default (Landroid/os/Bundle;ILjava/lang/Object;)Landroid/app/Notification;
+	public static final fun limitToAndroidXNotificationLength (Ljava/lang/CharSequence;)Ljava/lang/CharSequence;
+	public static final fun toAndroidAction (Lcom/elianfabian/toki/TokiAction;Landroid/content/Context;Landroid/app/Notification$Action$Extender;)Landroid/app/Notification$Action;
+	public static final fun toAndroidActionCompat (Lcom/elianfabian/toki/TokiAction;Landroid/content/Context;Landroidx/core/app/NotificationCompat$Action$Extender;)Landroidx/core/app/NotificationCompat$Action;
+	public static final fun toAndroidNotification (Lcom/elianfabian/toki/TokiNotification;Landroid/content/Context;Landroid/app/Notification$Extender;)Landroid/app/Notification;
+	public static final fun toAndroidNotificationCompat (Lcom/elianfabian/toki/TokiNotification;Landroid/content/Context;Landroidx/core/app/NotificationCompat$Extender;)Landroid/app/Notification;
+	public static final fun withAndroidFlags (Landroid/app/Notification;IZ)Landroid/app/Notification;
+}
+
+public final class com/elianfabian/toki/TokiNotificationKt {
+	public static final fun withAdditionalExtras (Lcom/elianfabian/toki/TokiNotification;Landroid/os/Bundle;)Lcom/elianfabian/toki/TokiNotification;
+}
+
+public abstract interface class com/elianfabian/toki/TokiNotificationLayout {
+}
+
+public final class com/elianfabian/toki/TokiNotificationLights {
+	public fun <init> (III)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun copy (III)Lcom/elianfabian/toki/TokiNotificationLights;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiNotificationLights;IIIILjava/lang/Object;)Lcom/elianfabian/toki/TokiNotificationLights;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColor ()I
+	public final fun getOffMillis ()I
+	public final fun getOnMillis ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiNotificationSnapshot {
+	public final fun getAllowSystemGeneratedContextualActions ()Ljava/lang/Boolean;
+	public final fun getAutoCancel ()Z
+	public final fun getBadgeIconType ()Lcom/elianfabian/toki/TokiBadgeIconType;
+	public final fun getBridgedMetadata ()Lcom/elianfabian/toki/TokiBridgedNotificationMetadata;
+	public final fun getCategory ()Ljava/lang/String;
+	public final fun getChannelId ()Ljava/lang/String;
+	public final fun getColor ()I
+	public final fun getContentInfo ()Ljava/lang/CharSequence;
+	public final fun getExpiresAfter-FghU774 ()Lkotlin/time/Duration;
+	public final fun getExtras ()Landroid/os/Bundle;
+	public final fun getFullScreenIntent ()Landroid/app/PendingIntent;
+	public final fun getGroupAlertBehavior ()Lcom/elianfabian/toki/TokiGroupAlertBehavior;
+	public final fun getGroupKey ()Ljava/lang/String;
+	public final fun getGroupSummary ()Z
+	public final fun getHasImage ()Ljava/lang/Boolean;
+	public final fun getHasSummarizedContent ()Ljava/lang/Boolean;
+	public final fun getLargeIcon ()Lcom/elianfabian/toki/TokiIcon;
+	public final fun getLegacyMetadata ()Lcom/elianfabian/toki/TokiLegacyNotificationMetadata;
+	public final fun getLocalOnly ()Z
+	public final fun getOngoing ()Z
+	public final fun getOnlyAlertOnce ()Z
+	public final fun getProjectedOpen ()Landroid/app/PendingIntent;
+	public final fun getPublicVersion ()Landroid/app/Notification;
+	public final fun getSettingsText ()Ljava/lang/CharSequence;
+	public final fun getShowWhen ()Z
+	public final fun getSmallIcon ()Lcom/elianfabian/toki/TokiIcon;
+	public final fun getSortKey ()Ljava/lang/String;
+	public final fun getSubtext ()Ljava/lang/CharSequence;
+	public final fun getText ()Ljava/lang/CharSequence;
+	public final fun getTickerText ()Ljava/lang/CharSequence;
+	public final fun getTimestampMillis ()J
+	public final fun getTitle ()Ljava/lang/CharSequence;
+	public final fun getUsesChronometer ()Z
+	public final fun getVisibility ()Lcom/elianfabian/toki/TokiVisibility;
+}
+
+public final class com/elianfabian/toki/TokiNotificationSnapshotKt {
+	public static final fun toTokiNotificationSnapshot (Landroid/app/Notification;Landroid/content/Context;)Lcom/elianfabian/toki/TokiNotificationSnapshot;
+}
+
+public abstract interface class com/elianfabian/toki/TokiNotificationStyle : com/elianfabian/toki/TokiNotificationLayout {
+}
+
+public final class com/elianfabian/toki/TokiNotificationStyleKt {
+	public static final fun applyToAndroidNotificationBuilder (Lcom/elianfabian/toki/TokiNotificationStyle;Landroid/content/Context;Landroid/app/Notification$Builder;)Landroid/app/Notification$Builder;
+	public static final fun applyToAndroidNotificationCompatBuilder (Lcom/elianfabian/toki/TokiNotificationStyle;Landroid/content/Context;Landroidx/core/app/NotificationCompat$Builder;)Landroidx/core/app/NotificationCompat$Builder;
+	public static final fun toAndroidBigPictureStyle (Lcom/elianfabian/toki/TokiBigPictureStyle;Landroid/content/Context;)Landroid/app/Notification$BigPictureStyle;
+	public static final fun toAndroidBigPictureStyleCompat (Lcom/elianfabian/toki/TokiBigPictureStyle;Landroid/content/Context;Landroidx/core/app/NotificationCompat$Builder;)Landroidx/core/app/NotificationCompat$BigPictureStyle;
+	public static synthetic fun toAndroidBigPictureStyleCompat$default (Lcom/elianfabian/toki/TokiBigPictureStyle;Landroid/content/Context;Landroidx/core/app/NotificationCompat$Builder;ILjava/lang/Object;)Landroidx/core/app/NotificationCompat$BigPictureStyle;
+	public static final fun toAndroidBigTextStyle (Lcom/elianfabian/toki/TokiBigTextStyle;)Landroid/app/Notification$BigTextStyle;
+	public static final fun toAndroidBigTextStyleCompat (Lcom/elianfabian/toki/TokiBigTextStyle;Landroidx/core/app/NotificationCompat$Builder;)Landroidx/core/app/NotificationCompat$BigTextStyle;
+	public static synthetic fun toAndroidBigTextStyleCompat$default (Lcom/elianfabian/toki/TokiBigTextStyle;Landroidx/core/app/NotificationCompat$Builder;ILjava/lang/Object;)Landroidx/core/app/NotificationCompat$BigTextStyle;
+	public static final fun toAndroidInboxStyle (Lcom/elianfabian/toki/TokiInboxStyle;)Landroid/app/Notification$InboxStyle;
+	public static final fun toAndroidInboxStyleCompat (Lcom/elianfabian/toki/TokiInboxStyle;Landroidx/core/app/NotificationCompat$Builder;)Landroidx/core/app/NotificationCompat$InboxStyle;
+	public static synthetic fun toAndroidInboxStyleCompat$default (Lcom/elianfabian/toki/TokiInboxStyle;Landroidx/core/app/NotificationCompat$Builder;ILjava/lang/Object;)Landroidx/core/app/NotificationCompat$InboxStyle;
+	public static final fun toAndroidStyle (Lcom/elianfabian/toki/TokiNotificationStyle;Landroid/content/Context;)Landroid/app/Notification$Style;
+	public static final fun toAndroidStyleCompat (Lcom/elianfabian/toki/TokiNotificationStyle;Landroid/content/Context;)Landroidx/core/app/NotificationCompat$Style;
+}
+
+public final class com/elianfabian/toki/TokiNotificationTime {
+	public fun <init> (JLcom/elianfabian/toki/TokiTimeDisplay;)V
+	public synthetic fun <init> (JLcom/elianfabian/toki/TokiTimeDisplay;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()J
+	public final fun component2 ()Lcom/elianfabian/toki/TokiTimeDisplay;
+	public final fun copy (JLcom/elianfabian/toki/TokiTimeDisplay;)Lcom/elianfabian/toki/TokiNotificationTime;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiNotificationTime;JLcom/elianfabian/toki/TokiTimeDisplay;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiNotificationTime;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDisplay ()Lcom/elianfabian/toki/TokiTimeDisplay;
+	public final fun getEpochMillis ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiNotificationView : java/lang/Enum {
+	public static final field Collapsed Lcom/elianfabian/toki/TokiNotificationView;
+	public static final field Expanded Lcom/elianfabian/toki/TokiNotificationView;
+	public static final field HeadsUp Lcom/elianfabian/toki/TokiNotificationView;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/elianfabian/toki/TokiNotificationView;
+	public static fun values ()[Lcom/elianfabian/toki/TokiNotificationView;
+}
+
+public final class com/elianfabian/toki/TokiNotificationViewsKt {
+	public static final fun applyDecoratedStyleToAndroidNotificationCompatBuilder (Lcom/elianfabian/toki/TokiCustomViews;Landroidx/core/app/NotificationCompat$Builder;)Landroidx/core/app/NotificationCompat$DecoratedCustomViewStyle;
+	public static final fun buildTokiNotification (Landroid/app/Notification$Style;Landroid/app/Notification$Builder;)Landroid/app/Notification;
+	public static synthetic fun buildTokiNotification$default (Landroid/app/Notification$Style;Landroid/app/Notification$Builder;ILjava/lang/Object;)Landroid/app/Notification;
+	public static final fun createTokiContentView (Landroid/app/Notification;Landroid/content/Context;Lcom/elianfabian/toki/TokiNotificationView;)Landroid/widget/RemoteViews;
+	public static synthetic fun createTokiContentView$default (Landroid/app/Notification;Landroid/content/Context;Lcom/elianfabian/toki/TokiNotificationView;ILjava/lang/Object;)Landroid/widget/RemoteViews;
+	public static final fun createTokiStandardContentView (Landroid/app/Notification;Landroid/content/Context;Lcom/elianfabian/toki/TokiNotificationView;)Landroid/widget/RemoteViews;
+	public static synthetic fun createTokiStandardContentView$default (Landroid/app/Notification;Landroid/content/Context;Lcom/elianfabian/toki/TokiNotificationView;ILjava/lang/Object;)Landroid/widget/RemoteViews;
+	public static final fun getAndroidNotificationStyle (Landroid/app/Notification;Landroid/content/Context;)Landroid/app/Notification$Style;
+	public static final fun getTokiContentViewTexts (Landroid/app/Notification;Landroid/content/Context;)Ljava/util/List;
+	public static final fun readTokiNotification (Landroid/os/Parcel;)Landroid/app/Notification;
+	public static final fun toAndroidNotificationBuilder (Landroid/app/Notification;Landroid/content/Context;)Landroid/app/Notification$Builder;
+	public static final fun toAndroidNotificationBuilder (Lcom/elianfabian/toki/TokiNotification;Landroid/content/Context;)Landroid/app/Notification$Builder;
+	public static final fun toAndroidNotificationBuilder (Lcom/elianfabian/toki/TokiNotification;Landroid/content/Context;Ljava/lang/String;I)Landroid/app/Notification$Builder;
+	public static synthetic fun toAndroidNotificationBuilder$default (Lcom/elianfabian/toki/TokiNotification;Landroid/content/Context;Ljava/lang/String;IILjava/lang/Object;)Landroid/app/Notification$Builder;
+	public static final fun toAndroidNotificationCompatBuilder (Landroid/app/Notification;Landroid/content/Context;)Landroidx/core/app/NotificationCompat$Builder;
+	public static final fun withTokiExpandedText (Landroid/app/Notification;Landroid/content/Context;Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Landroid/app/Notification;
+	public static final fun writeTokiNotificationToParcel (Landroid/app/Notification;Landroid/os/Parcel;)V
+}
+
+public final class com/elianfabian/toki/TokiPendingIntentDelivery {
+	public fun <init> (Landroid/app/PendingIntent;Landroid/content/Intent;ILjava/lang/String;Landroid/os/Bundle;)V
+	public final fun component1 ()Landroid/app/PendingIntent;
+	public final fun component2 ()Landroid/content/Intent;
+	public final fun component3 ()I
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Landroid/os/Bundle;
+	public final fun copy (Landroid/app/PendingIntent;Landroid/content/Intent;ILjava/lang/String;Landroid/os/Bundle;)Lcom/elianfabian/toki/TokiPendingIntentDelivery;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiPendingIntentDelivery;Landroid/app/PendingIntent;Landroid/content/Intent;ILjava/lang/String;Landroid/os/Bundle;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiPendingIntentDelivery;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getIntent ()Landroid/content/Intent;
+	public final fun getResultCode ()I
+	public final fun getResultData ()Ljava/lang/String;
+	public final fun getResultExtras ()Landroid/os/Bundle;
+	public final fun getToken ()Landroid/app/PendingIntent;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiPendingIntentKind : java/lang/Enum {
+	public static final field Activity Lcom/elianfabian/toki/TokiPendingIntentKind;
+	public static final field Broadcast Lcom/elianfabian/toki/TokiPendingIntentKind;
+	public static final field ForegroundService Lcom/elianfabian/toki/TokiPendingIntentKind;
+	public static final field Service Lcom/elianfabian/toki/TokiPendingIntentKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/elianfabian/toki/TokiPendingIntentKind;
+	public static fun values ()[Lcom/elianfabian/toki/TokiPendingIntentKind;
+}
+
+public final class com/elianfabian/toki/TokiPendingIntentKt {
+	public static final fun cancelPendingIntent (Lcom/elianfabian/toki/TokiTarget;Landroid/content/Context;Ljava/lang/String;IZ)Z
+	public static final fun cancelPendingIntent (Lcom/elianfabian/toki/TokiTarget;Landroid/content/Context;Z)Z
+	public static synthetic fun cancelPendingIntent$default (Lcom/elianfabian/toki/TokiTarget;Landroid/content/Context;Ljava/lang/String;IZILjava/lang/Object;)Z
+	public static synthetic fun cancelPendingIntent$default (Lcom/elianfabian/toki/TokiTarget;Landroid/content/Context;ZILjava/lang/Object;)Z
+	public static final fun createTokiPendingIntentCancellation (Ljava/lang/String;Ljava/lang/Exception;)Landroid/app/PendingIntent$CanceledException;
+	public static synthetic fun createTokiPendingIntentCancellation$default (Ljava/lang/String;Ljava/lang/Exception;ILjava/lang/Object;)Landroid/app/PendingIntent$CanceledException;
+	public static final fun findAndroidPendingIntent (Lcom/elianfabian/toki/TokiTarget;Landroid/content/Context;Ljava/lang/String;IZ)Landroid/app/PendingIntent;
+	public static final fun findAndroidPendingIntent (Lcom/elianfabian/toki/TokiTarget;Landroid/content/Context;Z)Landroid/app/PendingIntent;
+	public static synthetic fun findAndroidPendingIntent$default (Lcom/elianfabian/toki/TokiTarget;Landroid/content/Context;Ljava/lang/String;IZILjava/lang/Object;)Landroid/app/PendingIntent;
+	public static synthetic fun findAndroidPendingIntent$default (Lcom/elianfabian/toki/TokiTarget;Landroid/content/Context;ZILjava/lang/Object;)Landroid/app/PendingIntent;
+	public static final fun readTokiPendingIntent (Landroid/os/Parcel;)Landroid/app/PendingIntent;
+	public static final fun sendTokiPendingIntent (Landroid/app/PendingIntent;ILandroid/os/Handler;Lkotlin/jvm/functions/Function1;)Lcom/elianfabian/toki/TokiPendingIntentSendResult;
+	public static final fun sendTokiPendingIntent (Landroid/app/PendingIntent;Landroid/content/Context;Landroid/content/Intent;ILjava/lang/String;Landroid/os/Bundle;Landroid/os/Handler;Lkotlin/jvm/functions/Function1;)Lcom/elianfabian/toki/TokiPendingIntentSendResult;
+	public static final fun sendTokiPendingIntent (Landroid/app/PendingIntent;Landroid/os/Bundle;)Lcom/elianfabian/toki/TokiPendingIntentSendResult;
+	public static synthetic fun sendTokiPendingIntent$default (Landroid/app/PendingIntent;ILandroid/os/Handler;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiPendingIntentSendResult;
+	public static synthetic fun sendTokiPendingIntent$default (Landroid/app/PendingIntent;Landroid/content/Context;Landroid/content/Intent;ILjava/lang/String;Landroid/os/Bundle;Landroid/os/Handler;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiPendingIntentSendResult;
+	public static final fun sendTokiPendingIntentOrThrow (Landroid/app/PendingIntent;ILandroid/os/Handler;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun sendTokiPendingIntentOrThrow$default (Landroid/app/PendingIntent;ILandroid/os/Handler;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static final fun toAndroidPendingIntent (Lcom/elianfabian/toki/TokiTarget;Landroid/content/Context;Ljava/lang/String;IZ)Landroid/app/PendingIntent;
+	public static final fun toAndroidPendingIntent (Lcom/elianfabian/toki/TokiTarget;Landroid/content/Context;Z)Landroid/app/PendingIntent;
+	public static synthetic fun toAndroidPendingIntent$default (Lcom/elianfabian/toki/TokiTarget;Landroid/content/Context;Ljava/lang/String;IZILjava/lang/Object;)Landroid/app/PendingIntent;
+	public static synthetic fun toAndroidPendingIntent$default (Lcom/elianfabian/toki/TokiTarget;Landroid/content/Context;ZILjava/lang/Object;)Landroid/app/PendingIntent;
+	public static final fun toTokiPendingIntentSnapshot (Landroid/app/PendingIntent;)Lcom/elianfabian/toki/TokiPendingIntentSnapshot;
+	public static final fun writeTokiPendingIntentToParcel (Landroid/app/PendingIntent;Landroid/os/Parcel;)V
+}
+
+public final class com/elianfabian/toki/TokiPendingIntentOptions {
+	public fun <init> ()V
+	public fun <init> (Lcom/elianfabian/toki/TokiExistingToken;Z)V
+	public synthetic fun <init> (Lcom/elianfabian/toki/TokiExistingToken;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/elianfabian/toki/TokiExistingToken;
+	public final fun component2 ()Z
+	public final fun copy (Lcom/elianfabian/toki/TokiExistingToken;Z)Lcom/elianfabian/toki/TokiPendingIntentOptions;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiPendingIntentOptions;Lcom/elianfabian/toki/TokiExistingToken;ZILjava/lang/Object;)Lcom/elianfabian/toki/TokiPendingIntentOptions;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getExistingToken ()Lcom/elianfabian/toki/TokiExistingToken;
+	public final fun getOneShot ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiPendingIntentSendResult : java/lang/Enum {
+	public static final field Canceled Lcom/elianfabian/toki/TokiPendingIntentSendResult;
+	public static final field Submitted Lcom/elianfabian/toki/TokiPendingIntentSendResult;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/elianfabian/toki/TokiPendingIntentSendResult;
+	public static fun values ()[Lcom/elianfabian/toki/TokiPendingIntentSendResult;
+}
+
+public final class com/elianfabian/toki/TokiPendingIntentSnapshot {
+	public fun <init> (Ljava/lang/String;ILandroid/os/UserHandle;Landroid/content/IntentSender;Lcom/elianfabian/toki/TokiPendingIntentKind;Ljava/lang/Boolean;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()I
+	public final fun component3 ()Landroid/os/UserHandle;
+	public final fun component4 ()Landroid/content/IntentSender;
+	public final fun component5 ()Lcom/elianfabian/toki/TokiPendingIntentKind;
+	public final fun component6 ()Ljava/lang/Boolean;
+	public final fun copy (Ljava/lang/String;ILandroid/os/UserHandle;Landroid/content/IntentSender;Lcom/elianfabian/toki/TokiPendingIntentKind;Ljava/lang/Boolean;)Lcom/elianfabian/toki/TokiPendingIntentSnapshot;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiPendingIntentSnapshot;Ljava/lang/String;ILandroid/os/UserHandle;Landroid/content/IntentSender;Lcom/elianfabian/toki/TokiPendingIntentKind;Ljava/lang/Boolean;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiPendingIntentSnapshot;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCreatorPackage ()Ljava/lang/String;
+	public final fun getCreatorUid ()I
+	public final fun getCreatorUser ()Landroid/os/UserHandle;
+	public final fun getIntentSender ()Landroid/content/IntentSender;
+	public final fun getKind ()Lcom/elianfabian/toki/TokiPendingIntentKind;
+	public fun hashCode ()I
+	public final fun isImmutable ()Ljava/lang/Boolean;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiPerson {
+	public static final field Companion Lcom/elianfabian/toki/TokiPerson$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiIcon;Ljava/lang/String;Ljava/lang/String;ZZ)V
+	public synthetic fun <init> (Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiIcon;Ljava/lang/String;Ljava/lang/String;ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/CharSequence;
+	public final fun component2 ()Lcom/elianfabian/toki/TokiIcon;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Z
+	public final fun component6 ()Z
+	public final fun copy (Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiIcon;Ljava/lang/String;Ljava/lang/String;ZZ)Lcom/elianfabian/toki/TokiPerson;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiPerson;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiIcon;Ljava/lang/String;Ljava/lang/String;ZZILjava/lang/Object;)Lcom/elianfabian/toki/TokiPerson;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getIcon ()Lcom/elianfabian/toki/TokiIcon;
+	public final fun getKey ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/CharSequence;
+	public final fun getUri ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isBot ()Z
+	public final fun isImportant ()Z
+	public final fun toBundle (Landroid/content/Context;)Landroid/os/Bundle;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiPerson$Companion {
+	public final fun fromBundle (Landroid/os/Bundle;)Lcom/elianfabian/toki/TokiPerson;
+}
+
+public final class com/elianfabian/toki/TokiPersonKt {
+	public static final fun toAndroidPerson (Lcom/elianfabian/toki/TokiPerson;Landroid/content/Context;)Landroid/app/Person;
+	public static final fun toAndroidPersonBuilder (Lcom/elianfabian/toki/TokiPerson;Landroid/content/Context;)Landroid/app/Person$Builder;
+	public static final fun toAndroidPersonCompat (Lcom/elianfabian/toki/TokiPerson;Landroid/content/Context;)Landroidx/core/app/Person;
+	public static final fun toAndroidPersonCompatBuilder (Lcom/elianfabian/toki/TokiPerson;Landroid/content/Context;)Landroidx/core/app/Person$Builder;
+	public static final fun toTokiPerson (Landroid/app/Person;Landroid/content/Context;)Lcom/elianfabian/toki/TokiPerson;
+	public static final fun toTokiPerson (Landroidx/core/app/Person;)Lcom/elianfabian/toki/TokiPerson;
+}
+
+public final class com/elianfabian/toki/TokiPriority : java/lang/Enum {
+	public static final field Default Lcom/elianfabian/toki/TokiPriority;
+	public static final field High Lcom/elianfabian/toki/TokiPriority;
+	public static final field Low Lcom/elianfabian/toki/TokiPriority;
+	public static final field Max Lcom/elianfabian/toki/TokiPriority;
+	public static final field Min Lcom/elianfabian/toki/TokiPriority;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/elianfabian/toki/TokiPriority;
+	public static fun values ()[Lcom/elianfabian/toki/TokiPriority;
+}
+
+public abstract interface class com/elianfabian/toki/TokiProgress : com/elianfabian/toki/TokiNotificationLayout {
+}
+
+public final class com/elianfabian/toki/TokiProgress$Determinate : com/elianfabian/toki/TokiProgress {
+	public fun <init> (II)V
+	public synthetic fun <init> (IIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun copy (II)Lcom/elianfabian/toki/TokiProgress$Determinate;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiProgress$Determinate;IIILjava/lang/Object;)Lcom/elianfabian/toki/TokiProgress$Determinate;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMax ()I
+	public final fun getValue ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiProgress$Indeterminate : com/elianfabian/toki/TokiProgress {
+	public static final field INSTANCE Lcom/elianfabian/toki/TokiProgress$Indeterminate;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiProgressSemanticStyle : java/lang/Enum {
+	public static final field Caution Lcom/elianfabian/toki/TokiProgressSemanticStyle;
+	public static final field Danger Lcom/elianfabian/toki/TokiProgressSemanticStyle;
+	public static final field Info Lcom/elianfabian/toki/TokiProgressSemanticStyle;
+	public static final field Safe Lcom/elianfabian/toki/TokiProgressSemanticStyle;
+	public static final field Unspecified Lcom/elianfabian/toki/TokiProgressSemanticStyle;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/elianfabian/toki/TokiProgressSemanticStyle;
+	public static fun values ()[Lcom/elianfabian/toki/TokiProgressSemanticStyle;
+}
+
+public final class com/elianfabian/toki/TokiProgressStyle : com/elianfabian/toki/TokiNotificationLayout {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/Integer;Ljava/util/List;Ljava/util/List;Lcom/elianfabian/toki/TokiIcon;Lcom/elianfabian/toki/TokiIcon;Lcom/elianfabian/toki/TokiIcon;Z)V
+	public synthetic fun <init> (Ljava/lang/Integer;Ljava/util/List;Ljava/util/List;Lcom/elianfabian/toki/TokiIcon;Lcom/elianfabian/toki/TokiIcon;Lcom/elianfabian/toki/TokiIcon;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Ljava/util/List;
+	public final fun component4 ()Lcom/elianfabian/toki/TokiIcon;
+	public final fun component5 ()Lcom/elianfabian/toki/TokiIcon;
+	public final fun component6 ()Lcom/elianfabian/toki/TokiIcon;
+	public final fun component7 ()Z
+	public final fun copy (Ljava/lang/Integer;Ljava/util/List;Ljava/util/List;Lcom/elianfabian/toki/TokiIcon;Lcom/elianfabian/toki/TokiIcon;Lcom/elianfabian/toki/TokiIcon;Z)Lcom/elianfabian/toki/TokiProgressStyle;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiProgressStyle;Ljava/lang/Integer;Ljava/util/List;Ljava/util/List;Lcom/elianfabian/toki/TokiIcon;Lcom/elianfabian/toki/TokiIcon;Lcom/elianfabian/toki/TokiIcon;ZILjava/lang/Object;)Lcom/elianfabian/toki/TokiProgressStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEndIcon ()Lcom/elianfabian/toki/TokiIcon;
+	public final fun getMax ()I
+	public final fun getPoints ()Ljava/util/List;
+	public final fun getSegments ()Ljava/util/List;
+	public final fun getStartIcon ()Lcom/elianfabian/toki/TokiIcon;
+	public final fun getStyledByProgress ()Z
+	public final fun getTrackerIcon ()Lcom/elianfabian/toki/TokiIcon;
+	public final fun getValue ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiProgressStyle$Point {
+	public fun <init> (IIILcom/elianfabian/toki/TokiProgressSemanticStyle;)V
+	public synthetic fun <init> (IIILcom/elianfabian/toki/TokiProgressSemanticStyle;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()Lcom/elianfabian/toki/TokiProgressSemanticStyle;
+	public final fun copy (IIILcom/elianfabian/toki/TokiProgressSemanticStyle;)Lcom/elianfabian/toki/TokiProgressStyle$Point;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiProgressStyle$Point;IIILcom/elianfabian/toki/TokiProgressSemanticStyle;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiProgressStyle$Point;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColor ()I
+	public final fun getId ()I
+	public final fun getPosition ()I
+	public final fun getSemanticStyle ()Lcom/elianfabian/toki/TokiProgressSemanticStyle;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiProgressStyle$Segment {
+	public fun <init> (IIILcom/elianfabian/toki/TokiProgressSemanticStyle;)V
+	public synthetic fun <init> (IIILcom/elianfabian/toki/TokiProgressSemanticStyle;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()Lcom/elianfabian/toki/TokiProgressSemanticStyle;
+	public final fun copy (IIILcom/elianfabian/toki/TokiProgressSemanticStyle;)Lcom/elianfabian/toki/TokiProgressStyle$Segment;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiProgressStyle$Segment;IIILcom/elianfabian/toki/TokiProgressSemanticStyle;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiProgressStyle$Segment;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColor ()I
+	public final fun getId ()I
+	public final fun getLength ()I
+	public final fun getSemanticStyle ()Lcom/elianfabian/toki/TokiProgressSemanticStyle;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiProgressStyleKt {
+	public static final fun getTokiProgressStyle (Landroid/app/Notification;Landroid/content/Context;)Lcom/elianfabian/toki/TokiProgressStyle;
+	public static final fun toAndroidProgressStyle (Lcom/elianfabian/toki/TokiProgressStyle;Landroid/content/Context;)Landroid/app/Notification$ProgressStyle;
+	public static final fun toAndroidProgressStyleCompat (Lcom/elianfabian/toki/TokiProgressStyle;Landroid/content/Context;)Landroidx/core/app/NotificationCompat$ProgressStyle;
+	public static final fun toTokiProgressStyle (Landroidx/core/app/NotificationCompat$ProgressStyle;)Lcom/elianfabian/toki/TokiProgressStyle;
+}
+
+public final class com/elianfabian/toki/TokiProjectedOptions {
+	public fun <init> ()V
+	public fun <init> (Lcom/elianfabian/toki/TokiTarget;)V
+	public synthetic fun <init> (Lcom/elianfabian/toki/TokiTarget;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/elianfabian/toki/TokiTarget;
+	public final fun copy (Lcom/elianfabian/toki/TokiTarget;)Lcom/elianfabian/toki/TokiProjectedOptions;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiProjectedOptions;Lcom/elianfabian/toki/TokiTarget;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiProjectedOptions;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getOpen ()Lcom/elianfabian/toki/TokiTarget;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiProjectedOptionsKt {
+	public static final fun getTokiProjectedOpen (Landroid/app/Notification;)Landroid/app/PendingIntent;
+	public static final fun toAndroidProjectedExtender (Lcom/elianfabian/toki/TokiProjectedOptions;Landroid/content/Context;)Landroid/app/Notification$ProjectedExtender;
+}
+
+public final class com/elianfabian/toki/TokiPromotionKt {
+	public static final fun getTokiShortCriticalText (Landroid/app/Notification;)Ljava/lang/String;
+	public static final fun hasPromotionCharacteristics (Landroid/app/Notification;)Z
+	public static final fun isPromotionRequested (Landroid/app/Notification;)Z
+}
+
+public abstract interface class com/elianfabian/toki/TokiPublisher {
+	public abstract fun cancel (Ljava/lang/String;I)V
+	public static synthetic fun cancel$default (Lcom/elianfabian/toki/TokiPublisher;Ljava/lang/String;IILjava/lang/Object;)V
+	public abstract fun post (Ljava/lang/String;Lcom/elianfabian/toki/TokiNotification;I)Lcom/elianfabian/toki/Toki$PostResult;
+	public static synthetic fun post$default (Lcom/elianfabian/toki/TokiPublisher;Ljava/lang/String;Lcom/elianfabian/toki/TokiNotification;IILjava/lang/Object;)Lcom/elianfabian/toki/Toki$PostResult;
+}
+
+public final class com/elianfabian/toki/TokiPublisher$DefaultImpls {
+	public static synthetic fun cancel$default (Lcom/elianfabian/toki/TokiPublisher;Ljava/lang/String;IILjava/lang/Object;)V
+	public static synthetic fun post$default (Lcom/elianfabian/toki/TokiPublisher;Ljava/lang/String;Lcom/elianfabian/toki/TokiNotification;IILjava/lang/Object;)Lcom/elianfabian/toki/Toki$PostResult;
+}
+
+public final class com/elianfabian/toki/TokiRegisteredChannel {
+	public final fun getAudioAttributes ()Landroid/media/AudioAttributes;
+	public final fun getCanBubble ()Ljava/lang/Boolean;
+	public final fun getCanBypassDnd ()Z
+	public final fun getCanShowBadge ()Z
+	public final fun getConversationId ()Ljava/lang/String;
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getGroupId ()Ljava/lang/String;
+	public final fun getHasUserSetImportance ()Ljava/lang/Boolean;
+	public final fun getHasUserSetSound ()Ljava/lang/Boolean;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getImportance ()I
+	public final fun getLightColor ()I
+	public final fun getLightsEnabled ()Z
+	public final fun getLockscreenVisibility ()I
+	public final fun getName ()Ljava/lang/CharSequence;
+	public final fun getOriginalImportance ()Ljava/lang/Integer;
+	public final fun getParentChannelId ()Ljava/lang/String;
+	public final fun getSound ()Landroid/net/Uri;
+	public final fun getVibrationEffect ()Landroid/os/VibrationEffect;
+	public final fun getVibrationEnabled ()Z
+	public final fun getVibrationPattern ()[J
+	public final fun isBlockable ()Ljava/lang/Boolean;
+	public final fun isConversation ()Ljava/lang/Boolean;
+	public final fun isDemoted ()Ljava/lang/Boolean;
+	public final fun isImportantConversation ()Ljava/lang/Boolean;
+}
+
+public final class com/elianfabian/toki/TokiRegisteredChannelGroup {
+	public final fun getChannels ()Ljava/util/List;
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/CharSequence;
+	public final fun isBlocked ()Ljava/lang/Boolean;
+}
+
+public final class com/elianfabian/toki/TokiRemoteInputKt {
+	public static final fun addTokiInputResult (Landroid/content/Intent;Lcom/elianfabian/toki/TokiTextInput;Lcom/elianfabian/toki/TokiInputResult;)V
+	public static final fun addTokiInputResults (Landroid/content/Intent;Ljava/util/List;Ljava/util/Map;)V
+	public static final fun getTokiInputResult (Landroid/content/Intent;Ljava/lang/String;)Lcom/elianfabian/toki/TokiInputResult;
+	public static final fun getTokiInputResults (Landroid/content/Intent;Ljava/util/Set;)Ljava/util/Map;
+	public static final fun getTokiInputSource (Landroid/content/Intent;)Lcom/elianfabian/toki/TokiInputSource;
+	public static final fun getTokiTextResults (Landroid/content/Intent;)Ljava/util/Map;
+	public static final fun setTokiInputSource (Landroid/content/Intent;Lcom/elianfabian/toki/TokiInputSource;)V
+	public static final fun toAndroidRemoteInput (Lcom/elianfabian/toki/TokiTextInput;)Landroid/app/RemoteInput;
+	public static final fun toAndroidRemoteInputCompat (Lcom/elianfabian/toki/TokiTextInput;)Landroidx/core/app/RemoteInput;
+	public static final fun toTokiTextInput (Landroid/app/RemoteInput;)Lcom/elianfabian/toki/TokiTextInput;
+	public static final fun toTokiTextInput (Landroidx/core/app/RemoteInput;)Lcom/elianfabian/toki/TokiTextInput;
+}
+
+public final class com/elianfabian/toki/TokiRemotePlaybackInfo {
+	public fun <init> (Ljava/lang/CharSequence;ILandroid/app/PendingIntent;)V
+	public synthetic fun <init> (Ljava/lang/CharSequence;ILandroid/app/PendingIntent;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/CharSequence;
+	public final fun component2 ()I
+	public final fun component3 ()Landroid/app/PendingIntent;
+	public final fun copy (Ljava/lang/CharSequence;ILandroid/app/PendingIntent;)Lcom/elianfabian/toki/TokiRemotePlaybackInfo;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiRemotePlaybackInfo;Ljava/lang/CharSequence;ILandroid/app/PendingIntent;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiRemotePlaybackInfo;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChipIntent ()Landroid/app/PendingIntent;
+	public final fun getDeviceName ()Ljava/lang/CharSequence;
+	public final fun getIconResource ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiReplyAction {
+	public fun <init> (Lcom/elianfabian/toki/TokiTextInput;Lcom/elianfabian/toki/TokiActionSnapshot;)V
+	public final fun component1 ()Lcom/elianfabian/toki/TokiTextInput;
+	public final fun component2 ()Lcom/elianfabian/toki/TokiActionSnapshot;
+	public final fun copy (Lcom/elianfabian/toki/TokiTextInput;Lcom/elianfabian/toki/TokiActionSnapshot;)Lcom/elianfabian/toki/TokiReplyAction;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiReplyAction;Lcom/elianfabian/toki/TokiTextInput;Lcom/elianfabian/toki/TokiActionSnapshot;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiReplyAction;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAction ()Lcom/elianfabian/toki/TokiActionSnapshot;
+	public final fun getInput ()Lcom/elianfabian/toki/TokiTextInput;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiSemanticAction : java/lang/Enum {
+	public static final field Archive Lcom/elianfabian/toki/TokiSemanticAction;
+	public static final field Call Lcom/elianfabian/toki/TokiSemanticAction;
+	public static final field Delete Lcom/elianfabian/toki/TokiSemanticAction;
+	public static final field MarkAsRead Lcom/elianfabian/toki/TokiSemanticAction;
+	public static final field MarkAsUnread Lcom/elianfabian/toki/TokiSemanticAction;
+	public static final field Mute Lcom/elianfabian/toki/TokiSemanticAction;
+	public static final field None Lcom/elianfabian/toki/TokiSemanticAction;
+	public static final field Pause Lcom/elianfabian/toki/TokiSemanticAction;
+	public static final field Play Lcom/elianfabian/toki/TokiSemanticAction;
+	public static final field Reply Lcom/elianfabian/toki/TokiSemanticAction;
+	public static final field Stop Lcom/elianfabian/toki/TokiSemanticAction;
+	public static final field ThumbsDown Lcom/elianfabian/toki/TokiSemanticAction;
+	public static final field ThumbsUp Lcom/elianfabian/toki/TokiSemanticAction;
+	public static final field Unmute Lcom/elianfabian/toki/TokiSemanticAction;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/elianfabian/toki/TokiSemanticAction;
+	public static fun values ()[Lcom/elianfabian/toki/TokiSemanticAction;
+}
+
+public final class com/elianfabian/toki/TokiShortcutBubble : com/elianfabian/toki/TokiBubbleOptions {
+	public fun <init> (Ljava/lang/String;IZZLjava/lang/Integer;Lcom/elianfabian/toki/TokiTarget;Z)V
+	public synthetic fun <init> (Ljava/lang/String;IZZLjava/lang/Integer;Lcom/elianfabian/toki/TokiTarget;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()I
+	public final fun component3 ()Z
+	public final fun component4 ()Z
+	public final fun component5 ()Ljava/lang/Integer;
+	public final fun component6 ()Lcom/elianfabian/toki/TokiTarget;
+	public final fun component7 ()Z
+	public final fun copy (Ljava/lang/String;IZZLjava/lang/Integer;Lcom/elianfabian/toki/TokiTarget;Z)Lcom/elianfabian/toki/TokiShortcutBubble;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiShortcutBubble;Ljava/lang/String;IZZLjava/lang/Integer;Lcom/elianfabian/toki/TokiTarget;ZILjava/lang/Object;)Lcom/elianfabian/toki/TokiShortcutBubble;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAutoExpand ()Z
+	public final fun getDesiredHeightDp ()I
+	public final fun getDesiredHeightResId ()Ljava/lang/Integer;
+	public fun getOnDismiss ()Lcom/elianfabian/toki/TokiTarget;
+	public fun getShortcutId ()Ljava/lang/String;
+	public final fun getSuppressNotification ()Z
+	public fun getSuppressible ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiStatusBarNotification {
+	public final fun getGroupKey ()Ljava/lang/String;
+	public final fun getId ()I
+	public final fun getNotification ()Landroid/app/Notification;
+	public final fun getOverrideGroupKey ()Ljava/lang/String;
+	public final fun getPackageName ()Ljava/lang/String;
+	public final fun getPostTime ()J
+	public final fun getPostingPackageName ()Ljava/lang/String;
+	public final fun getSystemKey ()Ljava/lang/String;
+	public final fun getTag ()Ljava/lang/String;
+	public final fun getUid ()Ljava/lang/Integer;
+	public final fun getUser ()Landroid/os/UserHandle;
+	public final fun isAppGroup ()Ljava/lang/Boolean;
+	public final fun isClearable ()Z
+	public final fun isGroup ()Ljava/lang/Boolean;
+	public final fun isOngoing ()Z
+}
+
+public final class com/elianfabian/toki/TokiStatusBarNotificationKt {
+	public static final fun readTokiStatusBarNotification (Landroid/os/Parcel;)Lcom/elianfabian/toki/TokiStatusBarNotification;
+	public static final fun toAndroidStatusBarNotification (Lcom/elianfabian/toki/TokiStatusBarNotification;)Landroid/service/notification/StatusBarNotification;
+	public static final fun toTokiStatusBarNotification (Landroid/service/notification/StatusBarNotification;)Lcom/elianfabian/toki/TokiStatusBarNotification;
+	public static final fun withOverrideGroupKey (Lcom/elianfabian/toki/TokiStatusBarNotification;Ljava/lang/String;)Lcom/elianfabian/toki/TokiStatusBarNotification;
+	public static final fun writeToAndroidParcel (Lcom/elianfabian/toki/TokiStatusBarNotification;Landroid/os/Parcel;)V
+}
+
+public final class com/elianfabian/toki/TokiStyleWithProgress : com/elianfabian/toki/TokiNotificationLayout {
+	public fun <init> (Lcom/elianfabian/toki/TokiNotificationStyle;Lcom/elianfabian/toki/TokiProgress;)V
+	public final fun component1 ()Lcom/elianfabian/toki/TokiNotificationStyle;
+	public final fun component2 ()Lcom/elianfabian/toki/TokiProgress;
+	public final fun copy (Lcom/elianfabian/toki/TokiNotificationStyle;Lcom/elianfabian/toki/TokiProgress;)Lcom/elianfabian/toki/TokiStyleWithProgress;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiStyleWithProgress;Lcom/elianfabian/toki/TokiNotificationStyle;Lcom/elianfabian/toki/TokiProgress;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiStyleWithProgress;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getProgress ()Lcom/elianfabian/toki/TokiProgress;
+	public final fun getTemplate ()Lcom/elianfabian/toki/TokiNotificationStyle;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract class com/elianfabian/toki/TokiTarget {
+	public static final field Companion Lcom/elianfabian/toki/TokiTarget$Companion;
+}
+
+public final class com/elianfabian/toki/TokiTarget$Companion {
+	public final fun activities (Ljava/util/List;ILandroid/os/Bundle;Lcom/elianfabian/toki/TokiPendingIntentOptions;)Lcom/elianfabian/toki/TokiTarget;
+	public static synthetic fun activities$default (Lcom/elianfabian/toki/TokiTarget$Companion;Ljava/util/List;ILandroid/os/Bundle;Lcom/elianfabian/toki/TokiPendingIntentOptions;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiTarget;
+	public final fun activity (Landroid/content/Intent;ILandroid/os/Bundle;Lcom/elianfabian/toki/TokiPendingIntentOptions;)Lcom/elianfabian/toki/TokiTarget;
+	public static synthetic fun activity$default (Lcom/elianfabian/toki/TokiTarget$Companion;Landroid/content/Intent;ILandroid/os/Bundle;Lcom/elianfabian/toki/TokiPendingIntentOptions;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiTarget;
+	public final fun broadcast (Landroid/content/Intent;ILcom/elianfabian/toki/TokiPendingIntentOptions;)Lcom/elianfabian/toki/TokiTarget;
+	public static synthetic fun broadcast$default (Lcom/elianfabian/toki/TokiTarget$Companion;Landroid/content/Intent;ILcom/elianfabian/toki/TokiPendingIntentOptions;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiTarget;
+	public final fun foregroundService (Landroid/content/Intent;ILcom/elianfabian/toki/TokiPendingIntentOptions;)Lcom/elianfabian/toki/TokiTarget;
+	public static synthetic fun foregroundService$default (Lcom/elianfabian/toki/TokiTarget$Companion;Landroid/content/Intent;ILcom/elianfabian/toki/TokiPendingIntentOptions;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiTarget;
+	public final fun pendingIntent (Landroid/app/PendingIntent;)Lcom/elianfabian/toki/TokiTarget;
+	public final fun service (Landroid/content/Intent;ILcom/elianfabian/toki/TokiPendingIntentOptions;)Lcom/elianfabian/toki/TokiTarget;
+	public static synthetic fun service$default (Lcom/elianfabian/toki/TokiTarget$Companion;Landroid/content/Intent;ILcom/elianfabian/toki/TokiPendingIntentOptions;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiTarget;
+	public final fun typedAction (Lkotlin/reflect/KClass;Landroid/os/Parcelable;)Lcom/elianfabian/toki/TokiTarget;
+	public final fun typedTextAction (Lkotlin/reflect/KClass;Landroid/os/Parcelable;)Lcom/elianfabian/toki/TokiTarget;
+}
+
+public final class com/elianfabian/toki/TokiTextInput {
+	public fun <init> (Ljava/lang/String;Ljava/lang/CharSequence;Ljava/util/List;ZLjava/util/Set;Lcom/elianfabian/toki/TokiEditChoices;Landroid/os/Bundle;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/CharSequence;Ljava/util/List;ZLjava/util/Set;Lcom/elianfabian/toki/TokiEditChoices;Landroid/os/Bundle;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/CharSequence;
+	public final fun component3 ()Ljava/util/List;
+	public final fun component4 ()Z
+	public final fun component5 ()Ljava/util/Set;
+	public final fun component6 ()Lcom/elianfabian/toki/TokiEditChoices;
+	public final fun component7 ()Landroid/os/Bundle;
+	public final fun copy (Ljava/lang/String;Ljava/lang/CharSequence;Ljava/util/List;ZLjava/util/Set;Lcom/elianfabian/toki/TokiEditChoices;Landroid/os/Bundle;)Lcom/elianfabian/toki/TokiTextInput;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiTextInput;Ljava/lang/String;Ljava/lang/CharSequence;Ljava/util/List;ZLjava/util/Set;Lcom/elianfabian/toki/TokiEditChoices;Landroid/os/Bundle;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiTextInput;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAllowFreeFormInput ()Z
+	public final fun getAllowedDataTypes ()Ljava/util/Set;
+	public final fun getChoices ()Ljava/util/List;
+	public final fun getEditChoicesBeforeSending ()Lcom/elianfabian/toki/TokiEditChoices;
+	public final fun getExtras ()Landroid/os/Bundle;
+	public final fun getPrompt ()Ljava/lang/CharSequence;
+	public final fun getResultKey ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isDataOnly ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/elianfabian/toki/TokiTextReplyHandler {
+	public abstract fun onNotificationTextInputAction (Landroid/content/Context;Landroid/os/Parcelable;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/elianfabian/toki/TokiTimeDisplay : java/lang/Enum {
+	public static final field CountDown Lcom/elianfabian/toki/TokiTimeDisplay;
+	public static final field CountUp Lcom/elianfabian/toki/TokiTimeDisplay;
+	public static final field Hidden Lcom/elianfabian/toki/TokiTimeDisplay;
+	public static final field Timestamp Lcom/elianfabian/toki/TokiTimeDisplay;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/elianfabian/toki/TokiTimeDisplay;
+	public static fun values ()[Lcom/elianfabian/toki/TokiTimeDisplay;
+}
+
+public final class com/elianfabian/toki/TokiTvOptions {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Lcom/elianfabian/toki/TokiTarget;Lcom/elianfabian/toki/TokiTarget;Z)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/elianfabian/toki/TokiTarget;Lcom/elianfabian/toki/TokiTarget;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/elianfabian/toki/TokiTarget;
+	public final fun component3 ()Lcom/elianfabian/toki/TokiTarget;
+	public final fun component4 ()Z
+	public final fun copy (Ljava/lang/String;Lcom/elianfabian/toki/TokiTarget;Lcom/elianfabian/toki/TokiTarget;Z)Lcom/elianfabian/toki/TokiTvOptions;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiTvOptions;Ljava/lang/String;Lcom/elianfabian/toki/TokiTarget;Lcom/elianfabian/toki/TokiTarget;ZILjava/lang/Object;)Lcom/elianfabian/toki/TokiTvOptions;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChannelId ()Ljava/lang/String;
+	public final fun getOnDismiss ()Lcom/elianfabian/toki/TokiTarget;
+	public final fun getOpen ()Lcom/elianfabian/toki/TokiTarget;
+	public final fun getSuppressShowOverApps ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiTvOptionsKt {
+	public static final fun getTokiTvOptions (Landroid/app/Notification;)Lcom/elianfabian/toki/TokiTvSnapshot;
+}
+
+public final class com/elianfabian/toki/TokiTvSnapshot {
+	public fun <init> (Ljava/lang/String;Landroid/app/PendingIntent;Landroid/app/PendingIntent;Z)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Landroid/app/PendingIntent;
+	public final fun component3 ()Landroid/app/PendingIntent;
+	public final fun component4 ()Z
+	public final fun copy (Ljava/lang/String;Landroid/app/PendingIntent;Landroid/app/PendingIntent;Z)Lcom/elianfabian/toki/TokiTvSnapshot;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiTvSnapshot;Ljava/lang/String;Landroid/app/PendingIntent;Landroid/app/PendingIntent;ZILjava/lang/Object;)Lcom/elianfabian/toki/TokiTvSnapshot;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChannelId ()Ljava/lang/String;
+	public final fun getOnDismiss ()Landroid/app/PendingIntent;
+	public final fun getOpen ()Landroid/app/PendingIntent;
+	public final fun getSuppressShowOverApps ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiVisibility : java/lang/Enum {
+	public static final field Private Lcom/elianfabian/toki/TokiVisibility;
+	public static final field Public Lcom/elianfabian/toki/TokiVisibility;
+	public static final field Secret Lcom/elianfabian/toki/TokiVisibility;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/elianfabian/toki/TokiVisibility;
+	public static fun values ()[Lcom/elianfabian/toki/TokiVisibility;
+}
+
+public final class com/elianfabian/toki/TokiWearableActionOptions {
+	public fun <init> ()V
+	public fun <init> (ZZZ)V
+	public synthetic fun <init> (ZZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun component2 ()Z
+	public final fun component3 ()Z
+	public final fun copy (ZZZ)Lcom/elianfabian/toki/TokiWearableActionOptions;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiWearableActionOptions;ZZZILjava/lang/Object;)Lcom/elianfabian/toki/TokiWearableActionOptions;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAvailableOffline ()Z
+	public final fun getDisplayInline ()Z
+	public final fun getLaunchesActivity ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiWearableOptions {
+	public fun <init> ()V
+	public fun <init> (Ljava/util/List;Ljava/lang/String;ZZZLjava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/lang/String;ZZZLjava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Z
+	public final fun component4 ()Z
+	public final fun component5 ()Z
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun copy (Ljava/util/List;Ljava/lang/String;ZZZLjava/lang/String;Ljava/lang/String;)Lcom/elianfabian/toki/TokiWearableOptions;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiWearableOptions;Ljava/util/List;Ljava/lang/String;ZZZLjava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiWearableOptions;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActions ()Ljava/util/List;
+	public final fun getBridgeTag ()Ljava/lang/String;
+	public final fun getContentIntentAvailableOffline ()Z
+	public final fun getContentIntentLaunchesActivity ()Z
+	public final fun getDismissalId ()Ljava/lang/String;
+	public final fun getPrimaryActionId ()Ljava/lang/String;
+	public final fun getStartScrollAtBottom ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiWearableOptionsKt {
+	public static final fun getTokiWearableOptions (Landroid/app/Notification;)Lcom/elianfabian/toki/TokiWearableSnapshot;
+}
+
+public final class com/elianfabian/toki/TokiWearableSnapshot {
+	public fun <init> (Ljava/util/List;Ljava/lang/Integer;ZZZLjava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Ljava/lang/Integer;
+	public final fun component3 ()Z
+	public final fun component4 ()Z
+	public final fun component5 ()Z
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun copy (Ljava/util/List;Ljava/lang/Integer;ZZZLjava/lang/String;Ljava/lang/String;)Lcom/elianfabian/toki/TokiWearableSnapshot;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiWearableSnapshot;Ljava/util/List;Ljava/lang/Integer;ZZZLjava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiWearableSnapshot;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActions ()Ljava/util/List;
+	public final fun getBridgeTag ()Ljava/lang/String;
+	public final fun getContentIntentAvailableOffline ()Z
+	public final fun getContentIntentLaunchesActivity ()Z
+	public final fun getDismissalId ()Ljava/lang/String;
+	public final fun getPrimaryActionIndex ()Ljava/lang/Integer;
+	public final fun getStartScrollAtBottom ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/workmanager/WorkForegroundKt {
+	public static final fun setForeground (Lcom/elianfabian/toki/Toki;Landroidx/work/CoroutineWorker;Lcom/elianfabian/toki/TokiNotification;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+

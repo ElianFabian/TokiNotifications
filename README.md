@@ -1,6 +1,32 @@
 # TokiNotifications
 
-A Kotlin notification library for Android 5.0 (API 21) and later. The first phase covers posting, updating and cancelling by string key, channel creation, activity and service targets, action buttons, dismissal and inline reply.
+A Kotlin notification library for Android 5.0 (API 21) and later. Post, update and cancel notifications by string key. The main artifact also provides channel management, typed actions and replies, rich presentation, and foreground service and WorkManager notifications.
+
+## Installation
+
+Use `compileSdk` 36 or newer in the consuming app. The minimum runtime version is API 21.
+
+Add JitPack alongside Google and Maven Central in `settings.gradle.kts`. The module filter for ActivityProvider is needed when using `toki-extensions`.
+
+```kotlin
+maven {
+    url = uri("https://jitpack.io")
+    content {
+        includeGroup("com.github.ElianFabian.TokiNotifications")
+        includeModule("com.github.ElianFabian", "ActivityProvider")
+    }
+}
+```
+
+```kotlin
+dependencies {
+    implementation("com.github.ElianFabian.TokiNotifications:toki:0.1.0")
+}
+```
+
+The main artifact includes foreground service support and brings in AndroidX WorkManager as a transitive dependency. WorkManager uses its standard AndroidX Startup initializer unless the app configures it separately. The optional artifacts are `toki-listener` for notification access and `toki-extensions` for notification settings. Both use the same group and version. [JitPack builds](https://jitpack.io/#ElianFabian/TokiNotifications)
+
+## Post a notification
 
 ```kotlin
 import com.elianfabian.toki.Toki
@@ -20,11 +46,11 @@ fun showReminder() {
 }
 ```
 
-Depend on the `Toki` interface to inject a publisher into a ViewModel or substitute a test implementation. Use `Toki.getInstance()` to obtain the default publisher.
+Inject `TokiPublisher` into a ViewModel that only posts and cancels. Its two methods accept the same string key and numeric ID. Use `Toki` for channel administration, inspection and foreground operations. Use `Toki.getInstance()` to obtain the default publisher.
 
 AndroidX App Startup supplies the application context in the app's default process. Apps that publish from a secondary process also need an App Startup provider for that process with the `com.elianfabian.toki.TokiInitializer` metadata. [AndroidX App Startup](https://developer.android.com/topic/libraries/app-startup).
 
-See the [public API prototype](docs/notifications/public-api.md) for runnable API shapes, blocked reasons, channel importance, active notification snapshots and Android 5.0–17 QPR1 coverage.
+See the [public API guide](docs/notifications/public-api.md) for examples, blocked reasons, channel importance, active notification snapshots and Android 5.0–17 QPR1 coverage.
 
 Add the optional `:toki-listener` dependency to [observe live notification changes](docs/notifications/public-api.md#live-notification-listener) after the user grants notification access in system Settings.
 
@@ -32,9 +58,9 @@ Add the optional `:toki-extensions` dependency to [open Android notification set
 
 The [notification API tracker](docs/notifications/coverage/README.md) records platform and AndroidX coverage, implementation effort and priorities.
 
-## First-phase contract
+## Notification behavior
 
-- **Identity.** Reusing a nonblank key replaces the entry with tag equal to that key and integer ID `1` by default. `cancel(key)` removes the entry with ID 1. If you post with a different ID, use `cancelNative(tag = key, id = id)`. Android sends the dismissal target when the user clears the notification.
+- **Identity.** Reusing a nonblank key replaces the entry with tag equal to that key and integer ID `1` by default. `cancel(key)` removes the entry with ID 1. If you post with a different ID, use `cancel(key, id = id)`. Android sends the dismissal target when the user clears the notification.
 - **Posting.** `spec.toAndroidNotification()` returns an Android notification. Register the channel before posting on API 26+. Use `priority` to control per-notification priority on API 21–25. `Toki.getInstance().postNative(tag = key, id = 1, notification = nativeNotification)` uses the channel already prepared by its caller. `getBlockReason(channelId)` reports known ordinary posting blocks, including a missing channel. `Submitted` means the call to Android returned. System settings and platform policies determine visibility.
 - **Actions.** Build a typed destination with `TokiTarget.typedAction` and present it with `TokiAction.action` or `TokiAction.textInput`. Phone notification shades support inline text entry from API 24.
 - **Intent identity.** For a low-level target such as `TokiTarget.broadcast(replyIntent)`, use distinct intent identities for independent buttons. Android ignores extras when matching tokens. Supply distinct stable request codes if the intents would otherwise match. An app-supplied reply token must let Android insert the response.
@@ -54,7 +80,11 @@ val reply = TokiAction.textInput(label = "Reply", target = replyTarget)
 
 In the [sample chat](sample/src/main/java/com/elianfabian/toki/sample/SampleNotifications.kt), one class implements `TokiCommandHandler<ChatCommand>` and `TokiTextReplyHandler<ChatTextAction>`. The app uses sealed interfaces with parcelable cases. Toki dispatches commands to `onNotificationAction` and delivers replies, including the submitted text, to `onNotificationTextInputAction`. A typed command target can also be assigned directly to `onDismiss`. Use the `TokiAction` constructor with an explicit ID for a low-level target such as `TokiTarget.broadcast`.
 
-Toki supplies the receiver and instantiates the handler through its public no-argument constructor. Resolve app dependencies from the application context passed to the handler. Keep work within Android's broadcast deadline and hand longer work to a durable scheduler. Repost outstanding notifications when changing the handler class or payload format across app updates. [Broadcast receiver lifecycle](https://developer.android.com/develop/background-work/background-tasks/broadcasts)
+Toki supplies the receiver and instantiates the handler through its public no-argument constructor. Resolve app dependencies from the application context passed to the handler. Keep work within Android's broadcast deadline and hand longer work to a durable scheduler. For actions that survive app updates, keep the parcelable payload class name stable across R8 builds (for example with `@Keep`) and preserve its parcel format. Repost outstanding notifications when changing the handler class or payload format. [Broadcast receiver lifecycle](https://developer.android.com/develop/background-work/background-tasks/broadcasts)
+
+## Migrating from the prototype
+
+Recompile callers against the new notification constructor. Pass ordinary progress, segmented progress and metrics through `style`. Use `TokiStyleWithProgress` when an expanded template also needs a progress bar. Pass both activity and shortcut bubbles through `bubble`. Replace `withoutPeople()` with `copy(people = emptyList())`. Remove the old WorkManager module dependency and keep the existing `com.elianfabian.toki.workmanager.setForeground` import.
 
 ## Migrating existing targets
 
@@ -66,7 +96,7 @@ When upgrading from the prototype that assigned codes automatically, give each i
 
 ## Foreground notifications
 
-Use `Toki.startForeground()` inside an app-owned service with a stable string key. The optional `toki-workmanager` module provides `Toki.setForeground()` for a `CoroutineWorker`. See the [foreground notification guide](docs/notifications/public-api.md#foreground-notifications) for manifest requirements and identity retention.
+Use `Toki.startForeground()` inside an app-owned service with a stable string key. The main `toki` module also provides `Toki.setForeground()` for a `CoroutineWorker`. See the [foreground notification guide](docs/notifications/public-api.md#foreground-notifications) for manifest requirements and identity retention.
 
 ## Try the sample
 
@@ -99,3 +129,11 @@ Run `gradlew.bat :toki-extensions:testDebugUnitTest` for the Settings intents an
 Run `gradlew.bat :toki:lintDebug :toki-listener:lintDebug :toki-extensions:lintDebug :sample:lintDebug` for Android Lint.
 
 The API 35 job also taps a notification, runs a command and sends an inline reply with the sample process stopped before each interaction. To run that check locally, install the debug sample on a dedicated API 35 emulator and run `python .github/scripts/check-notification-cold-start.py` with `adb` on `PATH`.
+
+## Release verification
+
+Run `gradlew apiCheck` to compare the release classes of all three artifacts with the checked-in Kotlin ABI. Use `gradlew apiDump` to update the baseline after reviewing an intentional API change.
+
+After publishing to the local verification repository, run `python .github/scripts/check-consumer-upgrade.py` on a dedicated API 33+ test device. This builds two R8-minified versions of the standalone consumer, posts an action and passes its actual pending intent to a separate test app. After the consumer is upgraded in place, the test app sends the retained token and verifies that the updated handler receives the original payload. Android may remove the posting app’s own notifications during package replacement. Supply `--previous-version VERSION` to build the first APK with an earlier Toki publication from the same repository. If that publication needs a newer compile SDK, pass it with `--previous-compile-sdk`.
+
+Run `gradlew publishAllPublicationsToVerificationRepository` to build the local verification repository. For a public release, set `VERSION_NAME` and push a matching Git tag, such as `0.1.0`. JitPack builds the three Maven publications from that tag. GitHub Actions downloads them from JitPack and compiles the standalone release consumer with R8. [MIT license](LICENSE)

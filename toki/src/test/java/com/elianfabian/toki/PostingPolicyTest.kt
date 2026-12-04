@@ -38,6 +38,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertThrows
 import org.junit.Before
 import org.junit.Test
@@ -72,6 +73,25 @@ public class PostingPolicyTest {
 	private val toki = Toki.getInstance()
 	private val app: Application = RuntimeEnvironment.getApplication()
 	private val manager = app.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+	public class ProbeCommandHandler : TokiCommandHandler<Bundle> {
+		override suspend fun onNotificationAction(context: Context, action: Bundle) {}
+	}
+
+	@Test
+	public fun standaloneTypedButtonsMatchTheirNotificationSlots() {
+		TokiInitializer().create(app)
+		val target = TokiTarget.typedAction(handler = ProbeCommandHandler::class, action = Bundle())
+		val button = TokiAction.action(label = "Open", target = target)
+		val spec = TokiNotification(channelId = "actions", smallIcon = android.R.drawable.ic_dialog_info, title = "Chat", actions = listOf(button, button))
+		val buttons = spec.toAndroidNotification(key = "chat", id = 4).actions
+		val first = button.toAndroidAction(context = app, key = "chat", id = 4)
+		val second = button.toAndroidActionCompat(context = app, key = "chat", id = 4, occurrence = 1)
+		assertEquals(buttons[0].actionIntent, first.actionIntent)
+		assertEquals(buttons[1].actionIntent, second.actionIntent)
+		assertTrue(first.actionIntent != second.actionIntent)
+		assertTrue(first.actionIntent != button.toAndroidAction(context = app, key = "other", id = 4).actionIntent)
+	}
 
 	@Test
 	@Config(sdk = [21, 24, 35])
@@ -165,7 +185,7 @@ public class PostingPolicyTest {
 			people = listOf(TokiPerson(name = "Ada", uri = "tel:12345")),
 			actions = listOf(action),
 		)
-		val compat = spec.withoutPeople().toAndroidNotificationCompat(
+		val compat = spec.copy(people = emptyList()).toAndroidNotificationCompat(
 			app,
 			NotificationCompat.Extender { builder -> builder.setContentTitle("AndroidX") },
 		)
@@ -416,14 +436,12 @@ public class PostingPolicyTest {
 			smallIcon = android.R.drawable.ic_dialog_info,
 			title = "Trip",
 			text = "5.2 km remaining",
-			metricStyle = TokiMetricStyle(metrics = listOf(metric)),
+			style = TokiMetricStyle(metrics = listOf(metric)),
 		)
 		val native = spec.toAndroidNotification()
 		assertEquals(spec.text, NotificationCompat.getContentText(native))
 		assertNull(native.getTokiMetricStyle(app))
-		assertThrows(IllegalArgumentException::class.java) {
-			spec.copy(style = TokiBigTextStyle(text = "Conflicting style")).toAndroidNotification()
-		}
+		assertEquals("Expanded", spec.copy(style = TokiBigTextStyle(text = "Expanded")).toAndroidNotification().extras.getCharSequence(Notification.EXTRA_BIG_TEXT))
 	}
 
 	@Test
@@ -634,7 +652,7 @@ public class PostingPolicyTest {
 			spec.copy(locusId = "explicit-locus").toAndroidNotification().getTokiLocusId(),
 		)
 		assertThrows(IllegalArgumentException::class.java) {
-			spec.copy(shortcutBubble = TokiShortcutBubble(shortcutId = "another-chat")).toAndroidNotification()
+			spec.copy(bubble = TokiShortcutBubble(shortcutId = "another-chat")).toAndroidNotification()
 		}
 	}
 
@@ -749,7 +767,7 @@ public class PostingPolicyTest {
 			channelId = "delivery",
 			smallIcon = android.R.drawable.ic_dialog_info,
 			title = "Delivery",
-			progressStyle = style,
+			style = style,
 			requestPromotedOngoing = true,
 			shortCriticalText = "5 min",
 		)
@@ -763,12 +781,10 @@ public class PostingPolicyTest {
 		assertEquals(style, style.toAndroidProgressStyleCompat(app).toTokiProgressStyle())
 		assertEquals(
 			true,
-			spec.copy(progressStyle = style.copy(value = null)).toAndroidNotification()
+			spec.copy(style = style.copy(value = null)).toAndroidNotification()
 				.extras.getBoolean(NotificationCompat.EXTRA_PROGRESS_INDETERMINATE),
 		)
-		assertThrows(IllegalArgumentException::class.java) {
-			spec.copy(progress = TokiProgress.Indeterminate).toAndroidNotification()
-		}
+		assertTrue(spec.copy(style = TokiProgress.Indeterminate).toAndroidNotification().extras.getBoolean(NotificationCompat.EXTRA_PROGRESS_INDETERMINATE))
 		assertThrows(IllegalArgumentException::class.java) { style.copy(value = 41) }
 	}
 
@@ -1359,7 +1375,7 @@ public class PostingPolicyTest {
 			channelId = "messages",
 			smallIcon = android.R.drawable.ic_dialog_info,
 			title = "Message",
-			shortcutBubble = TokiShortcutBubble(
+			bubble = TokiShortcutBubble(
 				shortcutId = "chat-1",
 				desiredHeightDp = 250,
 				autoExpand = true,
@@ -2204,7 +2220,8 @@ public class PostingPolicyTest {
 		val entries = chatEntries()
 		assertEquals(setOf(1, 2), entries.map { it.id }.toSet())
 		assertEquals("Updated", entries.single { it.id == 1 }.notification.extras.getCharSequence(NotificationCompat.EXTRA_TITLE))
-		toki.cancelNative(tag = "chat", id = 2)
+		val publisher: TokiPublisher = toki
+		publisher.cancel(key = "chat", id = 2)
 		assertEquals(listOf(1), chatEntries().map { it.id })
 	}
 
@@ -2266,8 +2283,7 @@ public class PostingPolicyTest {
 			channelId = "downloads",
 			smallIcon = android.R.drawable.ic_dialog_info,
 			title = "Map",
-			progress = TokiProgress.Determinate(value = 60),
-			style = TokiBigTextStyle(text = "Offline map"),
+			style = TokiStyleWithProgress(template = TokiBigTextStyle(text = "Offline map"), progress = TokiProgress.Determinate(value = 60)),
 			groupKey = "downloads",
 			onlyAlertOnce = true,
 		)
@@ -2278,7 +2294,7 @@ public class PostingPolicyTest {
 		assertEquals("downloads", first.group)
 		assertEquals(true, first.flags and android.app.Notification.FLAG_ONLY_ALERT_ONCE != 0)
 
-		val second = spec.copy(progress = TokiProgress.Indeterminate, groupKey = null).toAndroidNotification()
+		val second = spec.copy(style = TokiProgress.Indeterminate, groupKey = null).toAndroidNotification()
 		assertEquals(true, second.extras.getBoolean(NotificationCompat.EXTRA_PROGRESS_INDETERMINATE))
 		assertNull(second.group)
 	}

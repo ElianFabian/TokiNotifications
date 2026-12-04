@@ -35,9 +35,6 @@ internal object AndroidToki : Toki {
 
 	private val serviceForegroundIds = ConcurrentHashMap<String, Int>()
 
-	override val foregroundWorkNotifications: TokiForegroundWorkNotifications by lazy {
-		TokiForegroundWorkNotifications(ids = ForegroundNotificationIds.getInstance(context = app))
-	}
 
 	@SuppressLint("MissingPermission") // Android evaluates posting eligibility when promoting a service.
 	override fun startForeground(service: Service, key: String, notification: TokiNotification, foregroundServiceType: Int) {
@@ -82,15 +79,17 @@ internal object AndroidToki : Toki {
 
 	override fun enqueue(key: String, notification: TokiNotification) {
 		requireValidKey(key)
-		validateNotification(notification)
-		notificationQueue.enqueue(key = key, notification = notification)
+		val queued = notification.snapshotForQueue()
+		validateNotification(queued)
+		notificationQueue.enqueue(key = key, notification = queued)
 	}
 
 	override fun enqueueAll(entries: List<Toki.Post>) {
-		val batch = entries.toList()
-		batch.forEach {
+		val batch = entries.map {
 			requireValidKey(it.key)
-			validateNotification(it.notification)
+			val queued = it.notification.snapshotForQueue()
+			validateNotification(queued)
+			it.copy(notification = queued)
 		}
 		notificationQueue.enqueueAll(entries = batch)
 	}
@@ -184,11 +183,6 @@ internal object AndroidToki : Toki {
 			origin?.className == "android.app.NotificationManager" &&
 			origin.methodName == "getActiveNotifications" &&
 			failure.message?.contains("ParceledListSlice") == true
-	}
-
-	override fun cancel(key: String) {
-		requireValidKey(key)
-		cancelNative(tag = key, id = DEFAULT_NOTIFICATION_ID)
 	}
 
 	override fun cancelNative(tag: String?, id: Int) {

@@ -1,6 +1,6 @@
 package com.elianfabian.toki
 
-public sealed interface TokiProgress {
+public sealed interface TokiProgress : TokiNotificationLayout {
 	public data object Indeterminate : TokiProgress
 
 	public data class Determinate(public val value: Int, public val max: Int = 100) : TokiProgress {

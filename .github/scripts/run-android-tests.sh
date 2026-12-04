@@ -44,10 +44,12 @@ run_suite :sample:connectedDebugAndroidTest "${sample_args[@]}"
 if [[ $api_level -eq 35 ]]; then
     bash gradlew :sample:installDebug --console=plain
     python3 .github/scripts/check-notification-cold-start.py
+    bash gradlew publishAllPublicationsToVerificationRepository --console=plain
+    python3 .github/scripts/check-consumer-upgrade.py
 fi
 if [[ $api_level -ge 27 ]]; then
     run_suite :toki-listener:connectedDebugAndroidTest
 fi
 if [[ $api_level -eq 34 ]]; then
-    run_suite :toki-workmanager:connectedDebugAndroidTest
+    run_suite :toki:connectedDebugAndroidTest
 fi

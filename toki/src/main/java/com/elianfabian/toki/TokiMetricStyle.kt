@@ -27,7 +27,7 @@ public data class TokiMetricStyle(
 	public val metrics: List<TokiMetric> = emptyList(),
 	/** Zero-based index of the most important metric. Null leaves every metric unselected. */
 	public val criticalMetricIndex: Int? = metrics.indices.firstOrNull(),
-) {
+) : TokiNotificationLayout {
 	public val criticalMetric: TokiMetric? get() = criticalMetricIndex?.let { metrics.getOrNull(it) }
 
 	init {

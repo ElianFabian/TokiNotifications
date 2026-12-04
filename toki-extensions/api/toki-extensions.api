@@ -1,0 +1,8 @@
+public final class com/elianfabian/toki/extensions/NotificationSettingsKt {
+	public static final fun openAllAppsNotificationSettings (Lcom/elianfabian/toki/Toki;)Z
+	public static final fun openAppBubbleSettings (Lcom/elianfabian/toki/Toki;)Z
+	public static final fun openAppNotificationPromotionSettings (Lcom/elianfabian/toki/Toki;)Z
+	public static final fun openAppNotificationSettings (Lcom/elianfabian/toki/Toki;)Z
+	public static final fun openChannelNotificationSettings (Lcom/elianfabian/toki/Toki;Ljava/lang/String;)Z
+}
+

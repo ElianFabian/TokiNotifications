@@ -173,6 +173,8 @@ internal class PlaygroundViewModel(
 				title = draft.title.trim(),
 				text = draft.body.takeIf { it.isNotBlank() },
 				style = when (draft.presentation) {
+					Presentation.Determinate -> TokiProgress.Determinate(value = draft.percent)
+					Presentation.Indeterminate -> TokiProgress.Indeterminate
 					Presentation.BigText -> TokiBigTextStyle(text = draft.body, expandedTitle = draft.title.trim())
 					Presentation.BigPicture -> TokiBigPictureStyle(
 						picture = TokiIcon.Resource(id = R.drawable.ic_chat),
@@ -257,12 +259,8 @@ internal class PlaygroundViewModel(
 				else {
 					null
 				},
-				progress = when (draft.presentation) {
-					Presentation.Determinate -> TokiProgress.Determinate(value = draft.percent)
-					Presentation.Indeterminate -> TokiProgress.Indeterminate
-					else -> null
-				},
-			)
+
+				)
 			toki.post("composer", notice, id = draft.id)
 			val message = submissionMessage(channelId, "Submitted notification ${draft.id}")
 			composerStatus.value = message
@@ -272,7 +270,7 @@ internal class PlaygroundViewModel(
 
 	internal fun cancelCustomNotification(id: Int) {
 		notificationWorker.execute {
-			toki.cancelNative(tag = "composer", id = id)
+			toki.cancel(key = "composer", id = id)
 			composerStatus.value = "Cancellation requested for notification $id"
 			eventHistory.record("Composer · Cancelled notification $id")
 		}

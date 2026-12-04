@@ -208,7 +208,7 @@ public class NotificationTest {
 			styledByProgress = false,
 		)
 		val notification = reminderNotice().copy(
-			progressStyle = style,
+			style = style,
 			requestPromotedOngoing = true,
 			shortCriticalText = "5 min",
 		).toAndroidNotification()
@@ -239,7 +239,7 @@ public class NotificationTest {
 	@Test
 	public fun shortcutBubbleCanBeSuppressedWithoutHidingTheNotification() {
 		val notification = reminderNotice().copy(
-			shortcutBubble = TokiShortcutBubble(shortcutId = "chat-ada", desiredHeightDp = 250, suppressible = true),
+			bubble = TokiShortcutBubble(shortcutId = "chat-ada", desiredHeightDp = 250, suppressible = true),
 			locusId = "chat-ada",
 		).toAndroidNotification()
 		val metadata = notification.getTokiBubbleMetadata(app)
@@ -264,7 +264,7 @@ public class NotificationTest {
 			points = listOf(TokiProgressStyle.Point(position = 4, id = 2, semanticStyle = TokiProgressSemanticStyle.Caution)),
 		)
 		val notification = reminderNotice().copy(
-			progressStyle = style,
+			style = style,
 			groupKey = "navigation",
 			requestPromotedOngoing = true,
 			shortCriticalText = "5 min",
@@ -290,7 +290,7 @@ public class NotificationTest {
 		val base = reminderNotice().copy(title = "Trip", text = "Arrival in five minutes")
 		if (Build.VERSION.SDK_INT < 37) {
 			val style = TokiMetricStyle(metrics = listOf(TokiMetric(value = TokiMetricValue.FixedInt(value = 5), label = "Minutes")))
-			val notification = base.copy(metricStyle = style).toAndroidNotification()
+			val notification = base.copy(style = style).toAndroidNotification()
 			assertNull(notification.getTokiMetricStyle(app))
 			assertEquals(base.text, NotificationCompat.getContentText(notification))
 			return
@@ -315,7 +315,7 @@ public class NotificationTest {
 				TokiMetric(value = value, label = "Metric ${index + 1}", semanticStyle = TokiSemanticStyle.Info)
 			}
 			val style = TokiMetricStyle(metrics = metrics, criticalMetricIndex = metrics.lastIndex)
-			val native = base.copy(metricStyle = style).toAndroidNotification()
+			val native = base.copy(style = style).toAndroidNotification()
 			assertEquals(style, native.getTokiMetricStyle(app))
 			assertEquals(base.text, NotificationCompat.getContentText(native))
 		}

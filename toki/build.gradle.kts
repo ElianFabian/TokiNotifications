@@ -8,6 +8,7 @@ android {
 
 	defaultConfig {
 		minSdk = 21
+		testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 		consumerProguardFiles("consumer-rules.pro")
 		aarMetadata {
 			// Newer framework calls are runtime-gated and the public models use Toki types.
@@ -27,6 +28,11 @@ tasks.withType<Test>().configureEach {
 }
 
 dependencies {
+	// WorkManager 2.10 supports Android 5.0.
+	api("androidx.work:work-runtime-ktx:2.10.5")
+	androidTestImplementation("androidx.test.ext:junit:1.3.0")
+	androidTestImplementation("androidx.test:runner:1.7.0")
+	androidTestImplementation("androidx.test:rules:1.7.0")
 	api("androidx.core:core:1.17.0")
 	api("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1")
 	// Bridges framework MediaSession tokens into AndroidX notification styles on API 21+.

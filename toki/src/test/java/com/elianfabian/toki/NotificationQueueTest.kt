@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
+import android.os.Bundle
 import android.os.Looper
 import java.time.Duration
 import java.util.concurrent.ConcurrentLinkedQueue
@@ -63,6 +64,7 @@ public class NotificationQueueTest {
 		assertEquals(listOf(DEFAULT_NOTIFICATION_ID, 17, DEFAULT_NOTIFICATION_ID, DEFAULT_NOTIFICATION_ID), publishedIds)
 		publishLoopers.forEach { assertSame(worker, it) }
 	}
+
 
 	@Test
 	public fun cancelsPendingEntriesUsingTheSameIdentityAsAndroid() {
@@ -138,6 +140,16 @@ public class NotificationQueueTest {
 		toki.enqueue(key = "download", notification = notification(title = "Restarted"))
 		worker.idle()
 		assertEquals("Restarted", manager.getNotification("download", DEFAULT_NOTIFICATION_ID).extras.getCharSequence(Notification.EXTRA_TITLE))
+
+		val nested = Bundle().apply { putString("value", "original") }
+		val spec = notification("Queued").copy(extras = Bundle().apply { putBundle("nested", nested) })
+		toki.enqueue(key = "single", notification = spec)
+		toki.enqueueAll(listOf(Toki.Post(key = "batch", notification = spec)))
+		nested.putString("value", "changed")
+		worker.idleFor(Duration.ofMillis(701))
+		for (key in listOf("single", "batch")) {
+			assertEquals("original", manager.getNotification(key, 1).extras.getBundle("nested")?.getString("value"))
+		}
 	}
 
 	@Test
