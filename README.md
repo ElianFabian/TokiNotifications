@@ -1,30 +1,42 @@
 # TokiNotifications
 
+[![JitPack](https://jitpack.io/v/ElianFabian/TokiNotifications.svg)](https://jitpack.io/#ElianFabian/TokiNotifications)
+
 A Kotlin notification library for Android 5.0 (API 21) and later. Post, update and cancel notifications by string key. The main artifact also provides channel management, typed actions and replies, rich presentation, and foreground service and WorkManager notifications.
 
 ## Installation
 
 Use `compileSdk` 36 or newer in the consuming app. The minimum runtime version is API 21.
 
-Add JitPack alongside Google and Maven Central in `settings.gradle.kts`. The module filter for ActivityProvider is needed when using `toki-extensions`.
+In `settings.gradle.kts`, add JitPack to the `dependencyResolutionManagement.repositories` block. `toki-extensions` also resolves ActivityProvider from JitPack.
 
 ```kotlin
-maven {
-    url = uri("https://jitpack.io")
-    content {
-        includeGroup("com.github.ElianFabian.TokiNotifications")
-        includeModule("com.github.ElianFabian", "ActivityProvider")
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+        maven {
+            url = uri("https://jitpack.io")
+            content {
+                includeGroup("com.github.ElianFabian.TokiNotifications")
+                includeModule("com.github.ElianFabian", "ActivityProvider")
+            }
+        }
     }
 }
 ```
 
+In your app module's `build.gradle.kts`, add `toki` and uncomment any optional module you need.
+
 ```kotlin
 dependencies {
     implementation("com.github.ElianFabian.TokiNotifications:toki:0.1.1")
+    // implementation("com.github.ElianFabian.TokiNotifications:toki-listener:0.1.1")
+    // implementation("com.github.ElianFabian.TokiNotifications:toki-extensions:0.1.1")
 }
 ```
 
-The main artifact includes foreground service support and brings in AndroidX WorkManager as a transitive dependency. WorkManager uses its standard AndroidX Startup initializer unless the app configures it separately. The optional artifacts are `toki-listener` for notification access and `toki-extensions` for notification settings. Both use the same group and version. [JitPack builds](https://jitpack.io/#ElianFabian/TokiNotifications)
+The main artifact includes foreground service support and brings in AndroidX WorkManager as a transitive dependency. WorkManager uses its standard AndroidX Startup initializer unless the app configures it separately. Add `toki-listener` to observe live notification changes or `toki-extensions` to open Android notification settings.
 
 ## Post a notification
 
