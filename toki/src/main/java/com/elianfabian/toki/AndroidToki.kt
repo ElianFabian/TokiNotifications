@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationManager
+import android.app.Service
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
@@ -12,6 +13,7 @@ import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationChannelGroupCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.elianfabian.toki.Toki.ActiveNotifications
 import com.elianfabian.toki.Toki.AppNotificationImportance
@@ -22,6 +24,7 @@ import com.elianfabian.toki.Toki.ChannelCatalog
 import com.elianfabian.toki.Toki.PostResult
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import java.util.concurrent.ConcurrentHashMap
 
 internal object AndroidToki : Toki {
 	private val app: Context
@@ -29,6 +32,31 @@ internal object AndroidToki : Toki {
 
 	private val manager: NotificationManager
 		get() = app.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+	private val serviceForegroundIds = ConcurrentHashMap<String, Int>()
+
+	override val foregroundWorkNotifications: TokiForegroundWorkNotifications by lazy {
+		TokiForegroundWorkNotifications(ids = ForegroundNotificationIds.getInstance(context = app))
+	}
+
+	@SuppressLint("MissingPermission") // Android evaluates posting eligibility when promoting a service.
+	override fun startForeground(service: Service, key: String, notification: TokiNotification, foregroundServiceType: Int) {
+		requireValidKey(key)
+		validateNotification(notification)
+		val context = service.applicationContext
+		val id = serviceForegroundIds[key] ?: ForegroundNotificationIds.getInstance(context = context).getOrCreate(
+			kind = ForegroundNotificationIds.Kind.Service,
+			key = key,
+		).also { serviceForegroundIds[key] = it }
+		val native = NotificationActionIdentity(key = "service/$key", id = id).bind(notification)
+			.buildValidatedNotification(app = context)
+		ServiceCompat.startForeground(
+			service,
+			id,
+			native,
+			foregroundServiceType,
+		)
+	}
 
 	private val notificationQueue = NotificationQueue(
 		publish = { key, id, notification ->

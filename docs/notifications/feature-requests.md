@@ -2,9 +2,7 @@
 
 ## Foreground notifications for persistent work
 
-**Pending.** Explore an optional WorkManager integration that converts a Toki notification to `ForegroundInfo` using a string key. WorkManager would own execution and its foreground service. The app would supply the worker and recover its task data. The same key must resolve to the same untagged notification ID after process recreation. See the [foreground service comparison](research.md#foreground-service-notifications-in-open-source-projects).
-
-For app-owned foreground services, let the caller choose a stable string key. Keep its assigned notification ID across service stops and process recreation, with one stored entry per distinct key. Keys have no automatic expiration. Android manages the visible notification according to the service's foreground lifecycle. Document this retention policy in the public service API's KDoc when it is implemented.
+Toki now supports app-owned foreground services and offers an optional WorkManager integration. Service keys are reusable and persist without expiration. The WorkManager integration uses the worker's request ID and removes finished assignments. See the [foreground notification API](public-api.md#foreground-notifications) and [foreground service comparison](research.md#foreground-service-notifications-in-open-source-projects).
 
 ## Typed notification actions
 

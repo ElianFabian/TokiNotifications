@@ -37,7 +37,7 @@ WORK = {
     "zen": Work("Do Not Disturb and automatic rules", "L", "P3",
                 "Policy access, interruption filters, automatic rules and target SDK behavior form one integration."),
     "foreground": Work("Foreground-service notifications", "L", "P3",
-                       "Deferred. Android requires an integer notification ID. A string-key API would need stable identity and restart behavior."),
+                       "Toki publishes foreground notifications for an app-owned service using a persistent string key. The optional WorkManager integration supplies a distinct notification ID per work request and cleans up terminal requests. Android and WorkManager own service start, stop, and restart behavior."),
 }
 
 
@@ -58,6 +58,8 @@ mark("NotificationManager", "notify/2 notify/3", "Implemented", "Toki.post / pos
 mark("NotificationManager", "notify/1", "Implemented", "Toki.postAll and postAllNative submit entries in order")
 mark("NotificationManager", "cancel/1 cancel/2", "Implemented", "Toki.cancel / cancelNative. Use a null native tag for an untagged entry")
 mark("NotificationManager", "getActiveNotifications", "Implemented", "Toki.getActiveNotifications, with opt-in delegated entries")
+mark("Service", "startForeground", "Partial", "Toki.startForeground promotes an app-owned service with an ID assigned from a stable string key", "foreground")
+mark("ServiceCompat", "startForeground", "Partial", "Toki.startForeground delegates to ServiceCompat with Toki's assigned ID", "foreground")
 mark("NotificationListenerService", "getCurrentRanking onNotificationRankingUpdate", "Implemented", "TokiNotificationListener.rankedNotifications", "listener")
 mark("NotificationListenerService.Ranking", "getRank getImportance matchesInterruptionFilter", "Implemented", "TokiNotificationRanking", "listener")
 mark("NotificationListenerService.RankingMap", "getRanking", "Implemented", "Toki joins ranking to active notifications by their system key", "listener")

@@ -121,6 +121,43 @@ An active entry exposes the owning package's `uid` on API 29+. `overrideGroupKey
 
 The former core `toki.activeNotifications` flow refreshed in response to known signals. Android provides no general notification-removal callback for the owning app without notification listener access, so user dismissals, expirations, snoozes, and direct framework calls could leave the flow stale. The sample inspector calls `getActiveNotifications()` on demand and once per second while its screen is collecting state. Use the optional listener for callbacks from Android.
 
+### Foreground notifications
+
+Inside an app-owned `Service`, call `startForeground()` with the key that identifies the visible notification. Register the channel and declare the appropriate foreground service type and permissions in the app manifest. Start the service through Android before promoting it with Toki. Call `startForeground()` with the same key to replace the notification. Android removes it when the foreground service stops, or the service can use `ServiceCompat.stopForeground()` to leave the foreground.
+
+```kotlin
+val toki = Toki.getInstance()
+toki.startForeground(
+    service = this,
+    key = "exports",
+    notification = notification,
+    foregroundServiceType = ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
+)
+```
+
+Each distinct service key retains its assigned ID across service stops and process recreation, with no automatic expiration. Prefer stable keys such as `"exports"` for a queue and use distinct keys for notifications that can coexist. Toki reserves untagged Android IDs in `0x60000000..0x6FFFFFFF` for foreground notifications from both integrations. If the app also posts untagged notifications directly, it must reserve that range for Toki.
+
+For `CoroutineWorker`, add `implementation(project(":toki-workmanager"))` and import `com.elianfabian.toki.workmanager.setForeground`. Call it from `doWork()` for the initial notification and progress updates. The app owns the worker and must declare its foreground service type on WorkManager's `SystemForegroundService` through manifest merging.
+
+```kotlin
+toki.setForeground(
+    worker = this,
+    notification = notification,
+    foregroundServiceType = ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
+)
+```
+
+Each WorkRequest has its own ID across retries and process recreation. Toki removes the mapping when the request reaches a terminal state, or on a later use of the integration if the process exited before cleanup. Released IDs are never reassigned. WorkManager owns the visible notification and removes it when the execution ends. [Long-running workers](https://developer.android.com/develop/background-work/background-tasks/persistent/how-to/long-running)
+
+For `dataSync`, declare `android.permission.FOREGROUND_SERVICE` and `android.permission.FOREGROUND_SERVICE_DATA_SYNC`. Add the following inside the application's manifest `<application>` element with the `tools` namespace declared on `<manifest>`.
+
+```xml
+<service
+    android:name="androidx.work.impl.foreground.SystemForegroundService"
+    android:foregroundServiceType="dataSync"
+    tools:node="merge" />
+```
+
 ### Live notification listener
 
 Apps that need updates from Android when a notification is posted, updated, or removed can add the optional listener module.

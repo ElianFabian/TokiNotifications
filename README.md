@@ -64,6 +64,10 @@ Import `com.elianfabian.toki.toAndroidNotification` and call `spec.toAndroidNoti
 
 When upgrading from the prototype that assigned codes automatically, give each independent target a distinct intent identity or a stable request code. The prototype used negative codes, so choosing nonnegative codes for new targets avoids collisions with its outstanding tokens. Reposting under the original string key replaces the visible entry with the new targets. Toki no longer reads or writes the old routing database.
 
+## Foreground notifications
+
+Use `Toki.startForeground()` inside an app-owned service with a stable string key. The optional `toki-workmanager` module provides `Toki.setForeground()` for a `CoroutineWorker`. See the [foreground notification guide](docs/notifications/public-api.md#foreground-notifications) for manifest requirements and identity retention.
+
 ## Try the sample
 
 Open the repository in Android Studio with JDK 25 and SDK Platforms 36 and 37. Run **sample** on a phone or emulator. On API 33+, tap **Enable notifications** and grant permission. If Android has stopped showing the prompt, enable notifications in the app's system settings.

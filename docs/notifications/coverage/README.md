@@ -10,16 +10,16 @@ Use **tracked direct or partial** to follow Toki's API coverage. The tracked den
 
 | Surface | Direct (all entries) | Direct or partial (all entries) | Tracked entries | Tracked direct | Tracked direct or partial |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Platform | 39.3% | 40.8% | 572 | 96.3% | 100.0% |
-| AndroidX | 63.5% | 66.1% | 473 | 96.2% | 100.0% |
-| Total | 47.5% | 49.4% | 1,045 | 96.3% | 100.0% |
+| Platform | 39.3% | 41.0% | 574 | 96.0% | 100.0% |
+| AndroidX | 63.5% | 66.2% | 474 | 96.0% | 100.0% |
+| Total | 47.5% | 49.5% | 1,048 | 96.0% | 100.0% |
 
 ### Inventory counts
 
 | Surface | Types | Entries | Implemented | Partial | Interop | Pending | External | Reference |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Platform | 66 | 1401 | 551 | 21 | 0 | 0 | 267 | 562 |
-| AndroidX | 40 | 716 | 455 | 18 | 0 | 0 | 13 | 230 |
+| Platform | 66 | 1401 | 551 | 23 | 0 | 0 | 265 | 562 |
+| AndroidX | 40 | 716 | 455 | 19 | 0 | 0 | 12 | 230 |
 
 Counts include types, declared members and historical SDK entries. Framework and AndroidX rows can describe the same capability.
 
@@ -123,7 +123,7 @@ Policy access, interruption filters, automatic rules and target SDK behavior for
 
 **P3 · L** · 57 platform entries · 9 AndroidX entries
 
-Deferred. Android requires an integer notification ID. A string-key API would need stable identity and restart behavior.
+Toki publishes foreground notifications for an app-owned service using a persistent string key. The optional WorkManager integration supplies a distinct notification ID per work request and cleans up terminal requests. Android and WorkManager own service start, stop, and restart behavior.
 
 ## Maintenance
 

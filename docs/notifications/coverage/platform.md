@@ -1443,8 +1443,8 @@ Public and protected declarations in the Android SDK notification families, incl
 | `final int getForegroundServiceType()` | 29 | External | [P3 · L](README.md#foreground) | App service lifecycle or declaration |
 | `void onTimeout(int)` | 34 | External | [P3 · L](README.md#foreground) | App service lifecycle or declaration |
 | `void onTimeout(int, int)` | 35 | External | [P3 · L](README.md#foreground) | App service lifecycle or declaration |
-| `final void startForeground(int, Notification)` | 5 | External | [P3 · L](README.md#foreground) | App service lifecycle or declaration |
-| `final void startForeground(int, Notification, int)` | 29 | External | [P3 · L](README.md#foreground) | App service lifecycle or declaration |
+| `final void startForeground(int, Notification)` | 5 | Partial | [P3 · L](README.md#foreground) | Toki.startForeground promotes an app-owned service with an ID assigned from a stable string key |
+| `final void startForeground(int, Notification, int)` | 29 | Partial | [P3 · L](README.md#foreground) | Toki.startForeground promotes an app-owned service with an ID assigned from a stable string key |
 | `final void stopForeground(boolean)` | 5; deprecated 33 | External | [P3 · L](README.md#foreground) | App service lifecycle or declaration |
 | `final void stopForeground(int)` | 24 | External | [P3 · L](README.md#foreground) | App service lifecycle or declaration |
 | `final void stopSelf()` | 1 | External | [P3 · L](README.md#foreground) | App service lifecycle or declaration |

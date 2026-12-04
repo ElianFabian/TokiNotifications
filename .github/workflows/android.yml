@@ -30,7 +30,7 @@ jobs:
           echo "$sdk_tools" >> "$GITHUB_PATH"
       - name: Run unit tests and Android lint
         if: matrix.api == 34
-        run: bash gradlew :toki:testDebugUnitTest :toki-listener:testDebugUnitTest :toki-extensions:testDebugUnitTest :toki:lintDebug :toki-listener:lintDebug :toki-extensions:lintDebug :sample:lintDebug
+        run: bash gradlew :toki:testDebugUnitTest :toki-listener:testDebugUnitTest :toki-extensions:testDebugUnitTest :toki:lintDebug :toki-listener:lintDebug :toki-extensions:lintDebug :toki-workmanager:lintDebug :sample:lintDebug
       - name: Enable emulator acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

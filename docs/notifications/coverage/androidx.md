@@ -997,6 +997,6 @@ Public and protected declarations in the pinned Core AAR. Restricted and synthet
 | `static final int START_STICKY` | — | External | [P3 · L](README.md#foreground) | App service lifecycle or declaration |
 | `static final int STOP_FOREGROUND_DETACH` | — | External | [P3 · L](README.md#foreground) | App service lifecycle or declaration |
 | `static final int STOP_FOREGROUND_REMOVE` | — | External | [P3 · L](README.md#foreground) | App service lifecycle or declaration |
-| `static void startForeground(Service, int, Notification, int)` | — | External | [P3 · L](README.md#foreground) | App service lifecycle or declaration |
+| `static void startForeground(Service, int, Notification, int)` | — | Partial | [P3 · L](README.md#foreground) | Toki.startForeground delegates to ServiceCompat with Toki's assigned ID |
 | `static void stopForeground(Service, int)` | — | External | [P3 · L](README.md#foreground) | App service lifecycle or declaration |
 

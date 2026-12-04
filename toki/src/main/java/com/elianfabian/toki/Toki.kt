@@ -1,12 +1,29 @@
 package com.elianfabian.toki
 
 import android.app.Notification
+import android.app.Service
+import androidx.annotation.RestrictTo
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationChannelGroupCompat
 import kotlinx.coroutines.flow.Flow
 
 /** Publishes and inspects this app's notifications and channels. */
 public interface Toki {
+	/**
+	 * Promotes an already started [service] with the notification identified by [key].
+	 * Register the channel and declare the appropriate service type and permissions before calling.
+	 * Call again with the same key to update the same notification while the service is in foreground.
+	 *
+	 * A key is shared across this app's services. Its assigned Android notification ID stays
+	 * reserved across service stops and process recreation, with no automatic expiration.
+	 * Use a reusable key per visible notification. Toki reserves untagged Android IDs in
+	 * `0x60000000..0x6FFFFFFF` for foreground notifications.
+	 */
+	public fun startForeground(service: Service, key: String, notification: TokiNotification, foregroundServiceType: Int)
+
+	@get:RestrictTo(RestrictTo.Scope.LIBRARY_GROUP_PREFIX)
+	public val foregroundWorkNotifications: TokiForegroundWorkNotifications
+
 
 	/**
 	 * Receives Android's app, channel and group block-state broadcasts while collected on API 28+.
