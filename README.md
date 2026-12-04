@@ -20,7 +20,7 @@ maven {
 
 ```kotlin
 dependencies {
-    implementation("com.github.ElianFabian.TokiNotifications:toki:0.1.0")
+    implementation("com.github.ElianFabian.TokiNotifications:toki:0.1.1")
 }
 ```
 

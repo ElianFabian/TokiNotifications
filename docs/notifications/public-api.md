@@ -149,7 +149,9 @@ toki.setForeground(
 )
 ```
 
-Each WorkRequest has its own ID across retries and process recreation. Toki removes the mapping when the request reaches a terminal state, or on a later use of the integration if the process exited before cleanup. Released IDs are never reassigned. WorkManager owns the visible notification and removes it when the execution ends. [Long-running workers](https://developer.android.com/develop/background-work/background-tasks/persistent/how-to/long-running)
+Each WorkRequest has its own ID across retries and process recreation. Toki removes the mapping when the request reaches a terminal state, or on a later use of the integration if the process exited before cleanup. Released IDs are never reassigned. WorkManager owns the visible notifications. [Long-running workers](https://developer.android.com/develop/background-work/background-tasks/persistent/how-to/long-running)
+
+If several workers use `toki.setForeground()` in the same process and the current foreground owner stops, WorkManager promotes the remaining worker that most recently entered foreground mode. On Android 14 with WorkManager 2.10.5, the promoted notification can briefly disappear during this handoff. On Android 6.0 (API 23) and later, Toki checks for that removal and asks WorkManager to restore the latest notification with its original ID and service type. The worker can stay idle throughout the handoff. On Android 5.x, the system exposes no active-notification query, and the next call to `toki.setForeground()` republishes the notification.
 
 For `dataSync`, declare `android.permission.FOREGROUND_SERVICE` and `android.permission.FOREGROUND_SERVICE_DATA_SYNC`. Add the following inside the application's manifest `<application>` element with the `tools` namespace declared on `<manifest>`.
 

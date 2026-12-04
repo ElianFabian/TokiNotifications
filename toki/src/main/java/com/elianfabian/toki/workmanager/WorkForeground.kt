@@ -1,5 +1,6 @@
 package com.elianfabian.toki.workmanager
 
+import android.os.Build
 import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
@@ -22,6 +23,8 @@ import java.util.UUID
  * Register the notification channel and declare [foregroundServiceType] on WorkManager's service.
  * WorkManager controls the service and visible notification. Toki retains the assigned ID through
  * retries and removes its mapping after the request finishes. IDs are never reassigned.
+ * On API 23+, Toki restores a missing notification when WorkManager hands the foreground service
+ * from one worker using this integration to another in the same process.
  */
 public suspend fun Toki.setForeground(worker: CoroutineWorker, notification: TokiNotification, foregroundServiceType: Int) {
 	val workManager = WorkManager.getInstance(worker.applicationContext)
@@ -31,7 +34,13 @@ public suspend fun Toki.setForeground(worker: CoroutineWorker, notification: Tok
 		FinishedWorkCleanup.observe(workManager = workManager, store = store, workId = worker.id, id = prepared.id)
 		prepared
 	}
-	worker.setForeground(ForegroundInfo(prepared.id, prepared.notification, foregroundServiceType))
+	val info = ForegroundInfo(prepared.id, prepared.notification, foregroundServiceType)
+	if (Build.VERSION.SDK_INT >= 23) {
+		ForegroundWorkHandoff.publish(toki = this, workManager = workManager, worker = worker, info = info)
+	}
+	else {
+		worker.setForeground(info)
+	}
 }
 
 private object FinishedWorkCleanup {
