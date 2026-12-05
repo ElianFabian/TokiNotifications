@@ -11,6 +11,16 @@ public enum class TokiVisibility { Public, Private, Secret }
 
 public enum class TokiGroupAlertBehavior { All, Summary, Children }
 
+/** How this notification participates in a group in the notification shade. */
+public data class TokiNotificationGroup(
+	/** Notifications with the same key appear together. */
+	public val key: String,
+	/** Marks this notification as the group's summary. */
+	public val isSummary: Boolean = false,
+	/** Controls whether this notification alerts as a summary or group member. */
+	public val alertBehavior: TokiGroupAlertBehavior = TokiGroupAlertBehavior.All,
+)
+
 public enum class TokiBadgeIconType { None, Small, Large }
 
 /** Custom content for each notification surface. Android controls the surrounding template. */

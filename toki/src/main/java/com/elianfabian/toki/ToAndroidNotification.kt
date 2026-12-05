@@ -401,17 +401,17 @@ private fun TokiNotification.buildCompatBuilder(
 	if (publicVersion != null) {
 		builder.setPublicVersion(publicVersion.buildValidatedNotification(app))
 	}
-	if (groupKey != null) {
-		builder.setGroup(groupKey)
+	if (group != null) {
+		builder.setGroup(group.key)
+		builder.setGroupSummary(group.isSummary)
+		builder.setGroupAlertBehavior(
+			when (group.alertBehavior) {
+				TokiGroupAlertBehavior.All -> NotificationCompat.GROUP_ALERT_ALL
+				TokiGroupAlertBehavior.Summary -> NotificationCompat.GROUP_ALERT_SUMMARY
+				TokiGroupAlertBehavior.Children -> NotificationCompat.GROUP_ALERT_CHILDREN
+			},
+		)
 	}
-	builder.setGroupSummary(groupSummary)
-	builder.setGroupAlertBehavior(
-		when (groupAlertBehavior) {
-			TokiGroupAlertBehavior.All -> NotificationCompat.GROUP_ALERT_ALL
-			TokiGroupAlertBehavior.Summary -> NotificationCompat.GROUP_ALERT_SUMMARY
-			TokiGroupAlertBehavior.Children -> NotificationCompat.GROUP_ALERT_CHILDREN
-		}
-	)
 	builder.setSilent(silent)
 	builder.setOnlyAlertOnce(onlyAlertOnce)
 	when (val indicator = (style as? TokiStyleWithProgress)?.progress ?: style as? TokiProgress) {

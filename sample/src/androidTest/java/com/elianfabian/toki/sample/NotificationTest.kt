@@ -25,6 +25,7 @@ import com.elianfabian.toki.toAndroidActionBuilder
 import com.elianfabian.toki.Toki.ActiveNotifications
 import com.elianfabian.toki.TokiBigTextStyle
 import com.elianfabian.toki.TokiNotification
+import com.elianfabian.toki.TokiNotificationGroup
 import com.elianfabian.toki.toTokiNotificationSnapshot
 import com.elianfabian.toki.TokiInputResult
 import com.elianfabian.toki.TokiInputSource
@@ -265,7 +266,7 @@ public class NotificationTest {
 		)
 		val notification = reminderNotice().copy(
 			style = style,
-			groupKey = "navigation",
+			group = TokiNotificationGroup(key = "navigation"),
 			requestPromotedOngoing = true,
 			shortCriticalText = "5 min",
 		).toAndroidNotification()
@@ -566,7 +567,7 @@ public class NotificationTest {
 				channelId = channelId,
 				priority = TokiPriority.Low,
 				style = TokiBigTextStyle(text = "Long reminder"),
-				groupKey = "reminders",
+				group = TokiNotificationGroup(key = "reminders"),
 			).toAndroidNotification()
 			assertEquals("Long reminder", built.extras.getCharSequence(NotificationCompat.EXTRA_BIG_TEXT))
 			assertEquals("reminders", NotificationCompat.getGroup(built))

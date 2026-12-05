@@ -1360,64 +1360,62 @@ public final class com/elianfabian/toki/TokiMetricValue$TimeDifference : com/eli
 }
 
 public final class com/elianfabian/toki/TokiNotification {
-	public synthetic fun <init> (Ljava/lang/String;ILjava/lang/CharSequence;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiTarget;Lcom/elianfabian/toki/TokiTarget;Ljava/util/List;Lcom/elianfabian/toki/TokiNotificationLayout;Ljava/lang/String;ZZZLcom/elianfabian/toki/TokiVisibility;Lcom/elianfabian/toki/TokiNotification;ZLcom/elianfabian/toki/TokiGroupAlertBehavior;Lcom/elianfabian/toki/TokiBubbleOptions;Lcom/elianfabian/toki/TokiPriority;Lkotlin/time/Duration;ZLjava/lang/String;Ljava/lang/Integer;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiIcon;Lcom/elianfabian/toki/TokiNotificationTime;Ljava/lang/Integer;Ljava/lang/Boolean;Ljava/lang/Integer;Lcom/elianfabian/toki/TokiIcon;Ljava/lang/CharSequence;Ljava/util/List;Ljava/lang/Boolean;Ljava/util/List;Ljava/lang/String;ZLcom/elianfabian/toki/TokiBadgeIconType;Ljava/lang/CharSequence;Landroid/os/Bundle;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/elianfabian/toki/TokiCustomViews;Lcom/elianfabian/toki/TokiFullScreenIntent;Lcom/elianfabian/toki/TokiLegacyAlerts;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiTvOptions;Lcom/elianfabian/toki/TokiWearableOptions;Lcom/elianfabian/toki/TokiCarOptions;Landroidx/core/content/pm/ShortcutInfoCompat;Ljava/lang/Boolean;Lcom/elianfabian/toki/TokiProjectedOptions;Lcom/elianfabian/toki/TokiForegroundServiceBehavior;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (Ljava/lang/String;ILjava/lang/CharSequence;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiTarget;Lcom/elianfabian/toki/TokiTarget;Ljava/util/List;Lcom/elianfabian/toki/TokiNotificationLayout;Ljava/lang/String;ZZZLcom/elianfabian/toki/TokiVisibility;Lcom/elianfabian/toki/TokiNotification;ZLcom/elianfabian/toki/TokiGroupAlertBehavior;Lcom/elianfabian/toki/TokiBubbleOptions;Lcom/elianfabian/toki/TokiPriority;Lkotlin/time/Duration;ZLjava/lang/String;Ljava/lang/Integer;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiIcon;Lcom/elianfabian/toki/TokiNotificationTime;Ljava/lang/Integer;Ljava/lang/Boolean;Ljava/lang/Integer;Lcom/elianfabian/toki/TokiIcon;Ljava/lang/CharSequence;Ljava/util/List;Ljava/lang/Boolean;Ljava/util/List;Ljava/lang/String;ZLcom/elianfabian/toki/TokiBadgeIconType;Ljava/lang/CharSequence;Landroid/os/Bundle;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/elianfabian/toki/TokiCustomViews;Lcom/elianfabian/toki/TokiFullScreenIntent;Lcom/elianfabian/toki/TokiLegacyAlerts;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiTvOptions;Lcom/elianfabian/toki/TokiWearableOptions;Lcom/elianfabian/toki/TokiCarOptions;Landroidx/core/content/pm/ShortcutInfoCompat;Ljava/lang/Boolean;Lcom/elianfabian/toki/TokiProjectedOptions;Lcom/elianfabian/toki/TokiForegroundServiceBehavior;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;ILjava/lang/CharSequence;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiTarget;Lcom/elianfabian/toki/TokiTarget;Ljava/util/List;Lcom/elianfabian/toki/TokiNotificationLayout;Lcom/elianfabian/toki/TokiNotificationGroup;ZZZLcom/elianfabian/toki/TokiVisibility;Lcom/elianfabian/toki/TokiNotification;Lcom/elianfabian/toki/TokiBubbleOptions;Lcom/elianfabian/toki/TokiPriority;Lkotlin/time/Duration;ZLjava/lang/String;Ljava/lang/Integer;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiIcon;Lcom/elianfabian/toki/TokiNotificationTime;Ljava/lang/Integer;Ljava/lang/Boolean;Ljava/lang/Integer;Lcom/elianfabian/toki/TokiIcon;Ljava/lang/CharSequence;Ljava/util/List;Ljava/lang/Boolean;Ljava/util/List;Ljava/lang/String;ZLcom/elianfabian/toki/TokiBadgeIconType;Ljava/lang/CharSequence;Landroid/os/Bundle;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/elianfabian/toki/TokiCustomViews;Lcom/elianfabian/toki/TokiFullScreenIntent;Lcom/elianfabian/toki/TokiLegacyAlerts;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiTvOptions;Lcom/elianfabian/toki/TokiWearableOptions;Lcom/elianfabian/toki/TokiCarOptions;Landroidx/core/content/pm/ShortcutInfoCompat;Ljava/lang/Boolean;Lcom/elianfabian/toki/TokiProjectedOptions;Lcom/elianfabian/toki/TokiForegroundServiceBehavior;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;ILjava/lang/CharSequence;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiTarget;Lcom/elianfabian/toki/TokiTarget;Ljava/util/List;Lcom/elianfabian/toki/TokiNotificationLayout;Lcom/elianfabian/toki/TokiNotificationGroup;ZZZLcom/elianfabian/toki/TokiVisibility;Lcom/elianfabian/toki/TokiNotification;Lcom/elianfabian/toki/TokiBubbleOptions;Lcom/elianfabian/toki/TokiPriority;Lkotlin/time/Duration;ZLjava/lang/String;Ljava/lang/Integer;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiIcon;Lcom/elianfabian/toki/TokiNotificationTime;Ljava/lang/Integer;Ljava/lang/Boolean;Ljava/lang/Integer;Lcom/elianfabian/toki/TokiIcon;Ljava/lang/CharSequence;Ljava/util/List;Ljava/lang/Boolean;Ljava/util/List;Ljava/lang/String;ZLcom/elianfabian/toki/TokiBadgeIconType;Ljava/lang/CharSequence;Landroid/os/Bundle;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/elianfabian/toki/TokiCustomViews;Lcom/elianfabian/toki/TokiFullScreenIntent;Lcom/elianfabian/toki/TokiLegacyAlerts;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiTvOptions;Lcom/elianfabian/toki/TokiWearableOptions;Lcom/elianfabian/toki/TokiCarOptions;Landroidx/core/content/pm/ShortcutInfoCompat;Ljava/lang/Boolean;Lcom/elianfabian/toki/TokiProjectedOptions;Lcom/elianfabian/toki/TokiForegroundServiceBehavior;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component10 ()Z
 	public final fun component11 ()Z
 	public final fun component12 ()Z
 	public final fun component13 ()Lcom/elianfabian/toki/TokiVisibility;
 	public final fun component14 ()Lcom/elianfabian/toki/TokiNotification;
-	public final fun component15 ()Z
-	public final fun component16 ()Lcom/elianfabian/toki/TokiGroupAlertBehavior;
-	public final fun component17 ()Lcom/elianfabian/toki/TokiBubbleOptions;
-	public final fun component18 ()Lcom/elianfabian/toki/TokiPriority;
-	public final fun component19-FghU774 ()Lkotlin/time/Duration;
+	public final fun component15 ()Lcom/elianfabian/toki/TokiBubbleOptions;
+	public final fun component16 ()Lcom/elianfabian/toki/TokiPriority;
+	public final fun component17-FghU774 ()Lkotlin/time/Duration;
+	public final fun component18 ()Z
+	public final fun component19 ()Ljava/lang/String;
 	public final fun component2 ()I
-	public final fun component20 ()Z
-	public final fun component21 ()Ljava/lang/String;
-	public final fun component22 ()Ljava/lang/Integer;
-	public final fun component23 ()Ljava/lang/CharSequence;
-	public final fun component24 ()Lcom/elianfabian/toki/TokiIcon;
-	public final fun component25 ()Lcom/elianfabian/toki/TokiNotificationTime;
+	public final fun component20 ()Ljava/lang/Integer;
+	public final fun component21 ()Ljava/lang/CharSequence;
+	public final fun component22 ()Lcom/elianfabian/toki/TokiIcon;
+	public final fun component23 ()Lcom/elianfabian/toki/TokiNotificationTime;
+	public final fun component24 ()Ljava/lang/Integer;
+	public final fun component25 ()Ljava/lang/Boolean;
 	public final fun component26 ()Ljava/lang/Integer;
-	public final fun component27 ()Ljava/lang/Boolean;
-	public final fun component28 ()Ljava/lang/Integer;
-	public final fun component29 ()Lcom/elianfabian/toki/TokiIcon;
+	public final fun component27 ()Lcom/elianfabian/toki/TokiIcon;
+	public final fun component28 ()Ljava/lang/CharSequence;
+	public final fun component29 ()Ljava/util/List;
 	public final fun component3 ()Ljava/lang/CharSequence;
-	public final fun component30 ()Ljava/lang/CharSequence;
+	public final fun component30 ()Ljava/lang/Boolean;
 	public final fun component31 ()Ljava/util/List;
-	public final fun component32 ()Ljava/lang/Boolean;
-	public final fun component33 ()Ljava/util/List;
-	public final fun component34 ()Ljava/lang/String;
-	public final fun component35 ()Z
-	public final fun component36 ()Lcom/elianfabian/toki/TokiBadgeIconType;
-	public final fun component37 ()Ljava/lang/CharSequence;
-	public final fun component38 ()Landroid/os/Bundle;
-	public final fun component39 ()Ljava/lang/Boolean;
+	public final fun component32 ()Ljava/lang/String;
+	public final fun component33 ()Z
+	public final fun component34 ()Lcom/elianfabian/toki/TokiBadgeIconType;
+	public final fun component35 ()Ljava/lang/CharSequence;
+	public final fun component36 ()Landroid/os/Bundle;
+	public final fun component37 ()Ljava/lang/Boolean;
+	public final fun component38 ()Ljava/lang/String;
+	public final fun component39 ()Ljava/lang/String;
 	public final fun component4 ()Ljava/lang/CharSequence;
 	public final fun component40 ()Ljava/lang/String;
-	public final fun component41 ()Ljava/lang/String;
-	public final fun component42 ()Ljava/lang/String;
-	public final fun component43 ()Ljava/util/List;
-	public final fun component44 ()Lcom/elianfabian/toki/TokiCustomViews;
-	public final fun component45 ()Lcom/elianfabian/toki/TokiFullScreenIntent;
-	public final fun component46 ()Lcom/elianfabian/toki/TokiLegacyAlerts;
-	public final fun component47 ()Ljava/lang/CharSequence;
-	public final fun component48 ()Lcom/elianfabian/toki/TokiTvOptions;
-	public final fun component49 ()Lcom/elianfabian/toki/TokiWearableOptions;
+	public final fun component41 ()Ljava/util/List;
+	public final fun component42 ()Lcom/elianfabian/toki/TokiCustomViews;
+	public final fun component43 ()Lcom/elianfabian/toki/TokiFullScreenIntent;
+	public final fun component44 ()Lcom/elianfabian/toki/TokiLegacyAlerts;
+	public final fun component45 ()Ljava/lang/CharSequence;
+	public final fun component46 ()Lcom/elianfabian/toki/TokiTvOptions;
+	public final fun component47 ()Lcom/elianfabian/toki/TokiWearableOptions;
+	public final fun component48 ()Lcom/elianfabian/toki/TokiCarOptions;
+	public final fun component49 ()Landroidx/core/content/pm/ShortcutInfoCompat;
 	public final fun component5 ()Lcom/elianfabian/toki/TokiTarget;
-	public final fun component50 ()Lcom/elianfabian/toki/TokiCarOptions;
-	public final fun component51 ()Landroidx/core/content/pm/ShortcutInfoCompat;
-	public final fun component52 ()Ljava/lang/Boolean;
-	public final fun component53 ()Lcom/elianfabian/toki/TokiProjectedOptions;
-	public final fun component54 ()Lcom/elianfabian/toki/TokiForegroundServiceBehavior;
+	public final fun component50 ()Ljava/lang/Boolean;
+	public final fun component51 ()Lcom/elianfabian/toki/TokiProjectedOptions;
+	public final fun component52 ()Lcom/elianfabian/toki/TokiForegroundServiceBehavior;
 	public final fun component6 ()Lcom/elianfabian/toki/TokiTarget;
 	public final fun component7 ()Ljava/util/List;
 	public final fun component8 ()Lcom/elianfabian/toki/TokiNotificationLayout;
-	public final fun component9 ()Ljava/lang/String;
-	public final fun copy-YIGTc1M (Ljava/lang/String;ILjava/lang/CharSequence;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiTarget;Lcom/elianfabian/toki/TokiTarget;Ljava/util/List;Lcom/elianfabian/toki/TokiNotificationLayout;Ljava/lang/String;ZZZLcom/elianfabian/toki/TokiVisibility;Lcom/elianfabian/toki/TokiNotification;ZLcom/elianfabian/toki/TokiGroupAlertBehavior;Lcom/elianfabian/toki/TokiBubbleOptions;Lcom/elianfabian/toki/TokiPriority;Lkotlin/time/Duration;ZLjava/lang/String;Ljava/lang/Integer;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiIcon;Lcom/elianfabian/toki/TokiNotificationTime;Ljava/lang/Integer;Ljava/lang/Boolean;Ljava/lang/Integer;Lcom/elianfabian/toki/TokiIcon;Ljava/lang/CharSequence;Ljava/util/List;Ljava/lang/Boolean;Ljava/util/List;Ljava/lang/String;ZLcom/elianfabian/toki/TokiBadgeIconType;Ljava/lang/CharSequence;Landroid/os/Bundle;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/elianfabian/toki/TokiCustomViews;Lcom/elianfabian/toki/TokiFullScreenIntent;Lcom/elianfabian/toki/TokiLegacyAlerts;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiTvOptions;Lcom/elianfabian/toki/TokiWearableOptions;Lcom/elianfabian/toki/TokiCarOptions;Landroidx/core/content/pm/ShortcutInfoCompat;Ljava/lang/Boolean;Lcom/elianfabian/toki/TokiProjectedOptions;Lcom/elianfabian/toki/TokiForegroundServiceBehavior;)Lcom/elianfabian/toki/TokiNotification;
-	public static synthetic fun copy-YIGTc1M$default (Lcom/elianfabian/toki/TokiNotification;Ljava/lang/String;ILjava/lang/CharSequence;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiTarget;Lcom/elianfabian/toki/TokiTarget;Ljava/util/List;Lcom/elianfabian/toki/TokiNotificationLayout;Ljava/lang/String;ZZZLcom/elianfabian/toki/TokiVisibility;Lcom/elianfabian/toki/TokiNotification;ZLcom/elianfabian/toki/TokiGroupAlertBehavior;Lcom/elianfabian/toki/TokiBubbleOptions;Lcom/elianfabian/toki/TokiPriority;Lkotlin/time/Duration;ZLjava/lang/String;Ljava/lang/Integer;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiIcon;Lcom/elianfabian/toki/TokiNotificationTime;Ljava/lang/Integer;Ljava/lang/Boolean;Ljava/lang/Integer;Lcom/elianfabian/toki/TokiIcon;Ljava/lang/CharSequence;Ljava/util/List;Ljava/lang/Boolean;Ljava/util/List;Ljava/lang/String;ZLcom/elianfabian/toki/TokiBadgeIconType;Ljava/lang/CharSequence;Landroid/os/Bundle;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/elianfabian/toki/TokiCustomViews;Lcom/elianfabian/toki/TokiFullScreenIntent;Lcom/elianfabian/toki/TokiLegacyAlerts;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiTvOptions;Lcom/elianfabian/toki/TokiWearableOptions;Lcom/elianfabian/toki/TokiCarOptions;Landroidx/core/content/pm/ShortcutInfoCompat;Ljava/lang/Boolean;Lcom/elianfabian/toki/TokiProjectedOptions;Lcom/elianfabian/toki/TokiForegroundServiceBehavior;IILjava/lang/Object;)Lcom/elianfabian/toki/TokiNotification;
+	public final fun component9 ()Lcom/elianfabian/toki/TokiNotificationGroup;
+	public final fun copy-yFYyzag (Ljava/lang/String;ILjava/lang/CharSequence;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiTarget;Lcom/elianfabian/toki/TokiTarget;Ljava/util/List;Lcom/elianfabian/toki/TokiNotificationLayout;Lcom/elianfabian/toki/TokiNotificationGroup;ZZZLcom/elianfabian/toki/TokiVisibility;Lcom/elianfabian/toki/TokiNotification;Lcom/elianfabian/toki/TokiBubbleOptions;Lcom/elianfabian/toki/TokiPriority;Lkotlin/time/Duration;ZLjava/lang/String;Ljava/lang/Integer;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiIcon;Lcom/elianfabian/toki/TokiNotificationTime;Ljava/lang/Integer;Ljava/lang/Boolean;Ljava/lang/Integer;Lcom/elianfabian/toki/TokiIcon;Ljava/lang/CharSequence;Ljava/util/List;Ljava/lang/Boolean;Ljava/util/List;Ljava/lang/String;ZLcom/elianfabian/toki/TokiBadgeIconType;Ljava/lang/CharSequence;Landroid/os/Bundle;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/elianfabian/toki/TokiCustomViews;Lcom/elianfabian/toki/TokiFullScreenIntent;Lcom/elianfabian/toki/TokiLegacyAlerts;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiTvOptions;Lcom/elianfabian/toki/TokiWearableOptions;Lcom/elianfabian/toki/TokiCarOptions;Landroidx/core/content/pm/ShortcutInfoCompat;Ljava/lang/Boolean;Lcom/elianfabian/toki/TokiProjectedOptions;Lcom/elianfabian/toki/TokiForegroundServiceBehavior;)Lcom/elianfabian/toki/TokiNotification;
+	public static synthetic fun copy-yFYyzag$default (Lcom/elianfabian/toki/TokiNotification;Ljava/lang/String;ILjava/lang/CharSequence;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiTarget;Lcom/elianfabian/toki/TokiTarget;Ljava/util/List;Lcom/elianfabian/toki/TokiNotificationLayout;Lcom/elianfabian/toki/TokiNotificationGroup;ZZZLcom/elianfabian/toki/TokiVisibility;Lcom/elianfabian/toki/TokiNotification;Lcom/elianfabian/toki/TokiBubbleOptions;Lcom/elianfabian/toki/TokiPriority;Lkotlin/time/Duration;ZLjava/lang/String;Ljava/lang/Integer;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiIcon;Lcom/elianfabian/toki/TokiNotificationTime;Ljava/lang/Integer;Ljava/lang/Boolean;Ljava/lang/Integer;Lcom/elianfabian/toki/TokiIcon;Ljava/lang/CharSequence;Ljava/util/List;Ljava/lang/Boolean;Ljava/util/List;Ljava/lang/String;ZLcom/elianfabian/toki/TokiBadgeIconType;Ljava/lang/CharSequence;Landroid/os/Bundle;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/elianfabian/toki/TokiCustomViews;Lcom/elianfabian/toki/TokiFullScreenIntent;Lcom/elianfabian/toki/TokiLegacyAlerts;Ljava/lang/CharSequence;Lcom/elianfabian/toki/TokiTvOptions;Lcom/elianfabian/toki/TokiWearableOptions;Lcom/elianfabian/toki/TokiCarOptions;Landroidx/core/content/pm/ShortcutInfoCompat;Ljava/lang/Boolean;Lcom/elianfabian/toki/TokiProjectedOptions;Lcom/elianfabian/toki/TokiForegroundServiceBehavior;IILjava/lang/Object;)Lcom/elianfabian/toki/TokiNotification;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getActions ()Ljava/util/List;
 	public final fun getAllowSystemGeneratedContextualActions ()Ljava/lang/Boolean;
@@ -1435,9 +1433,7 @@ public final class com/elianfabian/toki/TokiNotification {
 	public final fun getExtras ()Landroid/os/Bundle;
 	public final fun getForegroundServiceBehavior ()Lcom/elianfabian/toki/TokiForegroundServiceBehavior;
 	public final fun getFullScreenIntent ()Lcom/elianfabian/toki/TokiFullScreenIntent;
-	public final fun getGroupAlertBehavior ()Lcom/elianfabian/toki/TokiGroupAlertBehavior;
-	public final fun getGroupKey ()Ljava/lang/String;
-	public final fun getGroupSummary ()Z
+	public final fun getGroup ()Lcom/elianfabian/toki/TokiNotificationGroup;
 	public final fun getHasSummarizedContent ()Ljava/lang/Boolean;
 	public final fun getInvisibleActions ()Ljava/util/List;
 	public final fun getLargeIcon ()Lcom/elianfabian/toki/TokiIcon;
@@ -1474,6 +1470,22 @@ public final class com/elianfabian/toki/TokiNotification {
 	public final fun getVisibility ()Lcom/elianfabian/toki/TokiVisibility;
 	public final fun getWearable ()Lcom/elianfabian/toki/TokiWearableOptions;
 	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/elianfabian/toki/TokiNotificationGroup {
+	public fun <init> (Ljava/lang/String;ZLcom/elianfabian/toki/TokiGroupAlertBehavior;)V
+	public synthetic fun <init> (Ljava/lang/String;ZLcom/elianfabian/toki/TokiGroupAlertBehavior;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Z
+	public final fun component3 ()Lcom/elianfabian/toki/TokiGroupAlertBehavior;
+	public final fun copy (Ljava/lang/String;ZLcom/elianfabian/toki/TokiGroupAlertBehavior;)Lcom/elianfabian/toki/TokiNotificationGroup;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiNotificationGroup;Ljava/lang/String;ZLcom/elianfabian/toki/TokiGroupAlertBehavior;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiNotificationGroup;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAlertBehavior ()Lcom/elianfabian/toki/TokiGroupAlertBehavior;
+	public final fun getKey ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isSummary ()Z
 	public fun toString ()Ljava/lang/String;
 }
 

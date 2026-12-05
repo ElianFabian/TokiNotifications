@@ -156,7 +156,7 @@ public class PostingPolicyTest {
 			channelId = "general",
 			smallIcon = android.R.drawable.ic_dialog_info,
 			title = "Imported",
-			groupKey = "current",
+			group = TokiNotificationGroup(key = "current"),
 			extras = archived,
 		).toAndroidNotification().toTokiNotificationSnapshot(app)
 		val legacy = requireNotNull(snapshot.legacyMetadata)
@@ -2284,7 +2284,8 @@ public class PostingPolicyTest {
 			smallIcon = android.R.drawable.ic_dialog_info,
 			title = "Map",
 			style = TokiStyleWithProgress(template = TokiBigTextStyle(text = "Offline map"), progress = TokiProgress.Determinate(value = 60)),
-			groupKey = "downloads",
+			group = TokiNotificationGroup(key = "downloads"),
+			sortKey = "001",
 			onlyAlertOnce = true,
 		)
 		val first = spec.toAndroidNotification()
@@ -2294,9 +2295,10 @@ public class PostingPolicyTest {
 		assertEquals("downloads", first.group)
 		assertEquals(true, first.flags and android.app.Notification.FLAG_ONLY_ALERT_ONCE != 0)
 
-		val second = spec.copy(style = TokiProgress.Indeterminate, groupKey = null).toAndroidNotification()
+		val second = spec.copy(style = TokiProgress.Indeterminate, group = null).toAndroidNotification()
 		assertEquals(true, second.extras.getBoolean(NotificationCompat.EXTRA_PROGRESS_INDETERMINATE))
 		assertNull(second.group)
+		assertEquals("001", second.sortKey)
 	}
 
 	@Test
@@ -2438,9 +2440,11 @@ public class PostingPolicyTest {
 			autoCancel = true,
 			onlyAlertOnce = true,
 			visibility = TokiVisibility.Secret,
-			groupKey = "chats",
-			groupSummary = true,
-			groupAlertBehavior = TokiGroupAlertBehavior.Children,
+			group = TokiNotificationGroup(
+				key = "chats",
+				isSummary = true,
+				alertBehavior = TokiGroupAlertBehavior.Children,
+			),
 			sortKey = "001",
 			localOnly = true,
 			badgeIconType = TokiBadgeIconType.Small,
@@ -2505,9 +2509,11 @@ public class PostingPolicyTest {
 			autoCancel = true,
 			silent = true,
 			visibility = TokiVisibility.Secret,
-			groupKey = "sample-group",
-			groupSummary = true,
-			groupAlertBehavior = TokiGroupAlertBehavior.Summary,
+			group = TokiNotificationGroup(
+				key = "sample-group",
+				isSummary = true,
+				alertBehavior = TokiGroupAlertBehavior.Summary,
+			),
 			publicVersion = draft.copy(title = "New message"),
 		).toAndroidNotification()
 

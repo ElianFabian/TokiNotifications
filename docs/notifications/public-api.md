@@ -303,7 +303,25 @@ Big Picture accepts a `TokiIcon`. Before API 31, Toki loads it as a bitmap. The 
 
 Set `expiresAfter = 30.seconds` on `TokiNotification` to let Android remove the posted entry after 30 seconds on API 26+. Import `kotlin.time.Duration.Companion.seconds`. Omit the option to leave expiry unset. API 21–25 post the entry without automatic expiry. Durations must be finite and at least one millisecond.
 
-For a group, use the same `groupKey` on the children and summary, set `groupSummary = true` on the summary, and use `TokiGroupAlertBehavior.Summary` on each entry to route alerts to the summary. Set `autoCancel = true` alongside an open target to clear a reminder when the user taps it. Use `silent` for a quiet entry and `visibility` plus an optional `publicVersion` to provide lock-screen content.
+Use `TokiNotification.group` to group entries in the notification shade. Give the children and summary the same group key, and publish each with its own notification key or ID. Apply `TokiGroupAlertBehavior.Summary` to children when only the summary should alert.
+
+```kotlin
+val group = TokiNotificationGroup(key = "downloads", alertBehavior = TokiGroupAlertBehavior.Summary)
+val child = TokiNotification(
+    channelId = "downloads",
+    smallIcon = R.drawable.ic_download,
+    title = "report.pdf",
+    group = group,
+)
+val summary = child.copy(title = "Downloads", group = group.copy(isSummary = true))
+
+toki.post("downloads/report.pdf", child)
+toki.post("downloads/summary", summary)
+```
+
+When migrating existing `TokiNotification` constructor or `copy()` calls, move `groupKey`, `groupSummary`, and `groupAlertBehavior` into `TokiNotificationGroup(key = ..., isSummary = ..., alertBehavior = ...)`. Use `group = null` for an ungrouped notification. `sortKey` remains a separate option so it can also be used on ungrouped notifications.
+
+Set `autoCancel = true` alongside an open target to clear a reminder when the user taps it. Use `silent` for a quiet entry and `visibility` plus an optional `publicVersion` to provide lock-screen content.
 
 Create participants with `TokiPerson`. The local participant needs a name. A message with a null sender represents a message from that participant. Existing AndroidX `Person` values can be migrated with `toTokiPerson()`. Use `toAndroidPersonCompat(context)` for AndroidX interop or `toAndroidPerson(context)` for the framework type on API 28+. Use `toAndroidPersonCompatBuilder(context)` or `toAndroidPersonBuilder(context)` to edit the converted values. `TokiPerson.toBundle(context)` and `TokiPerson.fromBundle(bundle)` use the AndroidX bundle format.
 

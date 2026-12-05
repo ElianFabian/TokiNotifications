@@ -5,6 +5,7 @@ import android.os.Build
 import android.content.Intent
 import com.elianfabian.toki.TokiChannelGroup
 import com.elianfabian.toki.TokiGroupAlertBehavior
+import com.elianfabian.toki.TokiNotificationGroup
 import com.elianfabian.toki.TokiProgress
 import com.elianfabian.toki.TokiTarget
 import com.elianfabian.toki.TokiVisibility
@@ -200,7 +201,7 @@ internal class PlaygroundViewModel(
 					)
 					else -> null
 				},
-				groupKey = "composer".takeIf { draft.grouped },
+				group = if (draft.grouped) TokiNotificationGroup(key = "composer") else null,
 				onlyAlertOnce = draft.onlyAlertOnce,
 				open = open,
 				actions = if (draft.showAction) {
@@ -435,15 +436,15 @@ internal class PlaygroundViewModel(
 
 	internal fun postGroupDemo() {
 		notificationWorker.execute {
-			val grouped = reminderNotice().copy(
-				channelId = messages.id,
-				groupKey = "demo-group",
-				groupAlertBehavior = TokiGroupAlertBehavior.Summary,
-			)
+			val group = TokiNotificationGroup(key = "demo-group", alertBehavior = TokiGroupAlertBehavior.Summary)
+			val grouped = reminderNotice().copy(channelId = messages.id, group = group)
 			toki.postAll(
 				entries = sampleChats.map { chat ->
 					Toki.Post(key = "group/$chat", notification = grouped.copy(title = "New message from $chat"))
-				} + Toki.Post(key = "group/summary", notification = grouped.copy(title = "New messages", groupSummary = true)),
+				} + Toki.Post(
+					key = "group/summary",
+					notification = grouped.copy(title = "New messages", group = group.copy(isSummary = true)),
+				),
 			)
 			eventHistory.record(submissionMessage(messages.id, "Submitted messages with a group summary"))
 		}

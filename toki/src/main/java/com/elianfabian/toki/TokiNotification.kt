@@ -273,14 +273,12 @@ public data class TokiNotification(
 	public val actions: List<TokiAction> = emptyList(),
 	public val style: TokiNotificationLayout? = null,
 	/** Groups entries in the notification shade, independently of channel groups. */
-	public val groupKey: String? = null,
+	public val group: TokiNotificationGroup? = null,
 	public val onlyAlertOnce: Boolean = false,
 	public val autoCancel: Boolean = false,
 	public val silent: Boolean = false,
 	public val visibility: TokiVisibility = TokiVisibility.Private,
 	public val publicVersion: TokiNotification? = null,
-	public val groupSummary: Boolean = false,
-	public val groupAlertBehavior: TokiGroupAlertBehavior = TokiGroupAlertBehavior.All,
 	public val bubble: TokiBubbleOptions? = null,
 	public val priority: TokiPriority = TokiPriority.Default,
 	/** Time before Android removes the notification on API 26+. Null leaves expiry unset. */
