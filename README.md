@@ -8,10 +8,16 @@ A Kotlin notification library for Android 5.0 (API 21) and later. Post, update a
 
 Use `compileSdk` 36 or newer in the consuming app. The minimum runtime version is API 21.
 
-In `settings.gradle.kts`, add this line to your existing `dependencyResolutionManagement.repositories` block.
+In `settings.gradle.kts`, add JitPack alongside Google and Maven Central. If your project already has a `dependencyResolutionManagement` block, add the JitPack entry to its `repositories` block.
 
 ```kotlin
-maven("https://jitpack.io")
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+        maven("https://jitpack.io")
+    }
+}
 ```
 
 In your app module's `build.gradle.kts`, add `toki` and uncomment any optional module you need.
