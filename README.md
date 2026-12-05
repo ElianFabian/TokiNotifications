@@ -8,22 +8,10 @@ A Kotlin notification library for Android 5.0 (API 21) and later. Post, update a
 
 Use `compileSdk` 36 or newer in the consuming app. The minimum runtime version is API 21.
 
-In `settings.gradle.kts`, add JitPack to the `dependencyResolutionManagement.repositories` block. `toki-extensions` also resolves ActivityProvider from JitPack.
+In `settings.gradle.kts`, add this line to your existing `dependencyResolutionManagement.repositories` block.
 
 ```kotlin
-dependencyResolutionManagement {
-    repositories {
-        google()
-        mavenCentral()
-        maven {
-            url = uri("https://jitpack.io")
-            content {
-                includeGroup("com.github.ElianFabian.TokiNotifications")
-                includeModule("com.github.ElianFabian", "ActivityProvider")
-            }
-        }
-    }
-}
+maven("https://jitpack.io")
 ```
 
 In your app module's `build.gradle.kts`, add `toki` and uncomment any optional module you need.
