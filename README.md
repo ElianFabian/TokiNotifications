@@ -88,18 +88,6 @@ In the [sample chat](sample/src/main/java/com/elianfabian/toki/sample/SampleNoti
 
 Toki supplies the receiver and instantiates the handler through its public no-argument constructor. Resolve app dependencies from the application context passed to the handler. Keep work within Android's broadcast deadline and hand longer work to a durable scheduler. For actions that survive app updates, keep the parcelable payload class name stable across R8 builds (for example with `@Keep`) and preserve its parcel format. Repost outstanding notifications when changing the handler class or payload format. [Broadcast receiver lifecycle](https://developer.android.com/develop/background-work/background-tasks/broadcasts)
 
-## Migrating from the prototype
-
-Recompile callers against the new notification constructor. Pass ordinary progress, segmented progress and metrics through `style`. Use `TokiStyleWithProgress` when an expanded template also needs a progress bar. Pass both activity and shortcut bubbles through `bubble`. Replace `withoutPeople()` with `copy(people = emptyList())`. Remove the old WorkManager module dependency and keep the existing `com.elianfabian.toki.workmanager.setForeground` import.
-
-## Migrating existing targets
-
-Earlier versions posted under the tag `toki/<key>`. Use `cancelNative("toki/$key", id)` to remove an older entry before reposting under the current tag. Use ID 1 for entries posted with the default ID.
-
-Import `com.elianfabian.toki.toAndroidNotification` and call `spec.toAndroidNotification()` to obtain an Android notification. Use the same key with `post` and `cancel`. Read `getActiveNotifications()` to inspect current entries on API 23+. To explain notification settings, call `getBlockReason(channelId)` once the channel is registered.
-
-When upgrading from the prototype that assigned codes automatically, give each independent target a distinct intent identity or a stable request code. The prototype used negative codes, so choosing nonnegative codes for new targets avoids collisions with its outstanding tokens. Reposting under the original string key replaces the visible entry with the new targets. Toki no longer reads or writes the old routing database.
-
 ## Foreground notifications
 
 Use `Toki.startForeground()` inside an app-owned service with a stable string key. The main `toki` module also provides `Toki.setForeground()` for a `CoroutineWorker`. See the [foreground notification guide](docs/notifications/public-api.md#foreground-notifications) for manifest requirements and identity retention.
@@ -122,24 +110,10 @@ On API 24+, open **Compare message animations** to try adding a message with the
 
 The Material 3 screens render state and send user actions to the playground ViewModel. Its `SavedStateHandle` restores the selected chat when Android recreates the task. Notification handlers can run with the screen closed, and the sample stores its recent events and message counters in app preferences. [Android saved UI state](https://developer.android.com/topic/libraries/architecture/saving-states) · [PendingIntent lifecycle and identity](https://developer.android.com/reference/android/app/PendingIntent)
 
-## Run the tests
+## Development
 
-Run `gradlew.bat :sample:connectedDebugAndroidTest` on Windows, or `bash gradlew :sample:connectedDebugAndroidTest` on Linux or macOS, with an emulator running. CI runs instrumentation on APIs 21, 23, 24, 26, 28, 31, 33, 34, 35, 36 and 37.1. Tests exercise the Compose controls, activity recreation, updates, cancellation, native channel handling and delivery to receiver and service targets. The API 35 job also checks that a conversation update retains the existing timestamps. Active-entry inspection requires API 23 and channel tests require API 26. Try real shade gestures in the sample.
+See the [development guide](docs/development.md) for contributor checks and publishing.
 
-Run `gradlew.bat :toki:testDebugUnitTest` with a JDK 21 test toolchain for the isolated permission, app, channel and group policy tests. Gradle itself uses JDK 25.
+## License
 
-Run `gradlew.bat :toki-listener:testDebugUnitTest` for the listener's access and notification state tests.
-
-Run `gradlew.bat :toki-extensions:testDebugUnitTest` for the Settings intents and activity lifecycle tests.
-
-Run `gradlew.bat :toki:lintDebug :toki-listener:lintDebug :toki-extensions:lintDebug :sample:lintDebug` for Android Lint.
-
-The API 35 job also taps a notification, runs a command and sends an inline reply with the sample process stopped before each interaction. To run that check locally, install the debug sample on a dedicated API 35 emulator and run `python .github/scripts/check-notification-cold-start.py` with `adb` on `PATH`.
-
-## Release verification
-
-Run `gradlew apiCheck` to compare the release classes of all three artifacts with the checked-in Kotlin ABI. Use `gradlew apiDump` to update the baseline after reviewing an intentional API change.
-
-After publishing to the local verification repository, run `python .github/scripts/check-consumer-upgrade.py` on a dedicated API 33+ test device. This builds two R8-minified versions of the standalone consumer, posts an action and passes its actual pending intent to a separate test app. After the consumer is upgraded in place, the test app sends the retained token and verifies that the updated handler receives the original payload. Android may remove the posting app’s own notifications during package replacement. Supply `--previous-version VERSION` to build the first APK with an earlier Toki publication from the same repository. If that publication needs a newer compile SDK, pass it with `--previous-compile-sdk`.
-
-Run `gradlew publishAllPublicationsToVerificationRepository` to build the local verification repository. For a public release, set `VERSION_NAME` and push a matching Git tag, such as `0.1.0`. JitPack builds the three Maven publications from that tag. GitHub Actions downloads them from JitPack and compiles the standalone release consumer with R8. [MIT license](LICENSE)
+[MIT](LICENSE)

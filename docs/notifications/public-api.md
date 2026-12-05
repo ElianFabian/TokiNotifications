@@ -401,6 +401,20 @@ In the receiver, call `intent.getTokiInputResult(resultKey)` for the text and MI
 
 Use `invisibleActions` for actions published to surfaces such as Android Auto. AndroidX's invisible-action format uses resource icons and text inputs, and carries its own subset of action metadata. The snapshot extensions `getTokiActions()` and `getTokiInvisibleActions()` read the visible and invisible actions from an Android notification. Set `allowSystemGeneratedContextualActions = false` to disable system-generated actions from API 29.
 
+## Migration notes
+
+### Migrating from the prototype
+
+Recompile callers against the new notification constructor. Pass ordinary progress, segmented progress and metrics through `style`. Use `TokiStyleWithProgress` when an expanded template also needs a progress bar. Pass both activity and shortcut bubbles through `bubble`. Replace `withoutPeople()` with `copy(people = emptyList())`. Remove the old WorkManager module dependency and keep the existing `com.elianfabian.toki.workmanager.setForeground` import.
+
+### Migrating existing targets
+
+Earlier versions posted under the tag `toki/<key>`. Use `cancelNative("toki/$key", id)` to remove an older entry before reposting under the current tag. Use ID 1 for entries posted with the default ID.
+
+Import `com.elianfabian.toki.toAndroidNotification` and call `spec.toAndroidNotification()` to obtain an Android notification. Use the same key with `post` and `cancel`. Read `getActiveNotifications()` to inspect current entries on API 23+. To explain notification settings, call `getBlockReason(channelId)` once the channel is registered.
+
+When upgrading from the prototype that assigned codes automatically, give each independent target a distinct intent identity or a stable request code. The prototype used negative codes, so choosing nonnegative codes for new targets avoids collisions with its outstanding tokens. Reposting under the original string key replaces the visible entry with the new targets. Toki no longer reads or writes the old routing database.
+
 ## Platform and AndroidX coverage
 
 The framework coverage tracker uses SDK 37.2 metadata. AndroidX features below refer to the project's pinned Core 1.17.0. Device version, target SDK and AndroidX artifact version are separate constraints. Building Toki requires SDK 37.0, and its AAR supports consumers compiling against SDK 36. For later native builders, compile against the SDK that declares them and guard calls on the device. [Framework coverage tracker](coverage/platform.md), [version-by-version research](research.md), [AndroidX Core releases](https://developer.android.com/jetpack/androidx/releases/core).
