@@ -53,6 +53,8 @@ toki.getBlockReason(downloads.id)?.let(::showPostingProblem)
 | `postNative(tag, id, native)`, `cancelNative(tag, id)` | Address the exact Android tag and ID. A null tag addresses an entry originally posted with `notify(id, notification)`. |
 | `getBlockReason(channelId, conversationId = null)` | Read settings without registering or posting. Precedence is missing runtime permission, disabled app notifications, missing channel, disabled channel, then blocked group. Returns null when no block is detected. Recheck after settings changes. |
 
+For ordinary posts, Toki uses the nonblank key as the Android tag. The default numeric ID is `1`. When you supply a different ID, use the same key and ID to update or cancel the entry. Android sends the dismissal target when the user clears the notification. Android settings and platform policies determine whether a submitted notification appears.
+
 On API 30+, the diagnostic can take a conversation shortcut ID. Android resolves the parent channel when no matching conversation channel exists. Without that ID, the diagnostic examines the supplied channel ID.
 
 ### Frequent updates
@@ -381,7 +383,7 @@ Call `getMessagingStyle()` on a `TokiNotification` to access its configured mess
 
 Use `toAndroidMessagingStyle(context)` and `toTokiMessagingStyle(context)` with a framework builder on API 24+. API 24–25 carry the current messages. Historical messages and message extras are available from API 26. Full Android person metadata and explicit grouping are available from API 28. [Framework messaging style](https://developer.android.com/reference/android/app/Notification.MessagingStyle).
 
-An existing deep link or explicit intent can be used directly with `TokiTarget.activity(intent)` or `TokiTarget.broadcast(intent)`. The URI can distinguish conversations, and the intent action can distinguish commands. The posting key and button label do not participate in Android's token matching. For an existing token, use `TokiTarget.pendingIntent(token)`.
+An existing deep link or explicit intent can be used directly with `TokiTarget.activity(intent)` or `TokiTarget.broadcast(intent)`. The URI can distinguish conversations, and the intent action can distinguish commands. The posting key and button label do not participate in Android's token matching. Android ignores extras when matching tokens. Give independent buttons distinct intent identities or stable request codes. For an existing token, use `TokiTarget.pendingIntent(token)`. A reply token supplied by the app must allow Android to insert the reply.
 
 Managed targets accept `TokiPendingIntentOptions` to keep, update or replace a matching token and to request one-shot delivery. Replacement cancels the previous token, including references already attached to notifications. The default updates its payload. Use `toAndroidPendingIntent(context)` to resolve a target outside a notification, and `findAndroidPendingIntent(context)` or `cancelPendingIntent(context)` to act on an existing token. Use `forReply = true` to select the same mutable identity as a direct-reply action. `PendingIntent.toTokiPendingIntentSnapshot()` reads the Android creator and sender, plus the operation kind and mutability on API 31+.
 

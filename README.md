@@ -52,6 +52,12 @@ fun showReminder() {
 }
 ```
 
+Publish again with the same key to update the reminder. To remove it, cancel it with that key.
+
+```kotlin
+Toki.getInstance().cancel(key = "meeting/42")
+```
+
 Inject `TokiPublisher` into a ViewModel that only posts and cancels. Its two methods accept the same string key and numeric ID. Use `Toki` for channel administration, inspection and foreground operations. Use `Toki.getInstance()` to obtain the default publisher.
 
 AndroidX App Startup supplies the application context in the app's default process. Apps that publish from a secondary process also need an App Startup provider for that process with the `com.elianfabian.toki.TokiInitializer` metadata. [AndroidX App Startup](https://developer.android.com/topic/libraries/app-startup).
@@ -64,33 +70,113 @@ Add the optional `:toki-extensions` dependency to [open Android notification set
 
 The [notification API tracker](docs/notifications/coverage/README.md) records platform and AndroidX coverage, implementation effort and priorities.
 
-## Notification behavior
+## Update a chat notification
 
-- **Identity.** Reusing a nonblank key replaces the entry with tag equal to that key and integer ID `1` by default. `cancel(key)` removes the entry with ID 1. If you post with a different ID, use `cancel(key, id = id)`. Android sends the dismissal target when the user clears the notification.
-- **Posting.** `spec.toAndroidNotification()` returns an Android notification. Register the channel before posting on API 26+. Use `priority` to control per-notification priority on API 21–25. `Toki.getInstance().postNative(tag = key, id = 1, notification = nativeNotification)` uses the channel already prepared by its caller. `getBlockReason(channelId)` reports known ordinary posting blocks, including a missing channel. `Submitted` means the call to Android returned. System settings and platform policies determine visibility.
-- **Actions.** Build a typed destination with `TokiTarget.typedAction` and present it with `TokiAction.action` or `TokiAction.textInput`. Phone notification shades support inline text entry from API 24.
-- **Intent identity.** For a low-level target such as `TokiTarget.broadcast(replyIntent)`, use distinct intent identities for independent buttons. Android ignores extras when matching tokens. Supply distinct stable request codes if the intents would otherwise match. An app-supplied reply token must let Android insert the response.
-- **Presentation.** Toki supports rich styles including messaging, calls, media and progress. See [presentation options](docs/notifications/public-api.md#presentation-and-bubbles) and [pending features](docs/notifications/feature-requests.md) for the current scope.
-
-## Typed actions and replies
-
-Posting supplies the notification key and numeric ID to all typed targets. Buttons of different types keep their identities when reordered. Buttons with the same type are distinguished by their order among buttons of that type. Keep that relative order stable when updating a notification with repeated types. To convert a typed notification directly, pass its key and numeric ID to `toAndroidNotification(key = ..., id = ...)`.
+Use the current shade entry to append a message. The callback also runs when the entry is missing or Android cannot supply a snapshot, including on API 21–22.
 
 ```kotlin
-val replyTarget = TokiTarget.typedAction(
+import com.elianfabian.toki.getMessagingStyle
+
+val incoming = TokiMessage(text = newText, timestamp = receivedAtMillis, sender = ada)
+
+toki.post(key = "chat/ada") { active ->
+    val style = active?.notification?.getMessagingStyle() ?: initialStyle
+    chatNotification.copy(
+        text = incoming.text,
+        style = style.copy(messages = style.messages + incoming),
+    )
+}
+```
+
+Here, `chatNotification` is the notification template and `initialStyle` is the conversation to use when the active entry has no readable messaging style. Keeping earlier message timestamps stable lets Android reuse their rows. For bursts of incoming messages, build the full conversation from the app's message history. [Messaging update guide](docs/notifications/public-api.md#updating-chat-messages)
+
+## Queue frequent progress updates
+
+Publish the initial notification immediately and queue the progress changes. If two updates for the same key are still pending, the latest replaces the earlier one. Toki spaces out queued submissions to reduce the chance of hitting Android's rate limit.
+
+```kotlin
+val download = TokiNotification(
+    channelId = "downloads",
+    smallIcon = R.drawable.ic_download,
+    title = "Downloading report",
+    style = TokiProgress.Determinate(value = 0),
+    onlyAlertOnce = true,
+)
+
+toki.post(key = "downloads/report", notification = download)
+toki.enqueue(
+    key = "downloads/report",
+    notification = download.copy(style = TokiProgress.Determinate(value = 45)),
+)
+toki.enqueue(
+    key = "downloads/report",
+    notification = download.copy(style = TokiProgress.Determinate(value = 80)),
+)
+```
+
+Register the `downloads` channel before posting on API 26+. Use `enqueueAll()` to queue a batch across several keys. [Queue behavior and batch example](docs/notifications/public-api.md#frequent-updates)
+
+## Route typed actions and replies
+
+Pass parcelable payloads to a handler. Toki supplies the receiver and derives the action identities from the notification and its typed targets. Inline replies in the phone notification shade are available from API 24.
+
+```kotlin
+val markRead = TokiTarget.typedAction(
+    handler = ChatActionHandler::class,
+    action = ChatCommand.MarkAsRead(chatId = chatId),
+)
+val reply = TokiTarget.typedAction(
     handler = ChatActionHandler::class,
     action = ChatTextAction.Reply(chatId = chatId),
 )
-val reply = TokiAction.textInput(label = "Reply", target = replyTarget)
+
+toki.post(
+    key = "chat/$chatId",
+    notification = chatNotification.copy(
+        actions = listOf(
+            TokiAction.action(label = "Mark read", target = markRead),
+            TokiAction.textInput(label = "Reply", target = reply),
+        ),
+        onDismiss = TokiTarget.typedAction(
+            handler = ChatActionHandler::class,
+            action = ChatCommand.Dismissed(chatId = chatId),
+        ),
+    ),
+)
 ```
 
-In the [sample chat](sample/src/main/java/com/elianfabian/toki/sample/SampleNotifications.kt), one class implements `TokiCommandHandler<ChatCommand>` and `TokiTextReplyHandler<ChatTextAction>`. The app uses sealed interfaces with parcelable cases. Toki dispatches commands to `onNotificationAction` and delivers replies, including the submitted text, to `onNotificationTextInputAction`. A typed command target can also be assigned directly to `onDismiss`. Use the `TokiAction` constructor with an explicit ID for a low-level target such as `TokiTarget.broadcast`.
+The sample handler implements `TokiCommandHandler<ChatCommand>` and `TokiTextReplyHandler<ChatTextAction>`. Toki calls `onNotificationAction` with the command or `onNotificationTextInputAction` with the reply payload and submitted text. The handler needs a public no-argument constructor. [Complete handler and payload definitions](sample/src/main/java/com/elianfabian/toki/sample/SampleNotifications.kt#L179)
 
-Toki supplies the receiver and instantiates the handler through its public no-argument constructor. Resolve app dependencies from the application context passed to the handler. Keep work within Android's broadcast deadline and hand longer work to a durable scheduler. For actions that survive app updates, keep the parcelable payload class name stable across R8 builds (for example with `@Keep`) and preserve its parcel format. Repost outstanding notifications when changing the handler class or payload format. [Broadcast receiver lifecycle](https://developer.android.com/develop/background-work/background-tasks/broadcasts)
+Buttons with the same payload type are distinguished by their relative order. Keep that order stable when updating a notification. To convert a typed notification directly, pass its key and numeric ID to `toAndroidNotification(key = ..., id = ...)`.
+
+Resolve app dependencies from the application context passed to the handler. Hand longer work to a durable scheduler. Keep parcelable class names and parcel formats stable across releases when outstanding actions must survive an upgrade. [Broadcast receiver lifecycle](https://developer.android.com/develop/background-work/background-tasks/broadcasts)
 
 ## Foreground notifications
 
-Use `Toki.startForeground()` inside an app-owned service with a stable string key. The main `toki` module also provides `Toki.setForeground()` for a `CoroutineWorker`. See the [foreground notification guide](docs/notifications/public-api.md#foreground-notifications) for manifest requirements and identity retention.
+Inside an app-owned `Service`, use a stable string key. Toki resolves the numeric ID required by Android and retains it across process recreation.
+
+```kotlin
+Toki.getInstance().startForeground(
+    service = this,
+    key = "exports",
+    notification = exportNotification,
+    foregroundServiceType = ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
+)
+```
+
+In a `CoroutineWorker`, use the WorkManager extension from the main `toki` artifact. Toki uses the work request's identity to keep its notification ID stable across retries.
+
+```kotlin
+import com.elianfabian.toki.workmanager.setForeground
+
+Toki.getInstance().setForeground(
+    worker = this,
+    notification = exportNotification,
+    foregroundServiceType = ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
+)
+```
+
+Register the notification channel and declare the appropriate foreground service type and permissions for your app. [Manifest setup and ID retention](docs/notifications/public-api.md#foreground-notifications)
 
 ## Try the sample
 
