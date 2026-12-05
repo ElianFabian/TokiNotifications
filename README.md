@@ -30,9 +30,9 @@ In your app module's `build.gradle.kts`, add `toki` and uncomment any optional m
 
 ```kotlin
 dependencies {
-    implementation("com.github.ElianFabian.TokiNotifications:toki:0.1.1")
-    // implementation("com.github.ElianFabian.TokiNotifications:toki-listener:0.1.1")
-    // implementation("com.github.ElianFabian.TokiNotifications:toki-extensions:0.1.1")
+    implementation("com.github.ElianFabian.TokiNotifications:toki:0.1.2")
+    // implementation("com.github.ElianFabian.TokiNotifications:toki-listener:0.1.2")
+    // implementation("com.github.ElianFabian.TokiNotifications:toki-extensions:0.1.2")
 }
 ```
 
