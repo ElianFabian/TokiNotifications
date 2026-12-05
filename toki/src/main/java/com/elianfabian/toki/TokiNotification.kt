@@ -33,6 +33,7 @@ public data class TokiChannel(
 	public val lightsEnabled: Boolean? = null,
 
 	@get:ColorInt
+	@param:ColorInt
 	public val lightColor: Int? = null,
 
 	public val showBadge: Boolean? = null,

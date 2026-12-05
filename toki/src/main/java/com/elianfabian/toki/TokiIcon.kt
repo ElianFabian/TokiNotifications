@@ -35,6 +35,7 @@ public sealed interface TokiIcon {
 	/** A drawable resource resolved against the context used to build the notification. */
 	public data class Resource(
 		@get:DrawableRes
+		@param:DrawableRes
 		public val id: Int,
 		public val tint: Tint? = null,
 	) : TokiIcon {

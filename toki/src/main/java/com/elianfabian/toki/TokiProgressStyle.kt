@@ -56,7 +56,7 @@ public data class TokiProgressStyle(
 
 	public data class Segment(
 		public val length: Int,
-		@ColorInt public val color: Int = NotificationCompat.COLOR_DEFAULT,
+		@param:ColorInt @get:ColorInt public val color: Int = NotificationCompat.COLOR_DEFAULT,
 		public val id: Int = 0,
 		/** An explicit [color] takes precedence. */
 		public val semanticStyle: TokiProgressSemanticStyle = TokiProgressSemanticStyle.Unspecified,
@@ -68,7 +68,7 @@ public data class TokiProgressStyle(
 
 	public data class Point(
 		public val position: Int,
-		@ColorInt public val color: Int = NotificationCompat.COLOR_DEFAULT,
+		@param:ColorInt @get:ColorInt public val color: Int = NotificationCompat.COLOR_DEFAULT,
 		public val id: Int = 0,
 		/** An explicit [color] takes precedence. */
 		public val semanticStyle: TokiProgressSemanticStyle = TokiProgressSemanticStyle.Unspecified,

@@ -24,8 +24,8 @@ public data class TokiCallStyle(
 	public val caller: TokiPerson,
 	public val call: TokiCallActions,
 	public val isVideo: Boolean = false,
-	@ColorInt public val answerButtonColor: Int? = null,
-	@ColorInt public val declineButtonColor: Int? = null,
+	@param:ColorInt @get:ColorInt public val answerButtonColor: Int? = null,
+	@param:ColorInt @get:ColorInt public val declineButtonColor: Int? = null,
 	public val verificationIcon: TokiIcon? = null,
 	public val verificationText: CharSequence? = null,
 ) : TokiNotificationStyle {

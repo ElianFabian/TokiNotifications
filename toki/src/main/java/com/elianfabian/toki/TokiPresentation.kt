@@ -64,7 +64,7 @@ public data class TokiLegacyAlerts(
 }
 
 public data class TokiNotificationLights(
-	@ColorInt public val color: Int,
+	@param:ColorInt @get:ColorInt public val color: Int,
 	public val onMillis: Int,
 	public val offMillis: Int,
 ) {
@@ -106,7 +106,7 @@ public data class TokiBubble(
 	public val autoExpand: Boolean = false,
 	public val suppressNotification: Boolean = false,
 	/** Height as a dimension resource. Choose this or [desiredHeightDp]. */
-	@DimenRes public val desiredHeightResId: Int? = null,
+	@param:DimenRes @get:DimenRes public val desiredHeightResId: Int? = null,
 	/** Target invoked when the user dismisses the bubble. */
 	override val onDismiss: TokiTarget? = null,
 	/** On API 31+, allows Android to hide the bubble when the matching locus is visible in the app. */
@@ -125,7 +125,7 @@ public data class TokiShortcutBubble(
 	public val desiredHeightDp: Int = 0,
 	public val autoExpand: Boolean = false,
 	public val suppressNotification: Boolean = false,
-	@DimenRes public val desiredHeightResId: Int? = null,
+	@param:DimenRes @get:DimenRes public val desiredHeightResId: Int? = null,
 	override val onDismiss: TokiTarget? = null,
 	/** On API 31+, allows Android to hide the bubble when the matching locus is visible in the app. */
 	override val suppressible: Boolean = false,

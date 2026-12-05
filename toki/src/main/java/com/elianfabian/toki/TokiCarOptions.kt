@@ -8,7 +8,7 @@ import androidx.annotation.ColorInt
 
 /** Optional Android Auto overrides for API 23+. */
 public data class TokiCarOptions(
-	@ColorInt public val color: Int? = null,
+	@param:ColorInt @get:ColorInt public val color: Int? = null,
 	public val largeIcon: Bitmap? = null,
 	public val unreadConversation: TokiCarConversation? = null,
 )
@@ -33,7 +33,7 @@ public data class TokiCarReply(
 )
 
 public data class TokiCarSnapshot(
-	@ColorInt public val color: Int,
+	@param:ColorInt @get:ColorInt public val color: Int,
 	public val largeIcon: Bitmap?,
 	public val unreadConversation: TokiCarConversationSnapshot?,
 )

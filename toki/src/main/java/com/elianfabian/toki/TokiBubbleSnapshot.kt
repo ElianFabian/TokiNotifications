@@ -14,7 +14,7 @@ public data class TokiBubbleSnapshot(
 	public val activity: PendingIntent?,
 	public val icon: TokiIcon?,
 	public val desiredHeightDp: Int,
-	@DimenRes public val desiredHeightResId: Int,
+	@param:DimenRes @get:DimenRes public val desiredHeightResId: Int,
 	public val autoExpand: Boolean,
 	public val suppressNotification: Boolean,
 	public val onDismiss: PendingIntent?,
