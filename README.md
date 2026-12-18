@@ -24,10 +24,10 @@ In your app module's `build.gradle.kts`, add `toki` and uncomment any optional m
 
 ```kotlin
 dependencies {
-    implementation("com.github.ElianFabian.TokiNotifications:toki:0.1.2")
-    // implementation("com.github.ElianFabian.TokiNotifications:toki-listener:0.1.2")
-    // implementation("com.github.ElianFabian.TokiNotifications:toki-extensions:0.1.2")
-    // implementation("com.github.ElianFabian.TokiNotifications:toki-workmanager:0.1.2")
+    implementation("com.github.ElianFabian.TokiNotifications:toki:0.2.0")
+    // implementation("com.github.ElianFabian.TokiNotifications:toki-listener:0.2.0")
+    // implementation("com.github.ElianFabian.TokiNotifications:toki-extensions:0.2.0")
+    // implementation("com.github.ElianFabian.TokiNotifications:toki-workmanager:0.2.0")
 }
 ```
 
