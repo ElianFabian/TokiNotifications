@@ -7,7 +7,7 @@ import androidx.core.app.NotificationChannelGroupCompat
 import kotlinx.coroutines.flow.Flow
 
 /** Publishes and inspects this app's notifications and channels. */
-public interface Toki : TokiPublisher {
+public interface Toki {
 	/**
 	 * Promotes an already started [service] with the notification identified by [key].
 	 * Register the channel and declare the appropriate service type and permissions before calling.
@@ -29,8 +29,11 @@ public interface Toki : TokiPublisher {
 	public val blockStateChanges: Flow<TokiBlockStateChange>
 
 
-	/** Publishes [notification] with [key] as its Android tag. A successful call replaces any pending publication for that tag and [id]. */
-	override fun post(key: String, notification: TokiNotification, id: Int): PostResult
+	/**
+	 * Publishes [notification] with [key] as its Android tag. A successful call replaces any pending publication for that tag and [id].
+	 * Returning means the call to Android returned. Android determines visibility and permission exemptions.
+	 */
+	public fun post(key: String, notification: TokiNotification, id: Int = DEFAULT_NOTIFICATION_ID)
 
 	/**
 	 * Reads this app's active notifications, then calls [createNotification] once with the entry for
@@ -42,11 +45,11 @@ public interface Toki : TokiPublisher {
 		key: String,
 		id: Int = DEFAULT_NOTIFICATION_ID,
 		createNotification: (TokiStatusBarNotification?) -> TokiNotification,
-	): PostResult {
+	) {
 		requireValidKey(key)
 		val snapshot = getActiveNotifications() as? ActiveNotifications.Available
 		val current = snapshot?.entries?.firstOrNull { it.tag == key && it.id == id }
-		return post(key = key, notification = createNotification(current), id = id)
+		post(key = key, notification = createNotification(current), id = id)
 	}
 
 	/**
@@ -64,10 +67,10 @@ public interface Toki : TokiPublisher {
 	public fun enqueueAll(entries: List<Post>)
 
 	/** Submits using the exact Android tag and ID and replaces a matching pending publication. A null tag addresses an untagged entry. */
-	public fun postNative(tag: String?, id: Int, notification: Notification): PostResult
+	public fun postNative(tag: String?, id: Int, notification: Notification)
 
 	/** Validates and builds all entries before submitting them in list order. */
-	public fun postAll(entries: List<Post>): List<PostResult> {
+	public fun postAll(entries: List<Post>) {
 		entries.forEach {
 			requireValidKey(it.key)
 			validateNotification(it.notification)
@@ -76,12 +79,12 @@ public interface Toki : TokiPublisher {
 			val bound = NotificationActionIdentity(key = it.key, id = it.id).bind(it.notification)
 			NativePost(tag = it.key, id = it.id, notification = bound.buildValidatedNotification())
 		}
-		return postAllNative(prepared)
+		postAllNative(prepared)
 	}
 
 	/** Submits native entries in list order. If a call throws, preceding entries may already be submitted. */
-	public fun postAllNative(entries: List<NativePost>): List<PostResult> {
-		return entries.map {
+	public fun postAllNative(entries: List<NativePost>) {
+		entries.forEach {
 			postNative(tag = it.tag, id = it.id, notification = it.notification)
 		}
 	}
@@ -89,7 +92,8 @@ public interface Toki : TokiPublisher {
 	/** Removes the pending publication for [key] with the default ID and cancels that entry. */
 	public fun cancel(key: String): Unit = cancel(key = key, id = DEFAULT_NOTIFICATION_ID)
 
-	override fun cancel(key: String, id: Int) {
+	/** Removes the matching pending publication and cancels the entry with [key] as its Android tag and [id]. */
+	public fun cancel(key: String, id: Int) {
 		requireValidKey(key)
 		cancelNative(tag = key, id = id)
 	}
@@ -226,11 +230,6 @@ public interface Toki : TokiPublisher {
 		/** A transient Android 6.0 failure prevented a snapshot even after retrying. */
 		public data object TemporarilyUnavailable : ActiveNotifications
 		public data class Available(public val entries: List<TokiStatusBarNotification>) : ActiveNotifications
-	}
-
-	public sealed interface PostResult {
-		/** The call to Android returned. Android determines visibility and permission exemptions. */
-		public data object Submitted : PostResult
 	}
 
 	public enum class BubblePreference { None, All, Selected }

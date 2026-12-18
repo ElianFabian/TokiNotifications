@@ -87,7 +87,6 @@ public class ActiveNotificationLatencyTest {
 					val key = keys.first()
 					fun postAll(notification: TokiNotification) {
 						toki.postAll(keys.map { Toki.Post(key = it, notification = notification) })
-							.forEach { check(it == Toki.PostResult.Submitted) }
 					}
 					try {
 						if (scenario.prepare) {
@@ -118,9 +117,9 @@ public class ActiveNotificationLatencyTest {
 						}
 						val started = SystemClock.elapsedRealtimeNanos()
 						when (scenario) {
-							Scenario.Post -> check(toki.post(key = key, notification = base) == Toki.PostResult.Submitted)
-							Scenario.NativePost -> check(toki.postNative(tag = key, id = 1, notification = checkNotNull(native)) == Toki.PostResult.Submitted)
-							Scenario.Update -> check(toki.post(key = key, notification = updated) == Toki.PostResult.Submitted)
+							Scenario.Post -> toki.post(key = key, notification = base)
+							Scenario.NativePost -> toki.postNative(tag = key, id = 1, notification = checkNotNull(native))
+							Scenario.Update -> toki.post(key = key, notification = updated)
 							Scenario.Cancel -> toki.cancel(key = key)
 							Scenario.PostBatch4, Scenario.PostBatch12 -> postAll(base)
 							Scenario.UpdateBatch4 -> {
@@ -132,7 +131,7 @@ public class ActiveNotificationLatencyTest {
 										if (index > 0) {
 											SystemClock.sleep(spacingMs)
 										}
-										check(toki.post(key = tag, notification = updated) == Toki.PostResult.Submitted)
+										toki.post(key = tag, notification = updated)
 									}
 								}
 							}
@@ -141,7 +140,7 @@ public class ActiveNotificationLatencyTest {
 								if (revision > 0 && spacingMs > 0) {
 									SystemClock.sleep(spacingMs)
 								}
-								check(toki.post(key = key, notification = base.copy(title = "revision-$revision")) == Toki.PostResult.Submitted)
+								toki.post(key = key, notification = base.copy(title = "revision-$revision"))
 							}
 							Scenario.PostProgressBurst, Scenario.EnqueueProgressBurst, Scenario.PostProgressBatch4, Scenario.EnqueueProgressBatch4 -> {
 								for (value in queueFinalProgress / 4..queueFinalProgress step queueFinalProgress / 4) {
@@ -151,17 +150,17 @@ public class ActiveNotificationLatencyTest {
 											toki.enqueue(key = tag, notification = progress)
 										}
 										else {
-											check(toki.post(key = tag, notification = progress) == Toki.PostResult.Submitted)
+											toki.post(key = tag, notification = progress)
 										}
 									}
 								}
 							}
 							Scenario.UpdateThenCancel -> {
-								check(toki.post(key = key, notification = updated) == Toki.PostResult.Submitted)
+								toki.post(key = key, notification = updated)
 								toki.cancel(key = key)
 							}
 							Scenario.PostThenCancel -> {
-								check(toki.post(key = key, notification = base) == Toki.PostResult.Submitted)
+								toki.post(key = key, notification = base)
 								toki.cancel(key = key)
 							}
 						}

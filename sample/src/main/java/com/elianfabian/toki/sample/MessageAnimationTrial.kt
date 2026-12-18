@@ -36,8 +36,8 @@ internal class MessageAnimationTrial(timestamp: Long) {
 		onlyAlertOnce = true,
 	)
 
-	fun postUpdate(toki: Toki, mode: MessageAnimationMode): Toki.PostResult {
-		return toki.post(key = MESSAGE_ANIMATION_KEY) { active ->
+	fun postUpdate(toki: Toki, mode: MessageAnimationMode) {
+		toki.post(key = MESSAGE_ANIMATION_KEY) { active ->
 			val style = when (mode) {
 				MessageAnimationMode.RecoverStyle -> {
 					val recovered = active?.notification?.getMessagingStyle()?.takeIf { style ->

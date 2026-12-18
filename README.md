@@ -58,8 +58,6 @@ Publish again with the same key to update the reminder. To remove it, cancel it 
 Toki.getInstance().cancel(key = "meeting/42")
 ```
 
-Inject `TokiPublisher` into a ViewModel that only posts and cancels. Its two methods accept the same string key and numeric ID. Use `Toki` for channel administration, inspection and foreground operations. Use `Toki.getInstance()` to obtain the default publisher.
-
 AndroidX App Startup supplies the application context in the app's default process. Apps that publish from a secondary process also need an App Startup provider for that process with the `com.elianfabian.toki.TokiInitializer` metadata. [AndroidX App Startup](https://developer.android.com/topic/libraries/app-startup).
 
 See the [public API guide](docs/notifications/public-api.md) for examples, blocked reasons, channel importance, active notification snapshots and Android 5.0–17 QPR1 coverage.

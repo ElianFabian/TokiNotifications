@@ -21,7 +21,6 @@ import com.elianfabian.toki.Toki.BlockReason
 import com.elianfabian.toki.Toki.BubblePreference
 import com.elianfabian.toki.Toki.BubbleSettings
 import com.elianfabian.toki.Toki.ChannelCatalog
-import com.elianfabian.toki.Toki.PostResult
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import java.util.concurrent.ConcurrentHashMap
@@ -70,9 +69,9 @@ internal object AndroidToki : Toki {
 			emptyFlow()
 		}
 
-	override fun post(key: String, notification: TokiNotification, id: Int): PostResult {
+	override fun post(key: String, notification: TokiNotification, id: Int) {
 		requireValidKey(key)
-		return notificationQueue.publishImmediately(key = key, id = id) {
+		notificationQueue.publishImmediately(key = key, id = id) {
 			submitNative(tag = key, id = id, notification = notification.toAndroidNotification(key = key, id = id))
 		}
 	}
@@ -94,19 +93,19 @@ internal object AndroidToki : Toki {
 		notificationQueue.enqueueAll(entries = batch)
 	}
 
-	override fun postNative(tag: String?, id: Int, notification: Notification): PostResult {
+	override fun postNative(tag: String?, id: Int, notification: Notification) {
 		if (tag == null) {
-			return submitNative(tag = null, id = id, notification = notification)
+			submitNative(tag = null, id = id, notification = notification)
+			return
 		}
-		return notificationQueue.publishImmediately(key = tag, id = id) {
+		notificationQueue.publishImmediately(key = tag, id = id) {
 			submitNative(tag = tag, id = id, notification = notification)
 		}
 	}
 
 	@SuppressLint("MissingPermission") // Android evaluates posting eligibility, including platform exemptions.
-	private fun submitNative(tag: String?, id: Int, notification: Notification): PostResult {
+	private fun submitNative(tag: String?, id: Int, notification: Notification) {
 		manager.notify(tag, id, notification)
-		return PostResult.Submitted
 	}
 
 	override fun getBlockReason(channelId: String, conversationId: String?): BlockReason? {

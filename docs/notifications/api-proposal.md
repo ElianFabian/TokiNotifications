@@ -6,7 +6,7 @@ The [compiled public prototype](public-api.md) documents the current API and com
 
 Create a `TokiNotification` with its channel and content, then pass it to the publisher alongside a string key. Supply intent targets for notification interactions. A service, Firebase callback or existing notification pipeline can also ask Toki to build an Android `Notification` for it to publish. The interfaces below are proposed contracts. Platform behavior and version boundaries are documented in the [research](research.md) and [SDK index](sdk-index.md).
 
-**Naming.** Prefix public top-level library types with `Toki`, for example `TokiChannelSpec`, `TokiChatMessage` and `Toki.PostResult`. Members stay short (`toki.post`, `actions`, `onDismiss`). Nested cases inherit the namespace (`TokiImportance.High`). Android and AndroidX types retain their native names, and the app chooses its own domain names such as `ChatNotice`.
+**Naming.** Prefix public top-level library types with `Toki`, for example `TokiChannelSpec`, `TokiChatMessage` and `Toki.BlockReason`. Members stay short (`toki.post`, `actions`, `onDismiss`). Nested cases inherit the namespace (`TokiImportance.High`). Android and AndroidX types retain their native names, and the app chooses its own domain names such as `ChatNotice`.
 
 ## Posting an ordinary notification
 

@@ -21,11 +21,11 @@ toki.getBlockReason(downloads.id)?.let(::showPostingProblem)
 
 | Operation | Contract |
 | --- | --- |
-| `post(key, spec, id = 1)` | Validate the key and content, build and submit to Android. Reuse the key and ID to update. `Submitted` means the call to the manager returned. |
+| `post(key, spec, id = 1)` | Validate the key and content, build and submit to Android. Reuse the key and ID to update. Returning means the call to the manager returned. |
 | `post(key, id = 1) { active -> … }` | Read the entry for the exact tag and ID, then submit the notification returned by the callback. The callback runs once and receives null when the entry or snapshot is unavailable. |
 | `enqueue(key, notification)` | Schedule a publication using the default ID (1). Pending requests with the same key are replaced by the latest request. |
 | `enqueueAll(entries)` | Validate the keys and notification content of a list of `Toki.Post` entries, then add the full batch to the publication queue. The queue submits entries individually. |
-| `postAll(entries)` | Validate keys and notification content, build the full list, then submit `Toki.Post` entries in order. Results use the same `Submitted` contract as a single post. |
+| `postAll(entries)` | Validate keys and notification content, build the full list, then submit `Toki.Post` entries in order. Returning has the same meaning as for a single post. |
 | `postAllNative(entries)` | Submit `Toki.NativePost` entries in order with their exact Android tag and ID, including null tags. |
 | `spec.toAndroidNotification()` | Build a native notification using the supplied channel ID. The result can be passed to a service or an external publisher, even when ordinary notifications are blocked. |
 | `cancel(key, id = 1)` | Discard the pending publication and remove the entry with this key and ID. App cancellation does not invoke its dismissal target. |
@@ -214,7 +214,7 @@ fun Activity.openNotificationAccessSettings() {
 
 On API 21, or if the direct Settings screen is unavailable, guide the user to **Notification access** from the main Settings screen. Toki checks access when the app returns to the foreground and loads the list when Android connects the service. From API 27 the check identifies the exact listener component. On API 21–26 it checks the package, and the service must still connect and load the list before the status becomes `Connected`. [Notification listener settings](https://developer.android.com/reference/android/provider/Settings#ACTION_NOTIFICATION_LISTENER_SETTINGS) · [NotificationManager.isNotificationListenerAccessGranted](https://developer.android.com/reference/android/app/NotificationManager#isNotificationListenerAccessGranted(android.content.ComponentName))
 
-Android applies posting rules and any exemptions for every submission, including eligible media sessions and self-managed calls. `Submitted` means the platform call returned. Use `getBlockReason` to explain settings for ordinary notifications.
+Android applies posting rules and any exemptions for every submission, including eligible media sessions and self-managed calls. Returning from `post` means the platform call returned. Use `getBlockReason` to explain settings for ordinary notifications.
 
 Batch submission calls Android once per entry. If a call throws, the exception stops the batch and earlier entries may already be submitted. Repeated tag and ID pairs update the same notification in list order. Building a notification can create or update its PendingIntent tokens before submission. [NotificationManager](https://developer.android.com/reference/android/app/NotificationManager).
 

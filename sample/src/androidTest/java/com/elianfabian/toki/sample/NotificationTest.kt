@@ -36,7 +36,6 @@ import com.elianfabian.toki.setTokiInputSource
 import com.elianfabian.toki.Toki.BlockReason
 import com.elianfabian.toki.Toki.ChannelCatalog
 import com.elianfabian.toki.TokiPriority
-import com.elianfabian.toki.Toki.PostResult
 import com.elianfabian.toki.TokiTarget
 import com.elianfabian.toki.TokiProgressStyle
 import com.elianfabian.toki.TokiAction
@@ -576,7 +575,7 @@ public class NotificationTest {
 				assertNull(manager.getNotificationChannel(channelId))
 				assertEquals(BlockReason.ChannelMissing, toki.getBlockReason(channelId))
 				manager.createNotificationChannel(NotificationChannel(channelId, "Quiet", NotificationManager.IMPORTANCE_HIGH))
-				assertEquals(PostResult.Submitted, toki.post("external-channel-test", reminderNotice().copy(channelId = channelId)))
+				toki.post("external-channel-test", reminderNotice().copy(channelId = channelId))
 				eventually { manager.activeNotifications.any { it.tag == "external-channel-test" } }
 				assertEquals(NotificationManager.IMPORTANCE_HIGH, manager.getNotificationChannel(channelId).importance)
 			}
@@ -643,10 +642,10 @@ public class NotificationTest {
 
 		try {
 			awaitTitle(expected = null, step = "Initial snapshot")
-			assertEquals(PostResult.Submitted, toki.post(key = key, notification = notice))
+			toki.post(key = key, notification = notice)
 			awaitTitle(expected = "Initial title", step = "Post")
 			val updated = notice.copy(title = "Updated title")
-			assertEquals(PostResult.Submitted, toki.post(key = key, notification = updated))
+			toki.post(key = key, notification = updated)
 			awaitTitle(expected = "Updated title", step = "Update")
 			// Android 11 can return an enqueued update before the notification assistant's posting delay finishes.
 			SystemClock.sleep(500)
@@ -675,8 +674,8 @@ public class NotificationTest {
 			manager.notify(42, reminderNotice().toAndroidNotification())
 			eventually { entries().any { it.tag == null } }
 			val update = reminderNotice().copy(title = "Updated").toAndroidNotification()
-			assertEquals(PostResult.Submitted, toki.postNative(null, 42, update))
-			assertEquals(PostResult.Submitted, toki.postNative("delivery", 42, update))
+			toki.postNative(null, 42, update)
+			toki.postNative("delivery", 42, update)
 			eventually {
 				entries().firstOrNull { it.tag == null }
 					?.notification?.extras?.getCharSequence(NotificationCompat.EXTRA_TITLE) == "Updated"
@@ -738,8 +737,8 @@ public class NotificationTest {
 			assertNull(toki.getBlockReason(parent.id, conversationId = "audit-sam"))
 			val adaNotice = builder.setShortcutId("audit-ada").build()
 			val samNotice = builder.setShortcutId("audit-sam").build()
-			assertEquals(PostResult.Submitted, toki.postNative(tag = "audit-ada", id = 1, notification = adaNotice))
-			assertEquals(PostResult.Submitted, toki.postNative(tag = "audit-sam", id = 1, notification = samNotice))
+			toki.postNative(tag = "audit-ada", id = 1, notification = adaNotice)
+			toki.postNative(tag = "audit-sam", id = 1, notification = samNotice)
 			eventually { manager.activeNotifications.any { it.tag == "audit-sam" } }
 			assertTrue(manager.activeNotifications.none { it.tag == "audit-ada" })
 		}
@@ -757,13 +756,13 @@ public class NotificationTest {
 		assertEquals(BlockReason.ChannelMissing, toki.getBlockReason("missing-channel"))
 
 		val registered = app.chatNotice("Ada", 1).toAndroidNotification(key = "chat/Ada")
-		assertEquals(PostResult.Submitted, toki.postNative(tag = "chat/Ada", id = 1, notification = registered))
+		toki.postNative(tag = "chat/Ada", id = 1, notification = registered)
 	}
 
 	private fun events(): String = app.history().getString(EVENTS, "").orEmpty()
 
 	private fun post(chat: String, revision: Int) {
-		assertEquals(PostResult.Submitted, toki.post("chat/$chat", app.chatNotice(chat, revision)))
+		toki.post("chat/$chat", app.chatNotice(chat, revision))
 	}
 
 	private fun awaitEvents(vararg expected: String) {

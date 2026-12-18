@@ -14,7 +14,7 @@ public final class com/elianfabian/toki/ToAndroidNotificationKt {
 	public static synthetic fun toAndroidNotificationCompatBuilder$default (Lcom/elianfabian/toki/TokiNotification;Landroid/content/Context;Ljava/lang/String;IILjava/lang/Object;)Landroidx/core/app/NotificationCompat$Builder;
 }
 
-public abstract interface class com/elianfabian/toki/Toki : com/elianfabian/toki/TokiPublisher {
+public abstract interface class com/elianfabian/toki/Toki {
 	public static final field Companion Lcom/elianfabian/toki/Toki$Companion;
 	public abstract fun areNotificationsEnabled ()Z
 	public abstract fun areNotificationsPaused ()Ljava/lang/Boolean;
@@ -40,12 +40,13 @@ public abstract interface class com/elianfabian/toki/Toki : com/elianfabian/toki
 	public static synthetic fun getBlockReason$default (Lcom/elianfabian/toki/Toki;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/elianfabian/toki/Toki$BlockReason;
 	public abstract fun getBlockStateChanges ()Lkotlinx/coroutines/flow/Flow;
 	public abstract fun getBubbleSettings ()Lcom/elianfabian/toki/Toki$BubbleSettings;
-	public fun post (Ljava/lang/String;ILkotlin/jvm/functions/Function1;)Lcom/elianfabian/toki/Toki$PostResult;
-	public abstract fun post (Ljava/lang/String;Lcom/elianfabian/toki/TokiNotification;I)Lcom/elianfabian/toki/Toki$PostResult;
-	public static synthetic fun post$default (Lcom/elianfabian/toki/Toki;Ljava/lang/String;ILkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/elianfabian/toki/Toki$PostResult;
-	public fun postAll (Ljava/util/List;)Ljava/util/List;
-	public fun postAllNative (Ljava/util/List;)Ljava/util/List;
-	public abstract fun postNative (Ljava/lang/String;ILandroid/app/Notification;)Lcom/elianfabian/toki/Toki$PostResult;
+	public fun post (Ljava/lang/String;ILkotlin/jvm/functions/Function1;)V
+	public abstract fun post (Ljava/lang/String;Lcom/elianfabian/toki/TokiNotification;I)V
+	public static synthetic fun post$default (Lcom/elianfabian/toki/Toki;Ljava/lang/String;ILkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static synthetic fun post$default (Lcom/elianfabian/toki/Toki;Ljava/lang/String;Lcom/elianfabian/toki/TokiNotification;IILjava/lang/Object;)V
+	public fun postAll (Ljava/util/List;)V
+	public fun postAllNative (Ljava/util/List;)V
+	public abstract fun postNative (Ljava/lang/String;ILandroid/app/Notification;)V
 	public abstract fun registerChannel (Landroidx/core/app/NotificationChannelCompat;)V
 	public abstract fun registerChannel (Lcom/elianfabian/toki/TokiChannel;)V
 	public abstract fun registerChannelGroup (Lcom/elianfabian/toki/TokiChannelGroup;)V
@@ -167,10 +168,11 @@ public final class com/elianfabian/toki/Toki$DefaultImpls {
 	public static fun findChannelGroup (Lcom/elianfabian/toki/Toki;Ljava/lang/String;)Lcom/elianfabian/toki/TokiRegisteredChannelGroup;
 	public static synthetic fun getActiveNotifications$default (Lcom/elianfabian/toki/Toki;ZILjava/lang/Object;)Lcom/elianfabian/toki/Toki$ActiveNotifications;
 	public static synthetic fun getBlockReason$default (Lcom/elianfabian/toki/Toki;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/elianfabian/toki/Toki$BlockReason;
-	public static fun post (Lcom/elianfabian/toki/Toki;Ljava/lang/String;ILkotlin/jvm/functions/Function1;)Lcom/elianfabian/toki/Toki$PostResult;
-	public static synthetic fun post$default (Lcom/elianfabian/toki/Toki;Ljava/lang/String;ILkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/elianfabian/toki/Toki$PostResult;
-	public static fun postAll (Lcom/elianfabian/toki/Toki;Ljava/util/List;)Ljava/util/List;
-	public static fun postAllNative (Lcom/elianfabian/toki/Toki;Ljava/util/List;)Ljava/util/List;
+	public static fun post (Lcom/elianfabian/toki/Toki;Ljava/lang/String;ILkotlin/jvm/functions/Function1;)V
+	public static synthetic fun post$default (Lcom/elianfabian/toki/Toki;Ljava/lang/String;ILkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static synthetic fun post$default (Lcom/elianfabian/toki/Toki;Ljava/lang/String;Lcom/elianfabian/toki/TokiNotification;IILjava/lang/Object;)V
+	public static fun postAll (Lcom/elianfabian/toki/Toki;Ljava/util/List;)V
+	public static fun postAllNative (Lcom/elianfabian/toki/Toki;Ljava/util/List;)V
 	public static fun registerChannelGroup (Lcom/elianfabian/toki/Toki;Ljava/lang/String;Ljava/lang/CharSequence;)V
 	public static fun registerChannelGroups (Lcom/elianfabian/toki/Toki;Ljava/util/List;)V
 	public static fun registerChannels (Lcom/elianfabian/toki/Toki;Ljava/util/List;Ljava/util/List;)V
@@ -206,16 +208,6 @@ public final class com/elianfabian/toki/Toki$Post {
 	public final fun getId ()I
 	public final fun getKey ()Ljava/lang/String;
 	public final fun getNotification ()Lcom/elianfabian/toki/TokiNotification;
-	public fun hashCode ()I
-	public fun toString ()Ljava/lang/String;
-}
-
-public abstract interface class com/elianfabian/toki/Toki$PostResult {
-}
-
-public final class com/elianfabian/toki/Toki$PostResult$Submitted : com/elianfabian/toki/Toki$PostResult {
-	public static final field INSTANCE Lcom/elianfabian/toki/Toki$PostResult$Submitted;
-	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
@@ -1900,18 +1892,6 @@ public final class com/elianfabian/toki/TokiPromotionKt {
 	public static final fun getTokiShortCriticalText (Landroid/app/Notification;)Ljava/lang/String;
 	public static final fun hasPromotionCharacteristics (Landroid/app/Notification;)Z
 	public static final fun isPromotionRequested (Landroid/app/Notification;)Z
-}
-
-public abstract interface class com/elianfabian/toki/TokiPublisher {
-	public abstract fun cancel (Ljava/lang/String;I)V
-	public static synthetic fun cancel$default (Lcom/elianfabian/toki/TokiPublisher;Ljava/lang/String;IILjava/lang/Object;)V
-	public abstract fun post (Ljava/lang/String;Lcom/elianfabian/toki/TokiNotification;I)Lcom/elianfabian/toki/Toki$PostResult;
-	public static synthetic fun post$default (Lcom/elianfabian/toki/TokiPublisher;Ljava/lang/String;Lcom/elianfabian/toki/TokiNotification;IILjava/lang/Object;)Lcom/elianfabian/toki/Toki$PostResult;
-}
-
-public final class com/elianfabian/toki/TokiPublisher$DefaultImpls {
-	public static synthetic fun cancel$default (Lcom/elianfabian/toki/TokiPublisher;Ljava/lang/String;IILjava/lang/Object;)V
-	public static synthetic fun post$default (Lcom/elianfabian/toki/TokiPublisher;Ljava/lang/String;Lcom/elianfabian/toki/TokiNotification;IILjava/lang/Object;)Lcom/elianfabian/toki/Toki$PostResult;
 }
 
 public final class com/elianfabian/toki/TokiRegisteredChannel {

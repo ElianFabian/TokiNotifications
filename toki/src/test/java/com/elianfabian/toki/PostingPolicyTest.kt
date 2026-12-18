@@ -56,7 +56,6 @@ import org.robolectric.util.ReflectionHelpers.ClassParameter
 import com.elianfabian.toki.Toki.ActiveNotifications
 import com.elianfabian.toki.Toki.BlockReason
 import com.elianfabian.toki.Toki.ChannelCatalog
-import com.elianfabian.toki.Toki.PostResult
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
@@ -908,12 +907,9 @@ public class PostingPolicyTest {
 	@Config(sdk = [23], shadows = [MarshmallowActiveNotificationsManager::class])
 	public fun activeNotificationsRetryTransientFrameworkFailuresWithoutReportingAnEmptyList() {
 		val key = "marshmallow-read"
-		assertEquals(
-			PostResult.Submitted,
-			toki.post(
-				key = key,
-				notification = TokiNotification(channelId = "chat", smallIcon = android.R.drawable.ic_dialog_info, title = "Observed"),
-			),
+		toki.post(
+			key = key,
+			notification = TokiNotification(channelId = "chat", smallIcon = android.R.drawable.ic_dialog_info, title = "Observed"),
 		)
 		val shadow = Shadow.extract<MarshmallowActiveNotificationsManager>(manager)
 		shadow.failuresRemaining = 1
@@ -924,10 +920,10 @@ public class PostingPolicyTest {
 		assertEquals(key, (toki.getActiveNotifications() as ActiveNotifications.Available).entries.single().tag)
 
 		shadow.failuresRemaining = 2
-		assertEquals(PostResult.Submitted, toki.post(key = key) { active ->
+		toki.post(key = key) { active ->
 			assertNull(active)
 			TokiNotification(channelId = "chat", smallIcon = android.R.drawable.ic_dialog_info, title = "Fallback")
-		})
+		}
 
 		shadow.failUnexpectedly = true
 		assertThrows(NullPointerException::class.java) { toki.getActiveNotifications() }
@@ -1231,14 +1227,14 @@ public class PostingPolicyTest {
 		}
 		assertEquals(0, calls)
 
-		assertEquals(PostResult.Submitted, toki.post(key = key, id = 7) { active ->
+		toki.post(key = key, id = 7) { active ->
 			calls++
 			assertNull(active)
 			spec
-		})
+		}
 		assertEquals(1, calls)
 
-		assertEquals(PostResult.Submitted, toki.post(key = key, id = 7) { active ->
+		toki.post(key = key, id = 7) { active ->
 			calls++
 			if (Build.VERSION.SDK_INT >= 23) {
 				assertEquals(key, active?.tag)
@@ -1249,7 +1245,7 @@ public class PostingPolicyTest {
 				assertNull(active)
 			}
 			spec.copy(title = "Updated")
-		})
+		}
 		assertEquals(2, calls)
 		val notifications = shadowOf(manager)
 		assertEquals("Updated", notifications.getNotification(key, 7).extras.getCharSequence(NotificationCompat.EXTRA_TITLE))
@@ -1273,17 +1269,15 @@ public class PostingPolicyTest {
 			assertEquals(emptyList<Int>(), activeEntries().filter { it.tag == "batch" }.map { it.id })
 		}
 
-		assertEquals(listOf(PostResult.Submitted, PostResult.Submitted), toki.postAll(entries))
+		toki.postAll(entries)
 		val updated = activeEntries().single { it.tag == "batch" && it.id == 1 }
 		assertEquals("Updated", updated.notification.extras.getCharSequence(NotificationCompat.EXTRA_TITLE))
-		assertEquals(
-			listOf(PostResult.Submitted), toki.postAllNative(
-				listOf(Toki.NativePost(tag = null, id = 30, notification = first.toAndroidNotification())),
-			)
+		toki.postAllNative(
+			listOf(Toki.NativePost(tag = null, id = 30, notification = first.toAndroidNotification())),
 		)
 		val untagged = activeEntries().single { it.tag == null && it.id == 30 }
 		assertEquals("First", untagged.notification.extras.getCharSequence(NotificationCompat.EXTRA_TITLE))
-		assertEquals(emptyList<PostResult>(), toki.postAll(emptyList()))
+		toki.postAll(emptyList())
 	}
 
 	@Test
@@ -2063,7 +2057,7 @@ public class PostingPolicyTest {
 		shadowOf(app).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
 
 		assertEquals(BlockReason.PermissionRequired, toki.getBlockReason(notice.channelId))
-		assertEquals(PostResult.Submitted, toki.post("chat", notice))
+		toki.post("chat", notice)
 		// Robolectric records the notify call. Android decides whether to display it.
 		assertEquals(1, manager.activeNotifications.count { it.tag == "chat" })
 	}
@@ -2210,9 +2204,9 @@ public class PostingPolicyTest {
 	public fun explicitIdOneUpdatesDefaultAndOtherIdsRemainIndependent() {
 		toki.registerChannel(TokiChannel(id = "chat", name = "Chat"))
 		val notice = TokiNotification(channelId = "chat", smallIcon = android.R.drawable.ic_dialog_info, title = "First")
-		assertEquals(PostResult.Submitted, toki.post("chat", notice))
-		assertEquals(PostResult.Submitted, toki.post("chat", notice.copy(title = "Updated"), id = 1))
-		assertEquals(PostResult.Submitted, toki.post("chat", notice.copy(title = "Second"), id = 2))
+		toki.post("chat", notice)
+		toki.post("chat", notice.copy(title = "Updated"), id = 1)
+		toki.post("chat", notice.copy(title = "Second"), id = 2)
 
 		fun chatEntries() = (toki.getActiveNotifications() as ActiveNotifications.Available).entries
 			.filter { it.tag == "chat" }
@@ -2220,8 +2214,7 @@ public class PostingPolicyTest {
 		val entries = chatEntries()
 		assertEquals(setOf(1, 2), entries.map { it.id }.toSet())
 		assertEquals("Updated", entries.single { it.id == 1 }.notification.extras.getCharSequence(NotificationCompat.EXTRA_TITLE))
-		val publisher: TokiPublisher = toki
-		publisher.cancel(key = "chat", id = 2)
+		toki.cancel(key = "chat", id = 2)
 		assertEquals(listOf(1), chatEntries().map { it.id })
 	}
 
@@ -2269,7 +2262,7 @@ public class PostingPolicyTest {
 		assertEquals(true, catalog.channels.getValue("calls").toAndroidNotificationChannel().shouldVibrate())
 		assertEquals("Native", catalog.channels.getValue("native").name)
 		val builder = NotificationCompat.Builder(app, "chat").setSmallIcon(android.R.drawable.ic_dialog_info)
-		assertEquals(PostResult.Submitted, toki.postNative(tag = "compat", id = 1, notification = builder.build()))
+		toki.postNative(tag = "compat", id = 1, notification = builder.build())
 		toki.deleteChannel("native")
 		toki.deleteChannelGroup("social")
 		val remaining = toki.channelCatalog() as ChannelCatalog.Available

@@ -62,7 +62,7 @@ public class NotificationListenerIntegrationTest {
 					smallIcon = android.R.drawable.ic_dialog_info,
 					title = "Listener integration notification",
 				)
-				assertEquals(Toki.PostResult.Submitted, toki.post(key = key, notification = notification))
+				toki.post(key = key, notification = notification)
 				awaitEntries(step = "Post delivery") { entries ->
 					entries?.any { it.packageName == app.packageName && it.tag == key } == true
 				}
