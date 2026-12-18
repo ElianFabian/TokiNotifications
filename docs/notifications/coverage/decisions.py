@@ -37,7 +37,7 @@ WORK = {
     "zen": Work("Do Not Disturb and automatic rules", "L", "P3",
                 "Policy access, interruption filters, automatic rules and target SDK behavior form one integration."),
     "foreground": Work("Foreground-service notifications", "L", "P3",
-                       "Toki publishes foreground notifications for an app-owned service using a persistent string key. The main module's WorkManager integration supplies a distinct notification ID per work request and cleans up terminal requests. Android and WorkManager own service start, stop, and restart behavior."),
+                       "Toki publishes foreground notifications for an app-owned service using a persistent string key. The optional toki-workmanager module supplies a distinct notification ID per work request and cleans up terminal requests. Android and WorkManager own service start, stop, and restart behavior."),
 }
 
 

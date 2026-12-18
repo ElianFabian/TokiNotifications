@@ -2,7 +2,7 @@
 
 [![JitPack](https://jitpack.io/v/ElianFabian/TokiNotifications.svg)](https://jitpack.io/#ElianFabian/TokiNotifications)
 
-A Kotlin notification library for Android 5.0 (API 21) and later. Post, update and cancel notifications by string key. The main artifact also provides channel management, typed actions and replies, rich presentation, and foreground service and WorkManager notifications.
+A Kotlin notification library for Android 5.0 (API 21) and later. Post, update and cancel notifications by string key. The main artifact also provides channel management, typed actions and replies, rich presentation and foreground service notifications.
 
 ## Installation
 
@@ -27,10 +27,11 @@ dependencies {
     implementation("com.github.ElianFabian.TokiNotifications:toki:0.1.2")
     // implementation("com.github.ElianFabian.TokiNotifications:toki-listener:0.1.2")
     // implementation("com.github.ElianFabian.TokiNotifications:toki-extensions:0.1.2")
+    // implementation("com.github.ElianFabian.TokiNotifications:toki-workmanager:0.1.2")
 }
 ```
 
-The main artifact includes foreground service support and brings in AndroidX WorkManager as a transitive dependency. WorkManager uses its standard AndroidX Startup initializer unless the app configures it separately. Add `toki-listener` to observe live notification changes or `toki-extensions` to open Android notification settings.
+The main artifact includes foreground service support. Add `toki-listener` to observe live notification changes, `toki-extensions` to open Android notification settings, or `toki-workmanager` to show foreground notifications from WorkManager workers. `toki-workmanager` brings in AndroidX WorkManager, which uses its standard AndroidX Startup initializer unless the app configures it separately.
 
 ## Post a notification
 
@@ -162,7 +163,7 @@ Toki.getInstance().startForeground(
 )
 ```
 
-In a `CoroutineWorker`, use the WorkManager extension from the main `toki` artifact. Toki uses the work request's identity to keep its notification ID stable across retries.
+In a `CoroutineWorker`, use the extension from the optional `toki-workmanager` artifact. Toki uses the work request's identity to keep its notification ID stable across retries.
 
 ```kotlin
 import com.elianfabian.toki.workmanager.setForeground

@@ -59,5 +59,5 @@ if [[ $api_level -ge 27 ]]; then
     run_suite :toki-listener:connectedDebugAndroidTest
 fi
 if [[ $api_level -eq 34 ]]; then
-    run_suite :toki:connectedDebugAndroidTest
+    run_suite :toki-workmanager:connectedDebugAndroidTest
 fi

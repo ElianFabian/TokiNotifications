@@ -141,7 +141,7 @@ toki.startForeground(
 
 Each distinct service key retains its assigned ID across service stops and process recreation, with no automatic expiration. Prefer stable keys such as `"exports"` for a queue and use distinct keys for notifications that can coexist. Toki reserves untagged Android IDs in `0x60000000..0x6FFFFFFF` for foreground notifications from both integrations. If the app also posts untagged notifications directly, it must reserve that range for Toki.
 
-For `CoroutineWorker`, use the main `toki` dependency and import `com.elianfabian.toki.workmanager.setForeground`. Call it from `doWork()` for the initial notification and progress updates. The app owns the worker and must declare its foreground service type on WorkManager's `SystemForegroundService` through manifest merging.
+For `CoroutineWorker`, add the optional `toki-workmanager` dependency and import `com.elianfabian.toki.workmanager.setForeground`. Call it from `doWork()` for the initial notification and progress updates. The app owns the worker and must declare its foreground service type on WorkManager's `SystemForegroundService` through manifest merging.
 
 ```kotlin
 toki.setForeground(
@@ -407,7 +407,7 @@ Use `invisibleActions` for actions published to surfaces such as Android Auto. A
 
 ### Migrating from the prototype
 
-Recompile callers against the new notification constructor. Pass ordinary progress, segmented progress and metrics through `style`. Use `TokiStyleWithProgress` when an expanded template also needs a progress bar. Pass both activity and shortcut bubbles through `bubble`. Replace `withoutPeople()` with `copy(people = emptyList())`. Remove the old WorkManager module dependency and keep the existing `com.elianfabian.toki.workmanager.setForeground` import.
+Recompile callers against the new notification constructor. Pass ordinary progress, segmented progress and metrics through `style`. Use `TokiStyleWithProgress` when an expanded template also needs a progress bar. Pass both activity and shortcut bubbles through `bubble`. Replace `withoutPeople()` with `copy(people = emptyList())`.
 
 ### Migrating existing targets
 

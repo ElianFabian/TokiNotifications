@@ -862,6 +862,30 @@ public final class com/elianfabian/toki/TokiForegroundServiceBehavior : java/lan
 	public static fun values ()[Lcom/elianfabian/toki/TokiForegroundServiceBehavior;
 }
 
+public final class com/elianfabian/toki/TokiForegroundWorkNotifications {
+	public static final field Companion Lcom/elianfabian/toki/TokiForegroundWorkNotifications$Companion;
+	public final fun assignments ()Ljava/util/Map;
+	public final fun forget (Ljava/util/UUID;I)V
+	public final fun prepare (Ljava/util/UUID;Lcom/elianfabian/toki/TokiNotification;)Lcom/elianfabian/toki/TokiForegroundWorkNotifications$Prepared;
+}
+
+public final class com/elianfabian/toki/TokiForegroundWorkNotifications$Companion {
+	public final fun getInstance (Landroid/content/Context;)Lcom/elianfabian/toki/TokiForegroundWorkNotifications;
+}
+
+public final class com/elianfabian/toki/TokiForegroundWorkNotifications$Prepared {
+	public fun <init> (ILandroid/app/Notification;)V
+	public final fun component1 ()I
+	public final fun component2 ()Landroid/app/Notification;
+	public final fun copy (ILandroid/app/Notification;)Lcom/elianfabian/toki/TokiForegroundWorkNotifications$Prepared;
+	public static synthetic fun copy$default (Lcom/elianfabian/toki/TokiForegroundWorkNotifications$Prepared;ILandroid/app/Notification;ILjava/lang/Object;)Lcom/elianfabian/toki/TokiForegroundWorkNotifications$Prepared;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()I
+	public final fun getNotification ()Landroid/app/Notification;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/elianfabian/toki/TokiFullScreenIntent {
 	public fun <init> (Lcom/elianfabian/toki/TokiTarget;Z)V
 	public synthetic fun <init> (Lcom/elianfabian/toki/TokiTarget;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -2231,9 +2255,5 @@ public final class com/elianfabian/toki/TokiWearableSnapshot {
 	public final fun getStartScrollAtBottom ()Z
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
-}
-
-public final class com/elianfabian/toki/workmanager/WorkForegroundKt {
-	public static final fun setForeground (Lcom/elianfabian/toki/Toki;Landroidx/work/CoroutineWorker;Lcom/elianfabian/toki/TokiNotification;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 

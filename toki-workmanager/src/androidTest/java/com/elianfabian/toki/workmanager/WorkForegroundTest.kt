@@ -1,3 +1,5 @@
+@file:Suppress("DEPRECATION_ERROR")
+
 package com.elianfabian.toki.workmanager
 
 import android.Manifest
@@ -22,7 +24,6 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import com.elianfabian.toki.ForegroundNotificationIds
 import com.elianfabian.toki.Toki
 import com.elianfabian.toki.TokiForegroundWorkNotifications
 import com.elianfabian.toki.TokiChannel
@@ -162,7 +163,7 @@ private class ForegroundWorkers {
 	private val context = InstrumentationRegistry.getInstrumentation().targetContext
 	private val workManager = WorkManager.getInstance(context)
 	private val toki = Toki.getInstance()
-	private val store = TokiForegroundWorkNotifications(ids = ForegroundNotificationIds.getInstance(context = context))
+	private val store = TokiForegroundWorkNotifications.getInstance(context = context)
 	private val requested = mutableListOf<UUID>()
 
 	init {

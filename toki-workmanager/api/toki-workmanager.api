@@ -1,0 +1,4 @@
+public final class com/elianfabian/toki/workmanager/WorkForegroundKt {
+	public static final fun setForeground (Lcom/elianfabian/toki/Toki;Landroidx/work/CoroutineWorker;Lcom/elianfabian/toki/TokiNotification;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+

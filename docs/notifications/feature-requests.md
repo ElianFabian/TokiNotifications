@@ -2,7 +2,7 @@
 
 ## Foreground notifications for persistent work
 
-Toki now supports app-owned foreground services and includes its WorkManager integration in the main module. Service keys are reusable and persist without expiration. The WorkManager integration uses the worker's request ID and removes finished assignments. See the [foreground notification API](public-api.md#foreground-notifications) and [foreground service comparison](research.md#foreground-service-notifications-in-open-source-projects).
+Toki now supports app-owned foreground services, and the optional `toki-workmanager` module integrates WorkManager workers. Service keys are reusable and persist without expiration. The WorkManager integration uses the worker's request ID and removes finished assignments. See the [foreground notification API](public-api.md#foreground-notifications) and [foreground service comparison](research.md#foreground-service-notifications-in-open-source-projects).
 
 ## Typed notification actions
 
@@ -422,4 +422,4 @@ Observe the effective app locale while the process is alive and reconcile on sta
 
 ## Library distribution
 
-The three artifacts have release publications, a shared MIT license and a Kotlin binary API check. The standalone release consumer exercises R8 and delivery after an application upgrade. See the [installation and release verification instructions](../../README.md#installation). The main module includes WorkManager. JitPack distributes all three modules. Only `toki-extensions` also depends on ActivityProvider.
+The four artifacts have release publications, a shared MIT license and a Kotlin binary API check. The standalone release consumer exercises R8 and delivery after an application upgrade. See the [installation and release verification instructions](../../README.md#installation). Only `toki-workmanager` depends on WorkManager. JitPack distributes all four modules. Only `toki-extensions` also depends on ActivityProvider.

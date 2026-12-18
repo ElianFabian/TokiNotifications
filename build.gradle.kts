@@ -39,7 +39,8 @@ subprojects {
 					when (moduleName) {
 						"toki-listener" -> "Live Android notification and ranking observation."
 						"toki-extensions" -> "Lifecycle-aware shortcuts to Android notification settings."
-						else -> "Kotlin notification publishing, inspection and foreground work for Android."
+						"toki-workmanager" -> "Foreground notifications for AndroidX WorkManager workers."
+						else -> "Kotlin notification publishing, inspection and foreground services for Android."
 					}
 				)
 			}

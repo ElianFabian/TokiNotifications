@@ -1,3 +1,5 @@
+@file:Suppress("DEPRECATION_ERROR")
+
 package com.elianfabian.toki
 
 import android.app.Application

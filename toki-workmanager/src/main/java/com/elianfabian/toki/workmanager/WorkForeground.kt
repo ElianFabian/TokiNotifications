@@ -1,3 +1,6 @@
+// TokiForegroundWorkNotifications is hidden from apps and shared only with this module.
+@file:Suppress("DEPRECATION_ERROR")
+
 package com.elianfabian.toki.workmanager
 
 import android.os.Build
@@ -5,7 +8,6 @@ import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
 import androidx.work.WorkManager
-import com.elianfabian.toki.ForegroundNotificationIds
 import com.elianfabian.toki.Toki
 import com.elianfabian.toki.TokiForegroundWorkNotifications
 import com.elianfabian.toki.TokiNotification
@@ -28,7 +30,7 @@ import java.util.UUID
  */
 public suspend fun Toki.setForeground(worker: CoroutineWorker, notification: TokiNotification, foregroundServiceType: Int) {
 	val workManager = WorkManager.getInstance(worker.applicationContext)
-	val store = TokiForegroundWorkNotifications(ids = ForegroundNotificationIds.getInstance(context = worker.applicationContext))
+	val store = TokiForegroundWorkNotifications.getInstance(context = worker.applicationContext)
 	val prepared = withContext(Dispatchers.IO) {
 		val prepared = store.prepare(workId = worker.id, notification = notification)
 		FinishedWorkCleanup.observe(workManager = workManager, store = store, workId = worker.id, id = prepared.id)

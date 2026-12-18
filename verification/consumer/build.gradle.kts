@@ -31,4 +31,5 @@ dependencies {
 	implementation("com.github.ElianFabian.TokiNotifications:toki:$version")
 	implementation("com.github.ElianFabian.TokiNotifications:toki-listener:$version")
 	implementation("com.github.ElianFabian.TokiNotifications:toki-extensions:$version")
+	implementation("com.github.ElianFabian.TokiNotifications:toki-workmanager:$version")
 }
